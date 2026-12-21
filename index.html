@@ -714,6 +714,7 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  <p>자동 산책을 시작하면 지도와 버튼이 사라져요. 화면을 누르면 메뉴가 5초간 나타나고, 드래그하면 걸으면서 주위를 둘러볼 수 있어요. 잠시 멈추려면 메뉴에서 <b>일시정지</b>를 누르세요.</p>
  <p>상단에서 계절과 날씨를 고르세요. <b>맑음</b>을 누르거나 켜진 날씨를 다시 누르면 비, 눈, 우박이 그쳐요. 눈은 겨울에만 내려요.</p>
  <p>처음에는 서울의 계절과 시간대, 청계천 주변 날씨가 적용돼요. 직접 바꾸면 선택한 풍경이 유지돼요. <b>풍경 설정</b>에서 <b>현재 적용</b>을 누르면 산책하던 자리에서 지금의 서울로 돌아와요.</p>
+ <p>새벽에는 길이 한산하고 아침과 저녁에는 출퇴근 인파로 붐벼요. 점심에는 커피를 들고 나란히 걷는 직장인들을 만나 보세요. 밤이 깊어지면 사람과 차가 하나둘 줄어요. <b>밤</b>을 직접 고르면 약 2분 동안 그 변화를 볼 수 있어요.</p>
  <p><b>봄·여름 아침과 점심</b>에는 징검다리 근처에 앉아 쉬거나 도시락을 먹는 사람들을 만날 수 있어요. <b>저녁</b>이나 <b>밤</b>을 고르면 하나둘 짐을 챙겨 자리를 떠나요.</p>
  <p><b>봄</b>에는 벚꽃잎이 눈처럼 흩날려요. 쌓인 꽃잎 위를 걸으면 발끝에서 꽃잎이 흩어져요. 물가에서 <b>강풍</b>을 고르면 꽃잎이 다시 날아올라 청계천에 내려앉고 물살을 따라 흘러가요.</p>
  <p><b>우박</b>은 어느 계절에나 내릴 수 있어요. 얼음 알갱이가 물에 떨어지면 동그란 파문이 퍼져요. 환경음을 켜면 돌바닥에 부딪혀 튀는 소리가 들려요.</p>
@@ -3434,11 +3435,11 @@ const canopyPaint=passerPaint('umbrella',{side:T.DoubleSide,vertexColors:true},
 const canopies=passerPool(umbrellaGeometry(),128,canopyPaint),
  umbrellaPoles=passerPool(new T.CylinderGeometry(1,1,1,8),1800),
  umbrellaHooks=passerPool(new T.TorusGeometry(.042,.014,6,12,PI).rotateZ(PI),128);
-const peopleBlocks=passerPool(cube.clone(),2600),spheres=passerPool(new T.SphereGeometry(1,9,7),3600),
- faces=passerPool(skinBall,680),sleeves=passerPool(trouser,2400),
- waists=passerPool(folded,400),wheels=animatedPool(tire,550),
- carLamps=animatedPool(cube,450,headlamps),windshields=animatedPool(cube,340,tinted),
- contact=animatedPool(patch,420,shade);
+const peopleBlocks=passerPool(cube.clone(),4200),spheres=passerPool(new T.SphereGeometry(1,9,7),5200),
+ faces=passerPool(skinBall,820),sleeves=passerPool(trouser,3500),
+ waists=passerPool(folded,540),wheels=animatedPool(tire,820),
+ carLamps=animatedPool(cube,590,headlamps),windshields=animatedPool(cube,340,tinted),
+ contact=animatedPool(patch,540,shade);
 const actors=[],traffic=[],body=new T.Matrix4(),partMatrix=new T.Matrix4(),colorScratch=new T.Color();
 const pools=[peopleBlocks,spheres,faces,sleeves,waists,wheels,carLamps,windshields,contact,
  canopies,umbrellaPoles,umbrellaHooks];
@@ -3542,7 +3543,7 @@ withSeed(82163,()=>{
 for(const o of actors)if(o.speed&&!o.runner&&(o.id*9+5)%23<11)giveUmbrella(o);
 function drawPerson(o,y,t,dist){
  const seat=o.kind==='seat',idle=!o.speed,run=idle?0:o.run??(o.runner?1:0);
- const shelter=o.shield||0,standing=o.standing||0,opacity=o.coverage??1;
+ const shelter=o.shield||0,standing=o.standing||0,opacity=(o.coverage??1)*(o.schedule?.alpha??1);
  const cold=!o.visit&&(season.value===3||snowfall.cloud>.21||snowfall.ground>.15);
  const coat=cold||!o.visit&&season.value===2||o.long;
  const [shirt,trousers,bag]=o.colors,skin=o.skin;
@@ -3635,7 +3636,11 @@ function drawPerson(o,y,t,dist){
   }
   if(pose&&(!shelter||s===(o.visit.role==='drink'?1:-1))&&
      breakArm(o,s,pose,shirt,skin,coat,lean,shoulder,rise,faceX,faceY,detail))continue;
-  if(shelter>0&&(o.umbrella||guest||o.id%4===0||s===(o.id%2?1:-1))){
+  if(o.work?.hand===s&&(o.work.briefcase||o.work.withCup)){
+   workingArm(o,t,s,lean,shoulder,faceX,faceY,coat,walking,detail);
+   continue;
+  }
+  if(shelter>0&&(o.umbrella||guest||o.id%4===0||s===(o.work?-o.work.hand:o.id%2?1:-1))){
    // One hand over the forehead, or both hands guarding a hat.
    const ex=mix(ax,lean+.218,shelter),ey=mix(ay,shoulder+.172,shelter);
    const handX=mix(hx,faceX+(o.cap?.073:.036),shelter);
@@ -3683,13 +3688,24 @@ function drawPerson(o,y,t,dist){
  // The collar stays on the torso while the head turns to a companion.
  if(detail){
   ell(shirt,lean+.014,shoulder+.017,0,.102,.058,.14);
-  if(o.id%3===1||o.id%4===2){
+  if(o.work){
+   // Clip the pass to two straps. A small swing follows the foot cycle.
+   const x=lean+.149,y=shoulder-.188,z=.037*sin(o.phase*TAU)*walking;
+   for(const s of [-1,1])segment3(sleeves,o.work.badge,
+    lean+.089,shoulder+.043,.088*s,x,y+.064,z,.009);
+   block(0xf4f5ec,x,y,z,.014,.123,.086,-.058);
+   block(o.work.badge,x+.009,y+.047,z,.006,.028,.087);
+   if(close){
+    block(0x8799a4,x+.01,y+.004,z,.006,.046,.039);
+    block(o.work.badge,x+.009,y-.038,z,.006,.008,.051);
+   }
+  }else if(o.id%3===1||o.id%4===2){
    for(const s of [-1,1])segment3(sleeves,0xe6e1d8,
     lean+.088,shoulder+.032,.091*s,lean+.135,shoulder-.037,.012*s,.013);
    for(let j=0;j<3;j++)ell(0xd6cbb5,lean+.128-.43*lean*j,shoulder-.079-.064*j,0,.009,.009,.009);
   }
  }
- const glance=detail&&!seat?o.flow?.glance||0:0;
+ const glance=detail&&!seat?(o.flow?.glance||0)*(1-(o.work?.sip||0)):0;
  const turnHead=pose&&seat||abs(glance)>.003;
  if(turnHead){
   savedBody.copy(body);
@@ -3842,6 +3858,49 @@ function breakPose(o,t,rise,faceX,faceY){
  pose.cupZ=mix(pose.bagZ,mix(.16,.014,sip),unpack);
  return pose;
 }
+// A shared two-link elbow keeps both seated and walking hands attached
+// while raising a drink, carrying a bag or turning toward a colleague.
+function reachFor(s,shirt,skin,coat,lean,shoulder,x,y,z,relax){
+ const az=s*.188,dx=x-lean,dy=y-shoulder,dz=z-az;
+ const len=max(.01,Math.hypot(dx,dy,dz));
+ const bend=sqrt(max(.0004,.28*.28-len*len*.25));
+ const off=1/max(.01,Math.hypot(dx,dy));
+ const ex=lean+dx*.5+dy*off*bend,ey=shoulder+dy*.5-dx*off*bend;
+ const ez=az+dz*.4+s*.035*relax;
+ segment3(sleeves,shirt,lean,shoulder,az,ex,ey,ez,coat?.073:.066);
+ ell(shirt,lean,shoulder,az,.068,.073,.067);
+ segment3(sleeves,coat?shirt:skin,ex,ey,ez,x,y,z,coat?.06:.048);
+ ell(skin,x,y,z,.051,.051,.044);
+}
+function paperCup(id,X,Y,Z,a,k){
+ const cup=(pool,col,r,h,d)=>piece(pool,col,X-sin(a)*d*k,Y+cos(a)*d*k,Z,r*k,h*k,r*k,a);
+ cup(sleeves,0xfff4db,.067,.181,0);
+ cup(waists,id%2?0x36746b:0xc27945,.064,.083,0);
+ cup(waists,0x3f373a,.075,.023,.099);
+ cup(waists,0xfffbef,.067,.011,.114);
+}
+function workingArm(o,t,s,lean,shoulder,faceX,faceY,coat,walking,detail){
+ const w=o.work,[shirt,,leather]=o.colors;
+ const swing=cos(o.phase*TAU)*walking;
+ if(w.withCup){
+  const beat=(t+o.id*5.7)%15.4;
+  const sip=w.sip=windowPulse(beat,1.2,2.18,2.92,3.81)*(1-(o.run||0))*(1-(o.shield||0));
+  const x=mix(lean+.315+.025*swing,faceX+.183,sip);
+  const y=mix(shoulder-.164+.016*swing,faceY-.144,sip),z=s*mix(.178,.014,sip);
+  reachFor(s,shirt,o.skin,coat,lean,shoulder,x-.017,y-.014,z+s*.056,.85);
+  if(detail)paperCup(o.id,x,y,z,.66*sip,1);
+ }else{
+  const x=lean+.045-.125*swing*s,y=shoulder-.51+.042*swing*swing,z=s*.296;
+  reachFor(s,shirt,o.skin,coat,lean,shoulder,x,y,z,.6);
+  block(leather,x,y-.211,z,.41,.287,.106);
+  if(detail){
+   block(leather,x,y,z,.158,.026,.027);
+   for(const side of [-1,1])block(leather,x+.071*side,y-.043,z,.022,.081,.03);
+   block(0x313543,x,y-.162,z+s*.055,.402,.013,.01);
+   block(0xc9b394,x,y-.166,z+s*.062,.063,.04,.014);
+  }
+ }
+}
 function breakArm(o,s,g,shirt,skin,coat,lean,shoulder,rise,faceX,faceY,detail){
  const v=o.visit,az=s*.188,relax=1-o.standing;
  const bagHand=v.role==='lunch'&&s<0||v.role==='drink'&&s>0;
@@ -3870,17 +3929,7 @@ function breakArm(o,s,g,shirt,skin,coat,lean,shoulder,rise,faceX,faceY,detail){
   const grasp=1-smooth(0,.36,v.open);
   x=mix(x,g.gripX,grasp);y=mix(y,g.gripY,grasp);z=mix(z,g.gripZ,grasp);
  }
- // Bend each elbow about the line from the shoulder to its moving hand.
- const dx=x-lean,dy=y-shoulder,dz=z-az;
- const len=max(.01,Math.hypot(dx,dy,dz));
- const bend=sqrt(max(.0004,.28*.28-len*len*.25));
- const off=1/max(.01,Math.hypot(dx,dy));
- const ex=lean+dx*.5+dy*off*bend,ey=shoulder+dy*.5-dx*off*bend;
- const ez=az+dz*.4+s*.035*relax;
- segment3(sleeves,shirt,lean,shoulder,az,ex,ey,ez,coat?.073:.066);
- ell(shirt,lean,shoulder,az,.068,.073,.067);
- segment3(sleeves,coat?shirt:skin,ex,ey,ez,x,y,z,coat?.06:.048);
- ell(skin,x,y,z,.051,.051,.044);
+ reachFor(s,shirt,skin,coat,lean,shoulder,x,y,z,relax);
  if(s<0||!detail||g.scale<.01)return true;
  const k=g.scale;
  if(v.role==='lunch'){
@@ -3904,12 +3953,7 @@ function breakArm(o,s,g,shirt,skin,coat,lean,shoulder,rise,faceX,faceY,detail){
   const food=k*windowPulse(beat%6.24,.58,.87,1.81,2.09);
   if(food>.01)ell(0xffdd82,tipX,tipY,tipZ,.032*food,.023*food,.034*food);
  }else if(v.role==='drink'){
-  const X=g.cupX,Y=g.cupY,Z=g.cupZ,a=.66*g.sip;
-  const cup=(pool,col,r,h,d)=>piece(pool,col,X-sin(a)*d*k,Y+cos(a)*d*k,Z,r*k,h*k,r*k,a);
-  cup(sleeves,0xfff4db,.067,.181,0);
-  cup(waists,o.id%2?0x36746b:0xc27945,.064,.083,0);
-  cup(waists,0x3f373a,.075,.023,.099);
-  cup(waists,0xfffbef,.067,.011,.114);
+  paperCup(o.id,g.cupX,g.cupY,g.cupZ,.66*g.sip,g.scale);
  }
  return true;
 }
@@ -4153,7 +4197,10 @@ function visitPosition(o,v,dt){
 }
 function bankVisitor(o,dt){
  const v=o.visit;
- const warm=daytime()&&(v.observer?egretsHere():season.value<=1)&&!snowfall.requested;
+ // Morning coffee is quieter than the lunch break. Friends who share a
+ // table arrive together, and the spectators follow only the birds.
+ const visiting=period===0||period===4&&v.group%4===1;
+ const warm=daytime()&&(v.observer?egretsHere():season.value<=1&&visiting)&&!snowfall.requested;
  const wet=harshWeather()||storm.rain>0||hail.rate>0;
  const delay=firstDrops+.36+1.77*v.offset;
  const leave=harshWeather()&&shelterTime()>delay;
@@ -4368,7 +4415,7 @@ function setVisitorLane(o,onRoute){
 }
 // Reuse the walkable network so people run around the sculpture and
 // planters, enter a staircase from its foot and stay on their own bank.
-function shelterPath(o){
+function shelterPath(o,home=false){
  const seat=o.kind==='seat',low=seat||o.kind==='bank';
  // A walker outside the drawn area can arrive at a stair without having
  // had a lane update. Start the round trip on the lower pavement.
@@ -4386,7 +4433,15 @@ function shelterPath(o){
   const route=findRoute(previous,goal);
   if(route)path.push(...route);
  }
- if(low){
+ if(home&&!low&&x<58){
+  // Leave the square along an unobstructed pavement. The rain shelters
+  // by the benches are in full view of someone standing at the tower.
+  const X=start+.36+.22*(o.id%5),Z=-10.25-.61*(o.id%5);
+  const west=o.dir<0||!o.dir&&x<21;
+  const eastX=max(57,x+29),eastZ=upperZ(s)+.23*((o.id%3)-1);
+  if((west||inForeground(eastX,eastZ,24))&&!inForeground(X,Z,24))add(X,Z,false);
+  else add(eastX,eastZ,false);
+ }else if(low){
   if(seat||o.observer)path.push(waypoint(x,sideZ(s)+s*((o.id%3)-1)*.61,true));
   const arch=x<229?151:307;
   const aisle=sideZ(s)+s*((o.id%5)-2)*.47;
@@ -4440,8 +4495,8 @@ function shelterPath(o){
  if(path.length===1)path.push(from);
  return path;
 }
-function seekShelter(o){
- const path=shelterPath(o);
+function seekShelter(o,home=false){
+ const path=shelterPath(o,home);
  let length=0;
  for(let i=1;i<path.length;i++){
   length+=span2(path[i-1],path[i]);
@@ -4472,9 +4527,11 @@ function resumePromenade(person,o){
 function rainVisitor(person,dt){
  const delay=firstDrops+.42+(person.id*37%31)*.075;
  const leaving=needsCover(person,delay);
+ const home=person.schedule?.exit;
  const wet=hail.requested||hail.rate>0||!person.umbrella&&(storm.requested||storm.rain>0);
- if(!person.escape&&leaving){
-  const trip=person.escape=seekShelter(person);
+ if(!person.escape&&(leaving||home)){
+  const trip=person.escape=seekShelter(person,home&&!leaving);
+  trip.goingHome=home&&!leaving;
   // In the rainbow preview, people without umbrellas are already
   // under cover. Never fast-forward a person in an active scene.
   if(!dt&&storm.age===stormDuration){
@@ -4483,8 +4540,9 @@ function rainVisitor(person,dt){
  }
  const o=person.escape;
  if(!o)return person;
+ if(leaving)o.goingHome=false;
  if(o.sheltered){
-  if(wet){o.dry=0;return null}
+  if(wet||home){o.dry=0;return null}
   // A stable permutation spreads departures from cover over eleven seconds.
   o.dry+=dt;
   if(o.dry<.17+(person.id*47+19)%113*.10)return null;
@@ -4493,7 +4551,7 @@ function rainVisitor(person,dt){
   o.standing=1;
  }else if(leaving&&o.back){
   o.back=false;o.rest=0;
- }else if(!wet&&!o.back&&o.length-o.travelled>3.6&&o.coverage>.99){
+ }else if(!wet&&!home&&!o.back&&o.length-o.travelled>3.6&&o.coverage>.99){
   // If the shower has passed while still in a normal walking lane, let
   // the runner slow into the flow instead of vanishing under a tree.
    if(o.pivot||person.cruise&&!o.path.flight&&o.kind===person.kind&&
@@ -4509,7 +4567,7 @@ function rainVisitor(person,dt){
  o.rest=sitting?o.rest+dt:0;
  if(sitting&&o.rest>=(o.atSeat?.82:person.cruise?0:.43))return resumePromenade(person,o);
  if(o.atSeat)o.standing=approachPace(o.standing,sitting?0:1,dt,1/.65);
- let pace=back?1.11+.057*(o.id%6):3.05+.14*(o.id%7);
+ let pace=back||o.goingHome?1.11+.057*(o.id%6):3.05+.14*(o.id%7);
  if(o.path.flight)pace=min(pace,stairPace(o.travelled-o.path.entry));
  const brake=3.65;
  const target=back?-min(pace,stoppingSpeed(o.travelled,-previous,dt,brake)):o.standing<1?0:pace;
@@ -4517,7 +4575,7 @@ function rainVisitor(person,dt){
  o.travelled=clamp(o.travelled+(previous+o.velocity)*.5*dt,o.pivot?-Infinity:0,o.length);
  if(o.velocity>=0&&o.travelled>=0)o.pivot=0;
  if(back&&o.travelled===0)o.velocity=0;
- o.returning=back;o.fleeing=!back;
+ o.returning=back;o.fleeing=!back&&!o.goingHome;
  o.speed=abs(o.velocity);
  const remaining=o.length-o.travelled;
  const fade=max(.01,min(3.36,o.length*.53));
@@ -4527,7 +4585,7 @@ function rainVisitor(person,dt){
   o.sheltered=true;o.dry=0;return null;
  }
  if(o.emerging&&o.age>=.89)o.emerging=false;
- o.shield=approachPace(o.shield,back?0:1,dt,2.65);
+ o.shield=approachPace(o.shield,o.fleeing?1:0,dt,2.65);
  let left=o.travelled,i=1;
  while(i<o.path.length-1&&left>span2(o.path[i-1],o.path[i])){
   left-=span2(o.path[i-1],o.path[i]);i++;
@@ -4621,6 +4679,12 @@ function prepareWalker(o,altitude,routed,dt){
  // A nearly hidden walker can finish entering cover even in a queue.
  if(o.fleeing&&o.coverage<.21)f.limit=max(f.limit,1-smooth(0,.21,o.coverage));
  f.hold=false;f.look=0;
+ const peer=o.work?.peer;
+ if(!routed&&peer?.schedule.active&&!peer.escape&&peer.dir===o.dir&&abs(peer.x-o.x)<2.4){
+  // Chat while abreast. Yielding to oncoming walkers still takes priority.
+  const talk=windowPulse((f.beats*.88+o.id*2.1)%8.5,.2,1.05,2.39,3.24);
+  f.look=clamp((peer.z+peer.offset-z-o.offset)*o.dir,-1,1)*talk*.66;
+ }
  if(f.fresh){f.give=null;f.turn=f.glance=0;f.shift=0;f.rate=1;f.pause=f.clear=0}
  if(!routed||f.anchor)f.shift=0;
  else f.shift-=clamp(f.shift,-dt*.72,dt*.72);
@@ -4908,6 +4972,7 @@ function moveVisitors(dt,show){
  crowdInFlight=false;walkingFrame++;
  const altitude=ground();
  for(const person of actors){
+  if(person.schedule&&!person.schedule.active)continue;
   if(idle&&!person.visit&&!person.umbrella?.progress)continue;
   if(!person.visit&&person.observer&&!egretsHere()){
    if(!person.escape)continue;
@@ -4927,7 +4992,7 @@ function moveVisitors(dt,show){
   if(person.umbrella)updateUmbrella(person.umbrella,o,dt,!show&&!dt&&storm.age===stormDuration);
   if(person.escape)crowdInFlight=true;
   if(!show||!o||o.coverage===0)continue;
-  const onRoute=o.visit||o.fleeing||o.returning;
+  const onRoute=o.visit||o.fleeing||o.returning||o.goingHome;
   if(o.cruise&&!onRoute){
    const left=o.dir>0?o.b-o.x:o.x-o.a;
    const before=o.speed,accel=f.resume>0?2.68:4.95;
@@ -5000,18 +5065,20 @@ function coachwork(roofX,roofZ,offset){
 }
 const cabins=animatedPool(coachwork(.69,.848,-.036),120,tinted),
  chassis=animatedPool(coachwork(.94,.995,-.01),120),
- bonnets=animatedPool(coachwork(.92,.972,0),120);
+ bonnets=animatedPool(coachwork(.92,.972,0),160);
 pools.push(cabins,chassis,bonnets);
 withSeed(66778,()=>{
- for(const s of [-1,1])for(let i=0;i<19;i++){
+ // All slots in a lane move together, even when empty. The minimum
+ // bumper gap is preserved when a new bus joins the rush.
+ for(const s of [-1,1])for(let i=0;i<28;i++){
   const dir=s;
   const bus=i%6===2,cab=!bus&&i%4===1;
   const color=bus?pick([0x2374c7,0x41953e,0x1867c6]):cab?0xf58c37:pick([0xeff2ed,0x58646c,0x334452,0x9c3938,0xe0e3dc,0xc2c7c9]);
-  traffic.push({s,dir,bus,cab,color,x:-17+(i+.5)*34+range(-8,8),z:s===1?18.09:-22.44,speed:s===1?7.7:6.45});
+  traffic.push({s,dir,bus,cab,color,x:-31+(i+.5)*646/28+range(-4.7,4.7),z:s===1?18.09:-22.44,speed:s===1?7.7:6.45});
  }
  for(let i=0;i<16;i++){
   const dir=i%2?1:-1;
-  traffic.push({dir,bus:false,cab:i%4===2,color:pick([0xdce6ea,0x383e4b,0xbdc8d3]),x:-41-dir*6,z:i*20-145,speed:8.7,cross:true});
+  traffic.push({dir,bus:false,cab:i%4===2,color:pick([0xdce6ea,0x383e4b,0xbdc8d3]),x:-41-dir*6,z:i*18.75-138,speed:8.7,cross:true});
  }
 });
 function drawCar(o,dist){
@@ -5070,6 +5137,226 @@ function drawCar(o,dist){
  }
  block(0x25343c,w*.5-.023,.671,0,.072,.127,.763);
 }
+// The two street levels have different peaks. Keep a stable place in
+// each group for every person so the time and weather never reroll them.
+// Each row is noon, evening, early night, dawn, morning, then late night.
+const streetLevels={
+ stroll:   [.89,.94,.58,.10,.58,.065],
+ jog:      [.42,.72,.36,.72,.61,.04],
+ sidewalk: [.63,1,.69,.13,.91,.115],
+ plaza:    [.82,1,.48,.15,.75,.13],
+ photo:    [.86,.58,.19,0,.20,0],
+ inbound:  [.24,.44,.14,.025,1,.018],
+ outbound: [.27,1,.59,.025,.34,.04],
+ break:    [1,.08,0,0,.06,0],
+ through:  [.35,1,.45,.03,.67,.03],
+ road:     [.51,.99,.66,.13,.89,.093]
+};
+const officeWear=[
+ [0x25394f,0x253445,0x593f30],[0xf5efe5,0x2b3949,0x845639],
+ [0xb3cedf,0x303d50,0x473c35],[0x434753,0x303340,0x6b4435],
+ [0x647a88,0x242d39,0x47352f],[0xe5dac6,0x414553,0x935535],
+ [0xeeeae7,0x455063,0x273540],[0x526378,0x313a4c,0x332e30]
+];
+function populateStreet(){
+ const groups={};
+ function assign(o,key){
+  if(o.speed){o.a=max(start+.12,o.a);o.b=min(459.72,o.b)}
+  const index=groups[key]??0;
+  groups[key]=index+1;
+  const rank=(.171+index*.61803399+key.length*.0961)%1;
+  o.schedule={levels:streetLevels[key],key,rank,base:o.speed,origin:o.x,lane:o.z,dir:o.dir,
+   lag:.18+(o.id*79%193)*.039,alpha:0,active:false,exit:false};
+ }
+ for(const o of actors){
+  if(o.visit||o.observer)continue;
+  assign(o,o.runner?'jog':o.kind==='bank'?'stroll':o.kind==='street'?'sidewalk':o.kind==='plaza'?'plaza':'photo');
+ }
+ function employee(x,z,kind,dir,key,pace,withCup=false){
+  const bank=kind==='bank',plaza=kind==='plaza';
+  const briefcase=!withCup&&rand()<.51;
+  const o=visitor(x,z,kind,dir,{
+   a:bank?59:-5.35,b:bank?438:plaza?56.35:459.6,runner:false,cap:false,stride:1.18+(actors.length%7)*.027,
+   colors:pick(officeWear),long:rand()<.52,speed:pace,shoes:pick([0x272631,0x423329,0x353844,0xf2f0e9]),
+   pack:!briefcase&&key!=='break'&&rand()<.46,bag:false,
+   work:{briefcase,withCup,badge:pick([0x235b94,0x197878,0x3f4763,0xb45433]),peer:null}
+  });
+  if((o.id*7+11)%25<12)giveUmbrella(o);
+  o.work.hand=-(o.umbrella?.hand||(o.id%2?1:-1));
+  assign(o,key);
+  return o;
+ }
+ function colleagues(x,z,kind,dir,both){
+  const speed=range(.97,1.085);
+  const a=employee(x,z,kind,dir,'break',speed,true);
+  const b=employee(x-dir*.51,z-dir*.83,kind,dir,'break',speed,both);
+  if(a.colors===b.colors)b.colors=officeWear[(officeWear.indexOf(a.colors)+3)%officeWear.length];
+  a.work.peer=b;b.work.peer=a;
+  b.schedule.rank=a.schedule.rank;b.schedule.lag=a.schedule.lag+.23;
+ }
+ withSeed(61943,()=>{
+  // One early run passes the tower even before the office crowd arrives.
+  const jogger=visitor(33,6.43,'plaza',-1,{a:-5.35,b:56.35,speed:2.26,stride:1.91,
+   runner:true,pack:false,bag:false,skirt:false,cap:true});
+  assign(jogger,'jog');
+  jogger.schedule.rank=.57;
+  for(const s of [-1,1]){
+   for(const dir of [-1,1]){
+    // The office-bound stream in the morning is reversed at closing time.
+    const key=dir===s?'inbound':'outbound';
+    const z=upperZ(s)+dir*.42;
+    for(let i=0;i<17;i++){
+     const x=(i+(dir===s?.24:.68))*26.94+range(-4,4);
+     employee(x,z,'street',dir,key,range(1.26,1.42));
+    }
+    const lane=s>0?6.9+dir*.56:-11.48+dir*.55;
+    for(let i=0;i<(s>0?9:5);i++){
+     const x=-4+(i+(dir===s?.28:.69))*(s>0?6.4:11.55)+range(-.76,.76);
+     employee(x,lane+range(-.095,.095),'plaza',dir,key,range(1.24,1.4));
+    }
+    const bank=s>0?6.03+dir*.99:-10.3+dir;
+    for(let i=0;i<6;i++){
+     const x=61+(i+(dir===s?.28:.73))*61.5+range(-5,5);
+     colleagues(x,bank,'bank',dir,i%3!==0);
+    }
+    for(let i=0;i<8;i++)employee(61+(i+(dir===s?.19:.72))*46.5,
+     bank-dir*.39,'bank',dir,'through',range(1.18,1.36));
+   }
+  }
+  colleagues(14,6.21,'plaza',-1,true);
+  colleagues(39,7.46,'plaza',1,false);
+ });
+}
+// At nightfall the crowd is still coming home. Ease out of the rush
+// before the last commuters and night services finish their journeys.
+const earlyNight=.12;
+function streetShare(row,light,late){
+ if(light!==2)return row[light];
+ return late<earlyNight?mix(row[1],row[2],late/earlyNight):
+  mix(row[2],row[5],(late-earlyNight)/(1-earlyNight));
+}
+// New arrivals join in open space outside the immediate view. A person
+// walking past the camera is allowed to finish passing before leaving.
+function inForeground(x,z,reach){
+ if(aerial)return false;
+ const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);
+ return d<4.1||d<reach&&dx*cos(p.yaw)+dz*sin(p.yaw)>.26*d;
+}
+function enterStreet(o,s,first){
+ // Use a fixed order, independent of the camera frame rate. Do not crowd
+ // a colleague joining on the same frame, even before collision steering.
+ const peer=o.work?.peer;
+ const x0=peer?.schedule.active&&!peer.escape&&peer.dir===s.dir?
+  peer.x+(o.id<peer.id?.51:-.51)*s.dir:s.origin;
+ const z=s.lane,bank=o.kind==='bank';
+ for(let i=0;i<(s.base?41:1);i++){
+  const x=x0+(i%2?1:-1)*Math.ceil(i*.5)*1.19;
+  if(s.base&&(x<o.a||x>o.b)||!walkable(x,z,bank))continue;
+  if(!first&&inForeground(x,z,18))continue;
+  const blocked=actors.some(a=>{
+   if(a===o||a.schedule&&!a.schedule.active||a.visit?.away)return false;
+   const b=a.escape||a;
+   if(b.sheltered||abs(x-b.x)>1.24)return false;
+   return Math.hypot(x-b.x,z-b.z-b.offset)<(b.umbrella?.progress>.6?1.22:.85);
+  });
+  if(blocked)continue;
+  o.x=x;o.z=z;o.offset=0;o.dir=s.dir;o.goalZ=undefined;
+  if(s.base)o.facing=o.dir>0?0:PI;
+  o.speed=o.cruise;o.shield=0;o.coverage=1;o.flow=null;o.passSide=0;
+  o.runner=s.key==='jog';s.active=true;s.exit=false;s.alpha=first?1:0;
+  return true;
+ }
+ return false;
+}
+function endShift(o,s){
+ s.active=s.exit=false;s.alpha=0;
+ o.escape=null;
+ if(o.umbrella)updateUmbrella(o.umbrella,null,0,false);
+}
+function scheduleWalker(o,dt,light,late,first,show){
+ const s=o.schedule;
+ const wanted=s.rank<streetShare(s.levels,light,late);
+ if(s.wanted!==wanted){
+  s.wanted=wanted;s.wait=first?0:s.lag*(wanted?.73:1);
+ }
+ s.wait-=dt;
+ // Speed changes use the same braking limits as yielding and sheltering.
+ const pace=o.work?(light===4?1.062:light===1?1:light===0?.932:.9):1;
+ o.cruise=s.base*pace;
+ const peer=o.work?.peer;
+ if(peer?.schedule.active&&!o.escape&&!peer.escape&&peer.dir===o.dir){
+  const ahead=(peer.x-o.x)*o.dir;
+  // Wait for a companion after walking single-file around the stair rail.
+  if(abs(ahead)<6)o.cruise+=clamp((ahead+(o.id<peer.id?.51:-.51))*.22,-.26,.14);
+ }
+ if(wanted){
+  s.exit=false;
+  if(!s.active&&s.wait<=0){
+   if(!first&&(hail.requested||hail.rate>0||!o.umbrella&&(storm.requested||storm.rain>0)))return;
+   if(!enterStreet(o,s,first||!show))s.wait=.74;
+  }
+  if(s.active)s.alpha=min(1,s.alpha+dt*.74);
+ }else if(s.active&&s.wait<=0){
+  if(!show||o.escape?.sheltered){endShift(o,s);return}
+  if(o.escape||s.exit){
+   // Coverage along the exit is owned by the route. Finish any
+   // interrupted arrival before the walker reaches the near field.
+   s.alpha=min(1,s.alpha+dt*.74);return;
+  }
+  const z=o.z+o.offset;
+  // Include the next two seconds of motion. Someone on the edge of
+  // the view may be about to walk straight into it or turn at a rail.
+  const ahead=o.x+o.dir*o.speed*2.1;
+  if(inForeground(o.x,z,23)||inForeground(ahead,z,23)){
+   s.alpha=min(1,s.alpha+dt*.74);
+   // Walk out via an actual path to a tree, arch or landing. This uses
+   // a normal gait, not the emergency response to a downpour.
+   if(!s.base||s.wait< -2&&o.kind!=='bank'&&o.x<56&&(o.dir<0||o.kind==='plaza'&&o.b<40))s.exit=true;
+  }else{
+   s.alpha=max(0,s.alpha-dt*.54);
+   if(!s.alpha)endShift(o,s);
+  }
+ }
+}
+function createStreetDay(){
+ populateStreet();
+ let previous=-1,late=0,velocity=1;
+ for(const [i,o] of traffic.entries()){
+  const slot=o.cross?i-56:i%28;
+  // Low-discrepancy ordering spreads a sparse service along both roads.
+  const n=o.cross?16:28;
+  o.rank=(((slot*11+(o.dir>0?4:9))%n)+.5)/n;
+  o.baseSpeed=o.speed;o.wait=0;o.active=false;
+ }
+ return function advanceDay(dt,light,liveNight,show){
+  const first=previous<0;
+  // In a fixed night preview the last commuters thin out over
+  // two minutes. A live walk always follows Seoul, independent of pace.
+  late=light!==2?0:liveNight??min(1,(previous===2?late:earlyNight)+dt*(1-earlyNight)/120);
+  previous=light;
+  for(const person of actors)if(person.schedule)scheduleWalker(person,dt,light,late,first,show);
+  const load=streetShare(streetLevels.road,light,late);
+  const target=1.24-.41*load;
+  velocity=first?target:approachPace(velocity,target,dt,.085);
+  roadUsers.length=0;
+  for(let i=0;i<traffic.length;i++){
+   const o=traffic[i];
+   o.speed=o.baseSpeed*velocity;
+   if(o.cross)o.z=((o.z+o.dir*o.speed*dt+440)%300)-140;
+   else o.x=((o.x+o.dir*o.speed*dt+677)%646)-31;
+   const wanted=o.rank<load&&(!o.bus||light!==3&&(light!==2||late<.69+o.rank*.24));
+   if(o.wanted!==wanted){
+    o.wanted=wanted;o.wait=first?0:.1+(i*37%71)*.095;
+   }
+   o.wait-=dt;
+   if(o.active!==wanted&&o.wait<=0){
+    const d=Math.hypot(p.x-o.x,p.z-o.z);
+    if(first||d>65||d>30&&!inForeground(o.x,o.z,65))o.active=wanted;
+   }
+   if(o.active)roadUsers.push(o);
+  }
+ };
+}
 const streetKey='cheonggye.streetVisibility.v1';
 let beforeEmpty={people:true,vehicles:true};
 function readStreet(){
@@ -5085,8 +5372,8 @@ function readStreet(){
  return {people:true,vehicles:true};
 }
 let streetVisibility=readStreet();
-const noCars=[];
-const activeTraffic=()=>streetVisibility.vehicles?traffic:noCars;
+const noCars=[],roadUsers=traffic.slice();
+const activeTraffic=()=>streetVisibility.vehicles?roadUsers:noCars;
 function animateStreet(dt,t){
  // A bird, a visitor and a car can share a pool. Rebuild its visible
  // instances every frame so hiding a group clears its shadows as well.
@@ -5096,8 +5383,6 @@ function animateStreet(dt,t){
  drawPigeons(t);
  drawSparrows(dt,t);
  for(const o of activeTraffic()){
-  if(o.cross)o.z=((o.z+o.dir*o.speed*dt+440)%300)-140;
-  else o.x=((o.x+o.dir*o.speed*dt+663)%646)-17;
   const d=Math.hypot(p.x-o.x,p.z-o.z);
   if(d<(aerial?radius+96:145))drawCar(o,d);
  }
@@ -8570,7 +8855,7 @@ function walkContacts(dt,fromX,fromZ,steps,people,gait,land){
  }
  if(!people)return;
  for(const o of visibleWalkers){
-  if(!o.speed||o.kind==='seat'||o.distance>48||o.coverage<.47)continue;
+  if(!o.speed||o.kind==='seat'||o.distance>48||(o.coverage??1)*(o.schedule?.alpha??1)<.47)continue;
   // drawPerson plants the right shoe at phase zero and the left at 1/2.
   // Rewind the part of this frame since contact to keep the sole planted.
   const since=(o.phase%.5)*o.stride;
@@ -9836,7 +10121,7 @@ function createSoundscape(ctx){
   set(air,.042+.012*sin(t*.237),.12*sin(t*.213),t);
   const canopy=(.003+.011*wind.force+.011*wind.pulse)*(seasonID===3?.17:1)*base;
   set(leaves,canopy*(tunnel?.23:.88+.12*sin(t*1.84)),.56*stereo(-wind.x,-wind.z),t);
-  const city=cars.length?(.97-.41*nightLevel)*(1.-.54*creek)*(1-.29*snowfall.ground)*base:0;
+  const city=(.97-.41*nightLevel)*(1.-.54*creek)*(1-.29*snowfall.ground)*base*pow(cars.length/60,.58);
   set(trafficBed,.127*city,-creekPan*.5,t);
   let sum=0,panSum=0;
   for(const car of cars){
@@ -10122,7 +10407,11 @@ function seoulMoment(now=Date.now()){
  const dark=clamp(sunset+70,1140,1260),minute=here.getUTCHours()*60+here.getUTCMinutes();
  const light=minute<dawn||minute>=dark?2:minute<sunrise?3:minute<660?4:minute<evening?0:1;
  const foliage=month<3||month===12?3:month<=5?1:month<=8?0:2;
- return {month,day,hour:hhmm(now),light,foliage,sunrise,sunset};
+ // Count the hours after midnight on the same night as the previous
+ // evening, so neither midnight nor a new date brings back the rush.
+ const late=minute<360?minute+1440:minute;
+ const nightProgress=light===2?smooth(0,1,late<1440?.75*(late-dark)/(1440-dark):.75+.25*(late-1440)/90):0;
+ return {month,day,hour:hhmm(now),light,foliage,sunrise,sunset,nightProgress};
 }
 const seoulEndpoint='https://api.open-meteo.com/v1/forecast?latitude='+streamLat+'&longitude='+streamLon+
  '&current=temperature_2m,weather_code,cloud_cover,precipitation,snowfall,wind_speed_10m,wind_direction_10m,wind_gusts_10m'+
@@ -10210,6 +10499,7 @@ function followSeoul(now=Date.now(),soft=8){
  const f=weatherFeed;
  if(!f.active)return;
  const m=seoulMoment(now);
+ f.nightProgress=m.nightProgress;
  const changed=m.foliage!==season.value;
  if(changed||m.light!==period)landscape(m.light,m.foliage,soft);
  const saved=seoulReport(f.raw,now);
@@ -10236,7 +10526,7 @@ function useSeoul(soft=true){
  if(!liveSky.data)showSeoulReport(null);
 }
 
-function applyViewLink(){
+function applyViewLink(initializeStreet){
  const parts=location.hash.slice(1).toLowerCase().split('/');
  const [key,light,foliage]=parts;
  const i=locationKeys.indexOf(key);
@@ -10264,6 +10554,7 @@ function applyViewLink(){
  // A shared clearing view starts at the end of a downpour. Use the
  // same weather and shelter logic as the live switch to clear skies.
  if(afterShower&&!weatherFeed.active){
+  initializeStreet?.(0,period,null,streetVisibility.people);
   advanceWeather(stormDuration);
   animateVisitors(0,storm.clock,false);
   setWeather('clear');
@@ -10608,7 +10899,9 @@ function frame(now){
  previous=now;elapsed+=dt;adapt(duration,moving&&!modal);
  updateWeather(dt,season.value);updateLightning(dt);updateLighting(dt);seasonView();
  const x=p.x,z=p.z,steps=walk(dt);
- walkingScreen(now);advanceHunt(dt);animateStreet(dt,elapsed);sprayWater(elapsed);
+ walkingScreen(now);advanceHunt(dt);
+ advanceDay(dt,period,weatherFeed.active?weatherFeed.nightProgress:null,streetVisibility.people);
+ animateStreet(dt,elapsed);sprayWater(elapsed);
  puddles.update(dt,x,z,steps,streetVisibility.people);
  updateLeaves(dt,x,z,steps,streetVisibility.people);
  updatePetals(dt,elapsed,x,z,steps,streetVisibility.people);
@@ -10624,7 +10917,8 @@ function frame(now){
 // Keep the resting school in the very same place as the strike, even
 // before the first visit. A negative phase leaves the shallows undisturbed.
 fishingSplash(-1,{step:0});
-applyViewLink();
+const advanceDay=createStreetDay();
+applyViewLink(advanceDay);
 requestAnimationFrame(frame);
 </script>
 </body>
