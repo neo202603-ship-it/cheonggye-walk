@@ -164,6 +164,12 @@ button:disabled{opacity:.58;cursor:progress}
 .moments [data-time="4"] i{background:linear-gradient(#77b8e3,#ffe6b9 80%)}
 .moments [data-time="4"] i:after{background:linear-gradient(95deg,#78afba,#ffe2a2,#79bccb)}
 .moments [aria-pressed=true]{color:var(--mint);box-shadow:inset 0 0 0 1.65px #008474;background:#ecf8f2}
+.dayHeading{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:14px 3px 7px;font-weight:730;font-size:14px}
+#todayLabel{font-weight:570;color:#4c6666;font-size:12px;overflow-wrap:anywhere;text-align:right}
+#dayQuick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px;background:#eaf0ee;border-radius:13px}
+#dayQuick button{border-radius:10px;height:35px;font-size:14px;font-weight:680;min-width:0;padding:0 3px;color:#355352}
+#dayQuick button[aria-pressed=true]{background:#fff;box-shadow:0 1px 5px #0b524020,inset 0 0 0 1px #17796566;color:var(--mint)}
+#dayQuick button:hover{background:#fff}
 #climate,#conditions,#climate [role=group],#windQuick span{display:flex;align-items:center}
 #climate{position:fixed;top:var(--top);left:50%;transform:translateX(-50%);z-index:2;height:54px;padding:4px 6px;border-radius:28px}
 #climate [role=group]{gap:1px}
@@ -673,6 +679,13 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
   <button data-time="1" aria-pressed="false"><i><svg><use href="#sunset"/></svg></i>저녁</button>
   <button data-time="2" aria-pressed="false"><i><svg><use href="#moon"/></svg></i>밤</button>
  </div>
+ <div class="dayHeading"><span id="dayHeading">거리 분위기</span><span id="todayLabel"></span></div>
+ <div id="dayQuick" role="group" aria-labelledby="dayHeading" aria-describedby="todayLabel">
+  <button data-day="today" aria-pressed="true" title="서울 날짜에 맞추기">오늘</button>
+  <button data-day="weekday" aria-pressed="false">평일</button>
+  <button data-day="weekend" aria-pressed="false">주말</button>
+  <button data-day="holiday" aria-pressed="false">공휴일</button>
+ </div>
  <button id="emptyStreet" aria-label="텅 빈 거리" aria-pressed="false" aria-describedby="emptyHint">
   <span>텅 빈 거리<small id="emptyHint">사람과 차량을 숨기고 차 소리도 꺼요</small></span>
   <i aria-hidden="true"></i>
@@ -714,7 +727,8 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  <p>자동 산책을 시작하면 지도와 버튼이 사라져요. 화면을 누르면 메뉴가 5초간 나타나고, 드래그하면 걸으면서 주위를 둘러볼 수 있어요. 잠시 멈추려면 메뉴에서 <b>일시정지</b>를 누르세요.</p>
  <p>상단에서 계절과 날씨를 고르세요. <b>맑음</b>을 누르거나 켜진 날씨를 다시 누르면 비, 눈, 우박이 그쳐요. 눈은 겨울에만 내려요.</p>
  <p>처음에는 서울의 계절과 시간대, 청계천 주변 날씨가 적용돼요. 직접 바꾸면 선택한 풍경이 유지돼요. <b>풍경 설정</b>에서 <b>현재 적용</b>을 누르면 산책하던 자리에서 지금의 서울로 돌아와요.</p>
- <p>새벽에는 길이 한산하고 아침과 저녁에는 출퇴근 인파로 붐벼요. 점심에는 커피를 들고 나란히 걷는 직장인들을 만나 보세요. 밤이 깊어지면 사람과 차가 하나둘 줄어요. <b>밤</b>을 직접 고르면 약 2분 동안 그 변화를 볼 수 있어요.</p>
+ <p>평일에는 새벽에 한산하던 길이 아침과 저녁에 출퇴근 인파로 붐벼요. 점심에는 커피를 들고 나란히 걷는 직장인들을 만나 보세요. 밤이 깊어지면 사람과 차가 하나둘 줄어요. <b>밤</b>을 직접 고르면 약 2분 동안 그 변화를 볼 수 있어요.</p>
+ <p>주말과 공휴일에는 출퇴근길이 한산해지고, 낮에는 가족과 연인, 관광객이 함께 걸어요. <b>거리 분위기</b>에서 평일·주말·공휴일을 골라 보세요. <b>오늘</b>을 누르면 시간대와 날씨는 그대로 두고 서울 날짜에 맞춰요.</p>
  <p><b>봄·여름 아침과 점심</b>에는 징검다리 근처에 앉아 쉬거나 도시락을 먹는 사람들을 만날 수 있어요. <b>저녁</b>이나 <b>밤</b>을 고르면 하나둘 짐을 챙겨 자리를 떠나요.</p>
  <p><b>봄</b>에는 벚꽃잎이 눈처럼 흩날려요. 쌓인 꽃잎 위를 걸으면 발끝에서 꽃잎이 흩어져요. 물가에서 <b>강풍</b>을 고르면 꽃잎이 다시 날아올라 청계천에 내려앉고 물살을 따라 흘러가요.</p>
  <p><b>우박</b>은 어느 계절에나 내릴 수 있어요. 얼음 알갱이가 물에 떨어지면 동그란 파문이 퍼져요. 환경음을 켜면 돌바닥에 부딪혀 튀는 소리가 들려요.</p>
@@ -727,6 +741,7 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  <p><b>계속 걷기</b>를 누르면 목적지까지 이어서 걸어요. 광교에서 <b>돌아가기</b>를 누르면 소라탑 쪽으로 걸어옵니다.</p>
  <details>
   <summary>지도와 제작 정보</summary>
+  <p class="note">서울 날짜로 주말과 <a href="https://www.law.go.kr/법령/관공서의공휴일에관한규정" target="_blank" rel="noopener noreferrer">공휴일·대체공휴일</a>을 구분합니다. 새로 지정된 임시공휴일은 반영이 늦을 수 있어요. 사람과 차량의 수는 산책 장면에 맞게 연출했습니다.</p>
   <p class="note">청계천의 고정 좌표로 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>의 현재 기상 모델 자료를 받아 구름, 강수, 바람을 장면에 맞게 표현합니다. 실제 현장과 차이가 있을 수 있어요. 날씨 자료는 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>으로 제공됩니다.</p>
   <p class="note">서울시설공단의 <a href="https://www.sisul.or.kr/open_content/cheonggye/intro/summary.jsp" target="_blank" rel="noopener">다리 간격</a>에 맞춰 재구성한 약 460m 구간입니다. 거리 표시는 소라탑에서 광교까지의 코스 기준입니다.</p>
   <p class="note">건물 윤곽, 일부 높이와 주변 도로에는 공개 지도 데이터를 활용했습니다. 조형물, 보행로, 계단, 매장, 계절과 조명은 장면에 맞게 표현했으며 실제 길 찾기에는 적합하지 않습니다. 소리와 시각 효과는 브라우저에서 생성합니다.</p>
@@ -3563,9 +3578,11 @@ function drawPerson(o,y,t,dist){
  const lean=seat?mix(resting?-.025:.075-.047*reaction,.016,standing)+.112*sin(PI*standing):
   mix(.016,.084+.079*shelter,run*walking),shoulder=rise+.46;
  const faceX=lean+.018+(o.phone?.037:0)+.032*shelter,faceY=rise+.696+breath-.047*shelter;
+ const outing=o.outing,party=outing?.group;
+ const liftCamera=outing?.guide?party.photo*(1-shelter)*(1-run):0;
  bodyAt(o.x,y,o.z+o.offset,o.facing,o.scale,opacity);
- if(o.kind==='bank'&&(o.x<98||o.x>404))
-  body.multiply(partMatrix.makeRotationZ((o.x<98?-.106:.11)*cos(o.facing)));
+ const slope=o.kind==='bank'&&(o.x<98||o.x>404)?(o.x<98?-.106:.11)*cos(o.facing):0;
+ if(slope)body.multiply(partMatrix.makeRotationZ(slope));
  if(!seat)piece(contact,0xffffff,0,.027,0,1.2*opacity,1,.85*opacity);
  else if(dist<39)piece(contact,0xffffff,-.08,.012,0,.64*opacity,1,.79*opacity);
  if(dist>53){
@@ -3576,6 +3593,24 @@ function drawPerson(o,y,t,dist){
   return;
  }
  const pose=guest?breakPose(o,t,rise,faceX,faceY):null;
+ const pitch=liftCamera*(party?.pitch||0);
+ const cameraX=mix(lean+.195,faceX+.209*cos(pitch)-.107*sin(pitch),liftCamera);
+ const cameraY=mix(shoulder-.159+.013*sin(o.phase*TAU)*walking,faceY-.005+.209*sin(pitch),liftCamera);
+ if(outing?.guide){
+  if(detail)for(const s of [-1,1]){
+   segment3(sleeves,0x664632,lean+.073,shoulder+.044,s*.087,cameraX,cameraY+.041,s*.092,.011);
+  }
+  savedBody.copy(body);
+  body.multiply(partMatrix.makeRotationZ(pitch).setPosition(cameraX,cameraY,0));
+  block(0x273439,0,0,0,.116,.128,.209);
+  block(0xadb1ac,0,.062,0,.115,.027,.202);
+  piece(waists,0x19232b,.078,0,0,.061,.078,.061,PI*.5);
+  if(detail){
+   ell(0x48758b,.119,0,0,.009,.042,.042);
+   block(0x1d272e,0,.092,0,.097,.036,.071);
+  }
+  body.copy(savedBody);
+ }
  if(seat&&pose&&o.umbrella){
   // The folded umbrella rests on the stone beside the free hand.
   // Pick up the handle first so the tip clears the ground on the turn.
@@ -3632,6 +3667,21 @@ function drawPerson(o,y,t,dist){
   const az=s*.187;
   if(!seat&&o.umbrella?.hand===s){
    drawUmbrella(o,t,dist,lean,shoulder,walking,coat);
+   continue;
+  }
+  if(liftCamera>.001){
+   reachFor(s,shirt,skin,coat,lean,shoulder,mix(hx,cameraX-.012,liftCamera),
+    mix(hy,cameraY-.017,liftCamera),mix(az,s*.103,liftCamera),.84);
+   continue;
+  }
+  if(outing?.index<2&&s===outing.side&&party.hold>.001&&!o.fleeing&&!o.goingHome&&!o.returning){
+   // Transform the shared grip back into this walker's own tilted frame.
+   const dx=(party.hx-o.x)/o.scale,dz=(party.hz-o.z-o.offset)/o.scale;
+   const rx=dx*cos(o.facing)+dz*sin(o.facing),ry=(party.hy-y)/o.scale;
+   const rz=dz*cos(o.facing)-dx*sin(o.facing),w=party.hold;
+   const x=mix(hx,rx*cos(slope)+ry*sin(slope),w),yHand=mix(hy,ry*cos(slope)-rx*sin(slope),w);
+   const z=mix(az,rz,w),q=.55/max(.55,Math.hypot(x-lean,yHand-shoulder,z-az));
+   reachFor(s,shirt,skin,coat,lean,shoulder,mix(lean,x,q),mix(shoulder,yHand,q),mix(az,z,q),.37);
    continue;
   }
   if(pose&&(!shelter||s===(o.visit.role==='drink'?1:-1))&&
@@ -3705,12 +3755,14 @@ function drawPerson(o,y,t,dist){
    for(let j=0;j<3;j++)ell(0xd6cbb5,lean+.128-.43*lean*j,shoulder-.079-.064*j,0,.009,.009,.009);
   }
  }
- const glance=detail&&!seat?(o.flow?.glance||0)*(1-(o.work?.sip||0)):0;
- const turnHead=pose&&seat||abs(glance)>.003;
+ const glance=detail&&!seat?(o.flow?.glance||0)*(1-(o.work?.sip||0))*(1-liftCamera):0;
+ const turnHead=pose&&seat||abs(glance)>.003||outing?.child||abs(pitch)>.003;
  if(turnHead){
   savedBody.copy(body);
   body.multiply(partMatrix.makeTranslation(faceX,faceY-.107,0));
-  body.multiply(partMatrix.makeRotationFromEuler(headAngles.set(0,seat?-pose.turn:-glance,seat?pose.nod:0)));
+  const nod=party?.type==='family'?(outing.child?.49:-.31)*abs(glance):pitch;
+  body.multiply(partMatrix.makeRotationFromEuler(headAngles.set(0,seat?-pose.turn:-glance,seat?pose.nod:nod)));
+  if(outing?.child)body.multiply(partMatrix.makeScale(1.16,1.13,1.15));
   body.multiply(partMatrix.makeTranslation(-faceX,.107-faceY,0));
  }
  if(dist<40){
@@ -4376,6 +4428,15 @@ function setVisitorLane(o,onRoute){
  const stair=bank?stairBias(o.x,s):0;
  o.minZ=bank?(s>0?4.58:-11.88+1.37*stair):o.kind==='street'?(s>0?9.2:-14.76):-14.45;
  o.maxZ=bank?(s>0?7.39-1.12*stair:-8.61):o.kind==='street'?(s>0?10.53:-13.62):10.37;
+ if(o.outing&&o.kind==='plaza'&&!onRoute){
+  // A pair needs room to merge BEFORE the café planters. Waiting for
+  // the corner itself can trap the outside walker against a passer-by.
+  if(z>0){
+   const edge=min(abs(o.x-34),abs(o.x-48));
+   o.maxZ=mix(7.95,10.37,smooth(2.37,5.7,edge));
+   if(z>5.53)o.minZ=mix(3.6,5.72,1-smooth(7.1,9.85,abs(o.x-16.5)));
+  }else if(z< -9.71)o.maxZ=mix(-9.95,-7.95,smooth(12.9,15.68,abs(o.x-37)));
+ }
  if(o.kind==='street'&&s>0&&o.x<58){
   // Keep the lane around the plaza planters open during a shower too.
   const plaza=smooth(27,31.6,o.x)*(1-smooth(50.5,55,o.x));
@@ -4525,7 +4586,8 @@ function resumePromenade(person,o){
  return person;
 }
 function rainVisitor(person,dt){
- const delay=firstDrops+.42+(person.id*37%31)*.075;
+ const cue=person.outing?.group.members[0].id??person.id;
+ const delay=firstDrops+.42+(cue*37%31)*.075+(person.outing?.index||0)*.11;
  const leaving=needsCover(person,delay);
  const home=person.schedule?.exit;
  const wet=hail.requested||hail.rate>0||!person.umbrella&&(storm.requested||storm.rain>0);
@@ -4545,7 +4607,7 @@ function rainVisitor(person,dt){
   if(wet||home){o.dry=0;return null}
   // A stable permutation spreads departures from cover over eleven seconds.
   o.dry+=dt;
-  if(o.dry<.17+(person.id*47+19)%113*.10)return null;
+  if(o.dry<.17+(cue*47+19)%113*.10+(person.outing?.index||0)*.15)return null;
   o.sheltered=false;o.back=o.emerging=true;
   o.flow.run=o.velocity=o.speed=o.age=o.shield=o.offset=o.passSide=o.coverage=0;
   o.standing=1;
@@ -4554,20 +4616,31 @@ function rainVisitor(person,dt){
  }else if(!wet&&!home&&!o.back&&o.length-o.travelled>3.6&&o.coverage>.99){
   // If the shower has passed while still in a normal walking lane, let
   // the runner slow into the flow instead of vanishing under a tree.
-   if(o.pivot||person.cruise&&!o.path.flight&&o.kind===person.kind&&
-     o.x>person.a+1&&o.x<person.b-1&&abs(o.z-person.z)<1.55){
-    person.dir=o.pivot&&o.velocity<0?o.pivot:o.dir;
+  // Companions return to the meeting point. A shortcut mid-turn could
+  // otherwise leave the two halves of the group walking in opposite directions.
+  if(!person.outing&&(o.pivot||person.cruise&&!o.path.flight&&o.kind===person.kind&&
+     o.x>person.a+1&&o.x<person.b-1&&abs(o.z-person.z)<1.55)){
+   person.dir=o.pivot&&o.velocity<0?o.pivot:o.dir;
    return resumePromenade(person,o);
   }
   o.back=true;
  }
  o.age+=dt;
  const previous=o.velocity,back=o.back;
+ // Two groups can return down the same narrow steps to nearly the
+ // same turning point. Once both feet are on the ordinary path there
+ // is no need to push back through someone for the last metre or two.
+ if(person.outing&&back&&o.travelled<5&&o.coverage>.99&&abs(previous)<.17&&
+    o.kind===person.kind&&abs(o.flow.x-person.x)<3.4&&abs(o.flow.z-person.z)<2&&
+    (o.kind!=='bank'||!flightAt(o.flow.x,o.flow.z>0?1:-1))){
+  o.delayed=(o.delayed||0)+dt;
+  if(o.delayed>.9)return resumePromenade(person,o);
+ }else o.delayed=0;
  const sitting=back&&o.travelled===0&&o.velocity<=0;
  o.rest=sitting?o.rest+dt:0;
  if(sitting&&o.rest>=(o.atSeat?.82:person.cruise?0:.43))return resumePromenade(person,o);
  if(o.atSeat)o.standing=approachPace(o.standing,sitting?0:1,dt,1/.65);
- let pace=back||o.goingHome?1.11+.057*(o.id%6):3.05+.14*(o.id%7);
+ let pace=back||o.goingHome?1.11+.057*(cue%6):o.outing?2.72+.095*(cue%4):3.05+.14*(o.id%7);
  if(o.path.flight)pace=min(pace,stairPace(o.travelled-o.path.entry));
  const brake=3.65;
  const target=back?-min(pace,stoppingSpeed(o.travelled,-previous,dt,brake)):o.standing<1?0:pace;
@@ -4615,6 +4688,13 @@ const bodyGap=.68,passingGap=.89;
 // A bank and the street above it can share the same plan coordinates.
 // Check the corridor against the walker's own level, including the very
 // narrow landing, plaza obstacles and the start of each ramp.
+function meetingLevel(o,x,z){
+ if(!o.flow.routed)return false;
+ // The planned point can cross a level boundary before a delayed foot.
+ // Keep that foot on the previous surface until it reaches the joint.
+ return flightAt(x,z>0?1:-1)||o.path?.[0].level==='bank'&&
+  (abs(x-58)<1.38||abs(x-442)<1.38)&&abs(z+2)<10.06;
+}
 function passable(o,x,z){
  const low=o.kind==='bank';
  const y=o.flow.fresh?o.elevation:o.flow.y;
@@ -4622,9 +4702,7 @@ function passable(o,x,z){
  // Permit that last step between the path and one's own seat.
  const v=o.visit;
  if(v?.chair&&v.progress<1&&abs(x-v.x)<.68&&abs(z+2)>=abs(v.z+2)-.01)return true;
- // The planned point can already be on the sidewalk while the feet are
- // still on the top step. Both surfaces meet only at the landing.
- const near=y>-.27&&o.flow.routed&&flightAt(x,z>0?1:-1);
+ const near=y>-.27&&meetingLevel(o,x,z);
  return walkable(x,z,low)&&(!low||abs(belowY(x,z)-y)<.24)||
   near&&walkable(x,z,!low)&&(low||abs(belowY(x,z)-y)<.24);
 }
@@ -4674,16 +4752,21 @@ function prepareWalker(o,altitude,routed,dt){
  const following=follow&&!f.fresh;
  const delay=following?-f.shift*cos(o.facing):0;
  // Going around the viewer is intentional lateral travel, not a delay.
- const gap=following?Math.hypot(f.shift,o.nearEye?0:f.z-f.base):0;
+ // Two returning parties can already be a step AHEAD of their paths
+ // after squeezing past one another. Let the path catch up instead of
+ // braking both groups and pulling their feet back into the same gap.
+ const ahead=delay<0&&o.returning&&(!f.flight||f.x<f.flight.x-.2);
+ const gap=following?Math.hypot(ahead?f.shift*sin(o.facing):f.shift,o.nearEye?0:f.z-f.base):0;
  f.limit=(1-.92*smooth(.07,.46,delay))*(1-smooth(.71,1.18,gap));
  // A nearly hidden walker can finish entering cover even in a queue.
  if(o.fleeing&&o.coverage<.21)f.limit=max(f.limit,1-smooth(0,.21,o.coverage));
  f.hold=false;f.look=0;
- const peer=o.work?.peer;
+ const outing=o.outing;
+ const peer=outing?outing.group.members[outing.index?0:1]:o.work?.peer;
  if(!routed&&peer?.schedule.active&&!peer.escape&&peer.dir===o.dir&&abs(peer.x-o.x)<2.4){
   // Chat while abreast. Yielding to oncoming walkers still takes priority.
   const talk=windowPulse((f.beats*.88+o.id*2.1)%8.5,.2,1.05,2.39,3.24);
-  f.look=clamp((peer.z+peer.offset-z-o.offset)*o.dir,-1,1)*talk*.66;
+  f.look=clamp((peer.z+peer.offset-z-o.offset)*o.dir,-1,1)*talk*.66*(1-(outing?.group.stop||0));
  }
  if(f.fresh){f.give=null;f.turn=f.glance=0;f.shift=0;f.rate=1;f.pause=f.clear=0}
  if(!routed||f.anchor)f.shift=0;
@@ -4761,7 +4844,11 @@ function planPass(a,b,dx){
  if(dx>range||abs(dz)>2.65)return;
  const separate=abs(a.targetZ-b.targetZ);
  const both=A.rim&&B.rim;
- const clearance=both?max(passingGap,A.rim+B.rim+.24):passingGap;
+ const together=a.outing&&a.outing.group===b.outing?.group&&!A.routed&&!B.routed&&a.dir===b.dir;
+ // Walking a step behind a pair should not wedge them apart. Close
+ // companions keep their own lanes, still subject to body clearance.
+ if(together&&!both&&dx>1.02)return;
+ const clearance=both?max(passingGap,A.rim+B.rim+.24):together?.756:passingGap;
  if(A.give===b.id&&!B.anchor&&(opposing||dx<.64))giveWay(a,b);
  if(B.give===a.id&&!A.anchor&&(opposing||dx<.64))giveWay(b,a);
  if(min(abs(dz),separate)>clearance+.08)return;
@@ -4949,7 +5036,7 @@ function moveCrowd(dt){
   if(!f.anchor&&(f.shift||o.offset)){
    const low=o.kind==='bank';
    const base=low?belowY(f.routeX,f.routed?o.z:f.start):aboveY(f.routeX,o.z);
-   if(f.routed&&f.y>-.27&&flightAt(o.x,f.z>0?1:-1)&&!walkable(o.x,f.z,low))o.kind=low?'street':'bank';
+   if(f.y>-.27&&meetingLevel(o,o.x,f.z)&&!walkable(o.x,f.z,low))o.kind=low?(o.x<58?'plaza':'street'):'bank';
    o.elevation+=(o.kind==='bank'?belowY:aboveY)(o.x,f.z)-base;
   }
   f.y=o.elevation;
@@ -4983,7 +5070,8 @@ function moveVisitors(dt,show){
   if(!person.flow){
    person.jogger=!!person.runner;
    person.flow={rate:1,turn:0,frame:-1,beats:person.phase||0,run:person.jogger?1:0,
-    walkStride:person.jogger?1.24:person.stride||1.22,runStride:person.jogger?person.stride:1.94+.066*(person.id%5||0)};
+    walkStride:person.jogger?1.24:person.stride||1.22,
+    runStride:person.jogger?person.stride:person.outing?.child?1.25:1.94+.066*(person.id%5||0)};
   }
   const f=person.flow;
   if(f.frame!==walkingFrame-1)f.rate=1;
@@ -5002,13 +5090,11 @@ function moveVisitors(dt,show){
    o.x+=o.dir*dt*(before+o.speed)*.5;
    if(o.dir>0?o.x>=o.b-.00001:o.x<=o.a+.00001){
     o.x=clamp(o.x,o.a,o.b);o.dir=-o.dir;f.resume=1.05;
-    if(o.kind!=='plaza'&&!o.jogger){
-     const center=o.kind==='bank'?(o.z>0?6.035:-10.3):(o.z>0?9.86:-14.19);
-     o.goalZ=2*center-o.z;
-    }
+    if(o.outing||o.kind!=='plaza'&&!o.jogger)o.goalZ=reverseLane(o,o.z);
    }
    if(o.goalZ!==undefined)o.z=mix(o.z,o.goalZ,1-Math.exp(-dt*2.15));
-   const angle=(o.dir===1?0:PI)+f.turn;
+   const trip=o.outing?.group;
+   const angle=(o.dir===1?0:PI)+mix(f.turn,(trip?.turn||0)*(o.outing?.guide?1:.83),trip?.stop||0);
    o.facing+=clamp(aimAngle(o.facing,angle)*(1-Math.exp(-dt*6)),-5.6*dt,5.6*dt);
   }
   const bank=o.kind==='bank',seat=o.kind==='seat';
@@ -5020,6 +5106,48 @@ function moveVisitors(dt,show){
   }
  }
  moveCrowd(dt);
+ // Use the final, collision-corrected positions of both shoulders.
+ for(const o of pedestrians){
+  const h=o.outing;
+  if(!h||h.index>1||h.group.type==='tour'||h.group.handFrame===walkingFrame)continue;
+  h.group.handFrame=walkingFrame;
+  joinHands(h.group,dt);
+ }
+}
+function reverseLane(o,z){
+ const center=o.kind==='plaza'?o.outing.group.center:
+  o.kind==='bank'?(z>0?6.035:-10.3):(z>0?9.86:-14.19);
+ return 2*center-z;
+}
+function joinHands(g,dt){
+ const [a,b]=g.members;
+ if(!a.schedule.active||!b.schedule.active||a.escape||b.escape||a.dir!==b.dir||
+    a.flow?.frame!==walkingFrame||b.flow?.frame!==walkingFrame){
+  g.hold=0;return;
+ }
+ const A=a.outing,B=b.outing;
+ for(const o of [a,b]){
+  const h=o.outing,c=cos(o.facing),s=sin(o.facing);
+  const slope=o.kind==='bank'&&(o.x<98||o.x>404)?(o.x<98?-.106:.11)*c:0;
+  const forward=.016-1.315*sin(slope);
+  h.x=o.x+o.scale*(forward*c-.188*h.side*s);
+  h.y=o.elevation+o.scale*1.315;
+  h.z=o.z+o.offset+o.scale*(forward*s+.188*h.side*c);
+ }
+ const dx=B.x-A.x,dz=B.z-A.z,sum=a.scale+b.scale;
+ const d=Math.hypot(dx,dz)/sum;
+ const reach=sqrt(max(0,.529*.529-d*d));
+ // A common wrist target lets a child reach up and an adult reach
+ // down. Release before turning, squeezing through a gap or taking cover.
+ const near=cos(a.facing-b.facing)>.79&&a.dir*(A.z-B.z)>.12&&
+  !(a.umbrella?.progress>.1||b.umbrella?.progress>.1);
+ const separation=Math.hypot(dx,B.y-A.y,dz)/sum;
+ g.hx=A.x+dx*a.scale/sum;
+ g.hy=max(A.y-a.scale*reach,B.y-b.scale*reach)+.023;
+ g.hz=A.z+dz*a.scale/sum;
+ const target=near?1-smooth(.414,.511,separation):0;
+ const span=Math.hypot(d,max(abs(g.hy-A.y)/a.scale,abs(g.hy-B.y)/b.scale));
+ g.hold=min(a.schedule.alpha,b.schedule.alpha,1-smooth(.514,.56,span),approachPace(g.hold,target,dt,2.68));
 }
 // Destination panels and mirrors distinguish the city buses in street view.
 const busBoard=texture(512,88,(c,w,h)=>{
@@ -5150,8 +5278,29 @@ const streetLevels={
  outbound: [.27,1,.59,.025,.34,.04],
  break:    [1,.08,0,0,.06,0],
  through:  [.35,1,.45,.03,.67,.03],
+ family:   [0,0,0,0,0,0],
+ couple:   [0,0,0,0,0,0],
+ tour:     [0,0,0,0,0,0],
  road:     [.51,.99,.66,.13,.89,.093]
 };
+// As with the weekday rows, these are scene densities, not traffic
+// measurements. More of the day is spent by the water on days off.
+const weekendLevels={
+ stroll:[.78,.7,.38,.11,.54,.06],jog:[.53,.59,.26,.78,.86,.03],
+ sidewalk:[.53,.56,.31,.11,.43,.08],plaza:[.88,.78,.47,.12,.54,.11],
+ photo:[1,.77,.16,0,.42,0],inbound:[.08,.1,.049,.01,.16,0],
+ outbound:[.08,.17,.08,.01,.09,.02],through:[.13,.22,.09,0,.14,.01],
+ break:[.14,.02,0,0,0,0],road:[.39,.48,.32,.10,.33,.074],
+ family:[.93,.23,.07,0,.19,0],couple:[.84,.73,.39,.018,.17,.035],tour:[.78,.31,.11,0,.23,0]
+};
+const holidayLevels={
+ ...weekendLevels,
+ inbound:[.04,.045,.02,0,.07,0],outbound:[.04,.08,.045,0,.04,0],
+ through:[.06,.09,.04,0,.06,0],break:[.05,0,0,0,0,0],
+ road:[.34,.38,.26,.087,.24,.063],
+ family:[1,.30,.065,0,.27,0],couple:[.93,.79,.46,.01,.20,.035],tour:[1,.39,.19,0,.28,0]
+};
+const dayLevels={weekday:streetLevels,weekend:weekendLevels,holiday:holidayLevels};
 const officeWear=[
  [0x25394f,0x253445,0x593f30],[0xf5efe5,0x2b3949,0x845639],
  [0xb3cedf,0x303d50,0x473c35],[0x434753,0x303340,0x6b4435],
@@ -5165,7 +5314,7 @@ function populateStreet(){
   const index=groups[key]??0;
   groups[key]=index+1;
   const rank=(.171+index*.61803399+key.length*.0961)%1;
-  o.schedule={levels:streetLevels[key],key,rank,base:o.speed,origin:o.x,lane:o.z,dir:o.dir,
+  o.schedule={key,rank,base:o.speed,origin:o.x,lane:o.z,dir:o.dir,
    lag:.18+(o.id*79%193)*.039,alpha:0,active:false,exit:false};
  }
  for(const o of actors){
@@ -5226,6 +5375,62 @@ function populateStreet(){
   colleagues(14,6.21,'plaza',-1,true);
   colleagues(39,7.46,'plaza',1,false);
  });
+ withSeed(304170,()=>populateGroups(assign));
+}
+function populateGroups(assign){
+ let serial=0;
+ const types=['family','couple','tour','couple','family','tour'];
+ function party(type,x,z,dir,kind,featured=false){
+  const family=type==='family',tour=type==='tour',bank=kind==='bank',plaza=kind==='plaza';
+  const number=++serial, pace=range(.91,1.11)*(family?.92:tour?.95:1);
+  const g={type,number,members:[],center:z,clock:0,stop:0,photo:0,
+   nextPhoto:featured?2+rand()*3:1+rand()*14,hold:0};
+  const rainGear=!tour&&rand()<.43;
+  const palette=pick([0xc95a3b,0xf2b53f,0x347f80,0x506694,0xb44d61]);
+  for(let j=0;j<(type==='couple'?2:3);j++){
+   const child=family&&j===1,guide=tour&&!j;
+   const back=j===2?-1.24:j===1?(child?.09:-.12):0;
+   const side=j===2?.13:(j===0?1:-1)*(family?.385:.41);
+   const colors=child?[pick([0xffdd80,0x81c6d2,0xff9074]),0x33537b,palette]:pick(outfits);
+   const o=visitor(x+dir*back,z+dir*side,kind,dir,{
+    a:bank?59:plaza&&abs(z)<5.9&&x>23?23.62:-5.32,
+    b:bank?438:plaza&&abs(z)<5.9&&x<10?9.36:plaza?56.3:459.6,colors,runner:false,
+    scale:child?range(.61,.69):range(.91,1.061),speed:pace,stride:child?.8:range(1.08,1.28),
+    pack:child||tour&&!guide||j===2,bag:false,cap:child||tour&&j!==1,capColor:palette,
+    shoes:child?0xfff6dc:pick([0xf2eee3,0x4a5062,0xfffbeb]),skirt:!child&&j===1&&rand()<.38,
+    outing:{group:g,index:j,back,child,guide,side:j===0?-1:1}
+   });
+   if(g.members.some(m=>m.colors===colors))o.colors=outfits[(outfits.indexOf(colors)+4)%outfits.length];
+   if(rainGear){
+    giveUmbrella(o);
+    // Leave the inner hands free for the child or partner.
+    if(j<2)o.umbrella.hand=-o.outing.side;
+   }
+   assign(o,type);
+   const s=o.schedule;
+   s.rank=featured?.29:(number*.61803399+.14)%1;
+   s.lag=.22+(number*47%103)*.062;
+   g.members.push(o);
+  }
+ }
+ // Children walk next to an adult. The third member is one step behind,
+ // leaving a lane clear for traffic in the opposite direction.
+ for(const s of [-1,1]){
+  for(let i=0;i<24;i++){
+   const dir=i%2?-s:s,kind=types[(i+(s>0?0:1))%types.length];
+   const x=66+i*15.64+range(-2.7,2.7);
+   party(kind,x,(s>0?6.01:-10.25)+dir*.66,dir,'bank');
+  }
+  for(let i=0;i<7;i++)party(types[(i+2)%6],70+i*59+range(-6,6),upperZ(s),i%2?-1:1,'street');
+ }
+ party('family',13.2,6.71,-1,'plaza',true);
+ party('couple',23.9,7.42,1,'plaza',true);
+ party('tour',32.6,4.52,-1,'plaza',true);
+ party('couple',42.3,6.76,-1,'plaza',true);
+ party('family',50.7,7.22,1,'plaza',true);
+ party('tour',5.7,-3.4,-1,'plaza',true);
+ party('family',32.9,-11.56,1,'plaza');
+ party('couple',45.7,-10.39,-1,'plaza');
 }
 // At nightfall the crowd is still coming home. Ease out of the rush
 // before the last commuters and night services finish their journeys.
@@ -5245,11 +5450,15 @@ function inForeground(x,z,reach){
 function enterStreet(o,s,first){
  // Use a fixed order, independent of the camera frame rate. Do not crowd
  // a colleague joining on the same frame, even before collision steering.
- const peer=o.work?.peer;
- const x0=peer?.schedule.active&&!peer.escape&&peer.dir===s.dir?
-  peer.x+(o.id<peer.id?.51:-.51)*s.dir:s.origin;
- const z=s.lane,bank=o.kind==='bank';
- for(let i=0;i<(s.base?41:1);i++){
+ const party=o.outing?.group;
+ const peer=party?party.members.find(a=>a.schedule.active&&!a.escape):o.work?.peer;
+ if(party&&party.members.some(a=>a.escape))return false;
+ const gap=party&&peer?o.outing.back-peer.outing.back:o.id<peer?.id?.51:-.51;
+ const dir=party&&peer?peer.dir:s.dir;
+ const paired=peer?.schedule.active&&!peer.escape&&peer.dir===dir;
+ const x0=paired?peer.x+gap*dir:s.origin;
+ const z=dir===s.dir?s.lane:reverseLane(o,s.lane),bank=o.kind==='bank';
+ for(let i=0;i<(!s.base?1:paired&&party?5:41);i++){
   const x=x0+(i%2?1:-1)*Math.ceil(i*.5)*1.19;
   if(s.base&&(x<o.a||x>o.b)||!walkable(x,z,bank))continue;
   if(!first&&inForeground(x,z,18))continue;
@@ -5257,10 +5466,11 @@ function enterStreet(o,s,first){
    if(a===o||a.schedule&&!a.schedule.active||a.visit?.away)return false;
    const b=a.escape||a;
    if(b.sheltered||abs(x-b.x)>1.24)return false;
-   return Math.hypot(x-b.x,z-b.z-b.offset)<(b.umbrella?.progress>.6?1.22:.85);
+   const close=party&&a.outing?.group===party;
+   return Math.hypot(x-b.x,z-b.z-b.offset)<(b.umbrella?.progress>.6?1.22:close?.72:.85);
   });
   if(blocked)continue;
-  o.x=x;o.z=z;o.offset=0;o.dir=s.dir;o.goalZ=undefined;
+  o.x=x;o.z=z;o.offset=0;o.dir=dir;o.goalZ=undefined;
   if(s.base)o.facing=o.dir>0?0:PI;
   o.speed=o.cruise;o.shield=0;o.coverage=1;o.flow=null;o.passSide=0;
   o.runner=s.key==='jog';s.active=true;s.exit=false;s.alpha=first?1:0;
@@ -5271,18 +5481,67 @@ function enterStreet(o,s,first){
 function endShift(o,s){
  s.active=s.exit=false;s.alpha=0;
  o.escape=null;
+ if(o.outing?.index===0){
+  const g=o.outing.group;
+  g.hold=g.shot=g.stop=g.photo=0;
+ }
  if(o.umbrella)updateUmbrella(o.umbrella,null,0,false);
 }
-function scheduleWalker(o,dt,light,late,first,show){
+// Focal points in the same coordinates as the promenade and map.
+const photoStops=[[95,-2,-1],[137,-2,-3.8],[151,-2,.4],[229,-2,-4],[307,-2,.4],[375,-2,-4],[460,-2,.5]];
+const springPhoto=[16.5,0,7.4];
+function groupPace(o,dt){
+ const {group:g,back,index}=o.outing;
+ if(!index){
+  // A tourist occasionally stops to frame the tower or a bridge.
+  // Give way to oncoming people and never stop on a landing.
+  const clear=o.schedule.active&&!o.escape&&!storm.requested&&!hail.requested&&!storm.rain&&!hail.rate;
+  if(clear)g.clock+=dt;
+  if(g.type==='tour'&&clear&&!g.shot&&g.clock>=g.nextPhoto){
+   const focus=o.kind==='plaza'?springPhoto:photoStops.find(([x])=>abs(o.x-x)<9);
+   if(focus&&Number.isFinite(o.elevation)&&!o.nearEye&&abs(o.x-o.a)>3&&abs(o.b-o.x)>3&&
+     (o.kind!=='bank'||!stairBias(o.x,Math.sign(o.z)))){
+    g.shot=.001;g.nextPhoto=g.clock+17.5+(g.number%7)*1.41;
+    g.focus=focus;
+   }
+  }
+  if(g.shot){
+   g.shot+=dt;
+   if(!clear||g.shot>4.65)g.shot=0;
+   const [x,z,y]=g.focus,dx=x-o.x,dz=z-o.z-o.offset;
+   g.turn=aimAngle(o.dir>0?0:PI,Math.atan2(dz,dx));
+   g.pitch=clamp(Math.atan2(y-o.elevation-o.scale*1.56,Math.hypot(dx,dz)),-.32,.39);
+  }
+  g.stop=approachPace(g.stop,g.shot?windowPulse(g.shot,0,.96,3.43,4.56):0,dt,2.3);
+  g.photo=approachPace(g.photo,g.shot?windowPulse(g.shot,1,1.88,2.82,3.58):0,dt,2.2);
+ }
+ if(o.escape)return o.cruise;
+ // A leader waits for a companion after a narrow section. Nobody is
+ // pulled into position, and the collision solver can always slow them.
+ let correction=0,n=0,wait=false;
+ for(const a of g.members){
+  if(a===o||!a.schedule.active)continue;
+  if(a.escape){wait=true;continue}
+  if(o.dir!==a.dir)continue;
+  const error=(a.x-o.x)*o.dir+back-a.outing.back;
+  if(error< -3)wait=true;
+  correction+=clamp(.58*error,-.46,.215);n++;
+ }
+ const speed=wait?.15:o.cruise+(n?correction/n:0);
+ return max(.01,speed*(1-g.stop));
+}
+function scheduleWalker(o,dt,light,late,first,show,levels){
  const s=o.schedule;
- const wanted=s.rank<streetShare(s.levels,light,late);
+ const wanted=s.rank<streetShare(levels[s.key],light,late);
  if(s.wanted!==wanted){
   s.wanted=wanted;s.wait=first?0:s.lag*(wanted?.73:1);
  }
+ if(!wanted&&!s.active)return;
  s.wait-=dt;
  // Speed changes use the same braking limits as yielding and sheltering.
  const pace=o.work?(light===4?1.062:light===1?1:light===0?.932:.9):1;
  o.cruise=s.base*pace;
+ if(o.outing)o.cruise=groupPace(o,dt);
  const peer=o.work?.peer;
  if(peer?.schedule.active&&!o.escape&&!peer.escape&&peer.dir===o.dir){
   const ahead=(peer.x-o.x)*o.dir;
@@ -5307,7 +5566,8 @@ function scheduleWalker(o,dt,light,late,first,show){
   // Include the next two seconds of motion. Someone on the edge of
   // the view may be about to walk straight into it or turn at a rail.
   const ahead=o.x+o.dir*o.speed*2.1;
-  if(inForeground(o.x,z,23)||inForeground(ahead,z,23)){
+   const nearby=o.outing?.group.members.some(a=>a.schedule.active&&!a.escape&&inForeground(a.x,a.z+a.offset,23));
+   if(nearby||inForeground(o.x,z,23)||inForeground(ahead,z,23)){
    s.alpha=min(1,s.alpha+dt*.74);
    // Walk out via an actual path to a tree, arch or landing. This uses
    // a normal gait, not the emergency response to a downpour.
@@ -5328,14 +5588,15 @@ function createStreetDay(){
   o.rank=(((slot*11+(o.dir>0?4:9))%n)+.5)/n;
   o.baseSpeed=o.speed;o.wait=0;o.active=false;
  }
- return function advanceDay(dt,light,liveNight,show){
+ return function advanceDay(dt,light,liveNight,show,date='weekday'){
   const first=previous<0;
   // In a fixed night preview the last commuters thin out over
   // two minutes. A live walk always follows Seoul, independent of pace.
   late=light!==2?0:liveNight??min(1,(previous===2?late:earlyNight)+dt*(1-earlyNight)/120);
   previous=light;
-  for(const person of actors)if(person.schedule)scheduleWalker(person,dt,light,late,first,show);
-  const load=streetShare(streetLevels.road,light,late);
+  const levels=dayLevels[date];
+  for(const person of actors)if(person.schedule)scheduleWalker(person,dt,light,late,first,show,levels);
+  const load=streetShare(levels.road,light,late);
   const target=1.24-.41*load;
   velocity=first?target:approachPace(velocity,target,dt,.085);
   roadUsers.length=0;
@@ -10221,11 +10482,10 @@ syncStreet();
 function syncTheme(){
  const choice=selectedWeather();
  const symbol=['sun','sunset','moon','dawn','morning'][period];
- const label=seasonLabels[season.value]+' · '+timeLabels[period];
  $('time').querySelector('span').textContent=timeLabels[period];
  icon($('time'),symbol);icon($('cameraTime'),symbol);
  $('time').setAttribute('data-live',String(weatherFeed.active));
- $('time').title=label+(weatherFeed.active?' · 서울 자동':'')+' · 풍경 설정 (T)';
+ landscapeTitle();
  const sky=liveSky.data,cloudy=choice==='clear'&&sky?.kind==='clear'&&sky.cloud>.1;
  const fair=cloudy?(sky.haze?'안개':sky.cloud>.55?'흐림':'구름'):'맑음';
  $('clearLabel').textContent=fair;
@@ -10286,6 +10546,7 @@ function updateScenePreset(){
  const [key,...options]=location.hash.slice(1).toLowerCase().split('/');
  if(!locationKeys.includes(key))return;
  const parts=weatherFeed.active?[key,'now']:[key,lightKeys[period],seasonKeys[season.value]];
+ if(calendar.mode!=='today')parts.push(calendar.mode);
  for(const k of options)if(['empty','audience','map','course','footprints'].includes(k))parts.push(k);
  if(!weatherFeed.active&&selectedWeather()!=='clear')parts.push(selectedWeather());
  if(wind.mode!=='auto')parts.push(wind.mode);
@@ -10293,6 +10554,11 @@ function updateScenePreset(){
  const hash='#'+parts.join('/');
  if(hash!==location.hash)try{history.replaceState(history.state,'',hash)}catch{}
 }
+for(const b of document.querySelectorAll('[data-day]'))b.onclick=()=>{
+ calendar.mode=b.dataset.day;
+ displaySeoul();updateScenePreset();sceneMenu(false);wakeScene();
+ $(photoMode?'cameraTime':'time').focus();
+};
 for(const b of document.querySelectorAll('[data-time]'))b.onclick=()=>{
  stopSeoul(false);
  landscape(+b.dataset.time);updateScenePreset();sceneMenu(false);wakeScene();
@@ -10363,7 +10629,7 @@ function savePicture(){
   c.font='500 '+px+'px system-ui,sans-serif';c.fillStyle='#fffffff0';
   c.shadowColor='#132b36';c.shadowBlur=4;c.textAlign='right';
   c.fillText('© OpenStreetMap contributors',photo.width-px,photo.height-px);
-  const title=slot(p.x)+' · '+seasonLabels[season.value]+' '+timeLabels[period]+weatherLabel();
+  const title=slot(p.x)+' · '+dayLabels[streetDate()]+' · '+seasonLabels[season.value]+' '+timeLabels[period]+weatherLabel();
   const slug='청계천_'+title.replace(/[ ·]+/g,'_')+'.png';
   photo.toBlob(blob=>{
    $('capture').disabled=false;
@@ -10390,6 +10656,100 @@ const lightKeys=['day','dusk','night','dawn','morning'],seasonKeys=['summer','sp
 // solar calculation is local, so it works before or without a forecast.
 // https://gml.noaa.gov/grad/solcalc/solareqns.PDF
 const streamLat=37.5689,streamLon=126.978,kst=9*3600000;
+const dayLabels={weekday:'평일',weekend:'주말',holiday:'공휴일'};
+const calendar={mode:'today',kind:'weekday',year:null,holidays:null};
+const streetDate=()=>calendar.mode==='today'?calendar.kind:calendar.mode;
+// Korean lunar New Year, Buddha's Birthday and Chuseok, in MMDD order.
+// Dangi dates, kept offline for browsers without Korean calendar support.
+// In particular, Seollal in Seoul is 7 February 2027.
+const lunarDates={
+ 2022:[201,508,910],2023:[122,527,929],2024:[210,515,917],2025:[129,505,1006],
+ 2026:[217,524,925],2027:[207,513,915],2028:[127,502,1003],2029:[213,520,922],
+ 2030:[203,509,912],2031:[123,528,1001],2032:[211,516,919],2033:[131,506,908],
+ 2034:[219,525,927],2035:[208,515,916],2036:[128,503,1004],2037:[215,522,924],
+ 2038:[204,511,913],2039:[124,430,1002],2040:[212,518,921],2041:[201,507,910],
+ 2042:[122,526,928],2043:[210,516,917],2044:[130,505,1005],2045:[217,524,925],
+ 2046:[206,513,915],2047:[126,502,1004],2048:[214,520,922],2049:[202,509,911],2050:[123,528,930]
+};
+const civilDay=86400000;
+function lunarFestivals(year){
+ if(lunarDates[year])return lunarDates[year];
+ const dates=[];
+ try{
+  const fmt=new Intl.DateTimeFormat('en-u-ca-dangi',{month:'numeric',day:'numeric',timeZone:'Asia/Seoul'});
+  if(fmt.resolvedOptions().calendar!=='dangi')return dates;
+  for(let t=Date.UTC(year,0,18);t<=Date.UTC(year,9,12);t+=civilDay){
+   const parts=fmt.formatToParts(t);
+   const month=parts.find(v=>v.type==='month')?.value,day=parts.find(v=>v.type==='day')?.value;
+   const i=['1/1','4/8','8/15'].indexOf(month+'/'+day);
+   if(i!==-1){const date=new Date(t);dates[i]=(date.getUTCMonth()+1)*100+date.getUTCDate()}
+  }
+ }catch{}
+ return dates;
+}
+// Use UTC midnight as a date key AFTER converting the wall clock to KST.
+// Named holidays take priority over an ordinary Saturday or Sunday.
+// https://www.law.go.kr/법령/관공서의공휴일에관한규정 (articles 2 and 3)
+function koreaHolidays(year){
+ const days=new Map(),substitutes=new Set();
+ const key=md=>Date.UTC(year,floor(md/100)-1,md%100);
+ const dow=t=>new Date(t).getUTCDay();
+ function add(t,name,policy=''){
+  const prev=days.get(t),w=dow(t);
+  days.set(t,prev?prev+'·'+name:name);
+  if(policy&&(w===0||w===6&&policy==='weekend'||prev&&w>0&&w<6))substitutes.add(t);
+ }
+ for(const [md,name] of [[301,'삼일절'],[505,'어린이날'],[815,'광복절'],[1003,'개천절'],[1009,'한글날']]){
+  add(key(md),name,'weekend');
+ }
+ if(year>=2026){
+  add(key(501),'노동절','weekend');add(key(717),'제헌절','weekend');
+ }
+ add(key(101),'새해');add(key(606),'현충일');
+ add(key(1225),'성탄절',year>=2023?'weekend':'');
+ const [seollal,buddha,chuseok]=lunarFestivals(year);
+ if(buddha)add(key(buddha),'부처님오신날',year>=2023?'weekend':'');
+ for(const [md,name] of [[seollal,'설날'],[chuseok,'추석']]){
+  if(md)for(const n of [-1,0,1])add(key(md)+civilDay*n,n?name+' 연휴':name,'sunday');
+ }
+ // One substitute for a shared calendar date, skipping other holidays
+ // and any substitute already assigned to a different date.
+ for(const t of [...substitutes].sort((a,b)=>a-b)){
+  let next=t+civilDay;
+  while(days.has(next)||dow(next)===0||dow(next)===6)next+=civilDay;
+  days.set(next,days.get(t).replace(' 연휴','')+' 대체공휴일');
+ }
+ // Ordinary term elections, under Public Official Election Act art. 34.
+ function election(end,lead,name){
+  const first=key(end)-lead*civilDay;
+  let day=first+(10-dow(first))%7*civilDay;
+  while(days.has(day-civilDay)||days.has(day)||days.has(day+civilDay))day+=7*civilDay;
+  add(day,name);
+ }
+ if(year%4===0)election(529,50,'국회의원 선거일');
+ if(year%4===2)election(630,30,'지방선거일');
+ if(year>=2030&&year%5===0)election(603,70,'대통령 선거일');
+ // Exceptional dates are explicit so that no arbitrary 'bridge day' is
+ // assumed to be a holiday. Add new one-off designations here.
+ const special={2022:[[309,'대통령 선거일']],2023:[[1002,'임시공휴일']],
+  2024:[[1001,'임시공휴일']],2025:[[127,'임시공휴일'],[603,'대통령 선거일']]};
+ for(const [md,name] of special[year]||[])add(key(md),name);
+ return days;
+}
+function seoulDate(now){
+ const local=new Date(now+kst),year=local.getUTCFullYear(),week=local.getUTCDay();
+ if(calendar.year!==year){
+  calendar.holidays=koreaHolidays(year);calendar.year=year;
+ }
+ const holiday=calendar.holidays.get(Date.UTC(year,local.getUTCMonth(),local.getUTCDate()))||'';
+ const kind=holiday?'holiday':week===0||week===6?'weekend':'weekday';
+ return {kind,holiday,weekday:'일월화수목금토'[week]};
+}
+function refreshDate(now=Date.now()){
+ const today=seoulDate(now);
+ calendar.kind=today.kind;
+ return today;
+}
 const hhmm=stamp=>new Date(stamp+kst).toISOString().slice(11,16);
 function seoulMoment(now=Date.now()){
  const here=new Date(now+kst),year=here.getUTCFullYear(),month=here.getUTCMonth()+1,day=here.getUTCDate();
@@ -10450,12 +10810,21 @@ function stopSeoul(clearSky=true){
  f.request?.abort();f.request=null;
  if(clearSky)liveSky.data=null;
 }
+function landscapeTitle(){
+ const label=seasonLabels[season.value]+' · '+timeLabels[period]+' · '+dayLabels[streetDate()];
+ $('time').title=label+(weatherFeed.active?' · 서울 날씨 자동':'')+' · 풍경 설정 (T)';
+}
 function displaySeoul(now=Date.now()){
  const f=weatherFeed,m=seoulMoment(now),d=liveSky.data;
- $('seoulTime').textContent=m.month+'월 '+m.day+'일 '+m.hour;
- $('seoulNow').setAttribute('aria-pressed',String(f.active));
+ const today=refreshDate(now);
+ const automatic=f.active&&calendar.mode==='today';
+ landscapeTitle();
+ $('seoulTime').textContent=m.month+'월 '+m.day+'일 ('+today.weekday+') '+m.hour;
+ $('todayLabel').textContent='오늘 · '+(today.holiday||dayLabels[today.kind]);
+ for(const b of document.querySelectorAll('[data-day]'))b.setAttribute('aria-pressed',String(b.dataset.day===calendar.mode));
+ $('seoulNow').setAttribute('aria-pressed',String(automatic));
  $('time').setAttribute('data-live',String(f.active));
- $('seoulAction').textContent=f.active?(f.offline?'다시 시도':'자동 적용 중'):'현재 적용';
+ $('seoulAction').textContent=automatic?(f.offline?'다시 시도':'자동 적용 중'):'현재 적용';
  const timeOfYear=seasonLabels[m.foliage]+' · '+timeLabels[m.light];
  const status=d?d.summary+' · '+d.temp.toFixed(1)+'°C':f.offline?'날씨 연결 대기':'날씨 확인 중';
  $('seoulDetail').textContent=f.active?timeOfYear+' · '+status:timeOfYear+' · 서울 날씨로 맞추기';
@@ -10530,6 +10899,8 @@ function applyViewLink(initializeStreet){
  const parts=location.hash.slice(1).toLowerCase().split('/');
  const [key,light,foliage]=parts;
  const i=locationKeys.indexOf(key);
+ calendar.mode=parts.find(k=>Object.hasOwn(dayLabels,k))||'today';
+ refreshDate();
  if(i===-1){useSeoul(false);return}
  const t=light==='evening'?1:max(0,lightKeys.indexOf(light));
  const s=max(0,seasonKeys.indexOf(foliage));
@@ -10554,7 +10925,7 @@ function applyViewLink(initializeStreet){
  // A shared clearing view starts at the end of a downpour. Use the
  // same weather and shelter logic as the live switch to clear skies.
  if(afterShower&&!weatherFeed.active){
-  initializeStreet?.(0,period,null,streetVisibility.people);
+  initializeStreet?.(0,period,null,streetVisibility.people,streetDate());
   advanceWeather(stormDuration);
   animateVisitors(0,storm.clock,false);
   setWeather('clear');
@@ -10566,6 +10937,7 @@ function applyViewLink(initializeStreet){
 }
 syncTheme();
 $('seoulNow').onclick=()=>{
+ calendar.mode='today';
  useSeoul();updateScenePreset();syncTheme();sceneMenu(false);wakeScene();
  $(photoMode?'cameraTime':'time').focus();
 };
@@ -10573,7 +10945,7 @@ addEventListener('hashchange',()=>{
  if(document.querySelector('dialog[open]'))document.querySelector('dialog[open]').close();
  if(photoMode)togglePhoto();
  if(location.hash)applyViewLink();
- else{useSeoul(false);jump(0);sceneMenu(false)}
+ else{calendar.mode='today';useSeoul(false);jump(0);sceneMenu(false)}
 });
 // Only the continuous course goes full-bleed. A tap-to-walk destination
 // keeps its marker, and a tap during a course never replaces the route.
@@ -10884,9 +11256,11 @@ function frame(now){
  if(document.hidden||contextLost||now<nextFrame-1.28){
   requestAnimationFrame(frame);return;
  }
- if(weatherFeed.active&&now>=nextSeoulCheck){
+ if(now>=nextSeoulCheck){
   const stamp=Date.now();
-  followSeoul(stamp);
+  if(weatherFeed.active)followSeoul(stamp);
+  else if(!sceneSheet.hidden)displaySeoul(stamp);
+  else{refreshDate(stamp);landscapeTitle()}
   nextSeoulCheck=now+minuteMs-stamp%minuteMs;
  }
  const modal=$('postcard').open||$('guide').open||$('route').open;
@@ -10900,7 +11274,7 @@ function frame(now){
  updateWeather(dt,season.value);updateLightning(dt);updateLighting(dt);seasonView();
  const x=p.x,z=p.z,steps=walk(dt);
  walkingScreen(now);advanceHunt(dt);
- advanceDay(dt,period,weatherFeed.active?weatherFeed.nightProgress:null,streetVisibility.people);
+ advanceDay(dt,period,weatherFeed.active?weatherFeed.nightProgress:null,streetVisibility.people,streetDate());
  animateStreet(dt,elapsed);sprayWater(elapsed);
  puddles.update(dt,x,z,steps,streetVisibility.people);
  updateLeaves(dt,x,z,steps,streetVisibility.people);
