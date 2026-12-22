@@ -144,6 +144,7 @@ button:disabled{opacity:.58;cursor:progress}
 #seoulNow[aria-pressed=true] b{color:var(--mint);background:#fff9}
 #seoulNow:hover{box-shadow:inset 0 0 0 1.5px #008474}
 #seoulSource{display:flex;justify-content:space-between;gap:3px;align-items:center;color:#486367;font-size:11.5px;font-weight:530;margin:-4px 3px 12px}
+#seoulReading{white-space:pre-line;line-height:1.5}
 #seoulSource a{color:#12655d;text-underline-offset:2px}
 .rowTitle{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .rowTitle h2{margin:0;font-size:16px;font-weight:780}
@@ -778,7 +779,7 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
   <dt>원앙에게 다가가기</dt><dd>다가가기 → 물러서기 · F</dd>
   <dt>진행 방향 보기</dt><dd>R</dd>
   <dt>자동 산책 · 일시정지</dt><dd>스페이스바</dd>
-  <dt>산책 중 메뉴</dt><dd>화면을 한 번 눌러 표시 · 숨기기</dd>
+  <dt>산책 중 메뉴</dt><dd>화면 터치 · 메뉴 자리에 포인터 올리기</dd>
   <dt>빠르게 걷기</dt><dd>Shift · 속도 버튼</dd>
   <dt>조감도</dt><dd>V · 끝까지 축소하면 전체 코스</dd>
   <dt>확대와 축소</dt><dd>휠 · 두 손가락</dd>
@@ -790,7 +791,8 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
   <dt>텅 빈 거리</dt><dd>풍경 설정에서 켜기</dd>
   <dt>사진 모드</dt><dd>카메라 · P</dd>
  </dl>
- <p>자동 산책 중에는 지도와 버튼이 잠시 후 사라져요. 화면을 누르면 메뉴가 5초간 나타나요. 마우스를 메뉴 자리에 올리면 계속 보이고, 벗어나면 3초 뒤 숨겨져요. 드래그로 주위를 둘러보거나 <b>일시정지</b>를 눌러 쉬어 가세요.</p>
+ <p>직접 걷거나 자동 산책을 시작하면 지도와 버튼이 잠시 후 사라져요. 마우스를 메뉴 자리에 올리면 계속 보이고, 벗어나면 3초 뒤 숨겨져요.</p>
+ <p>화면을 한 번 누르면 메뉴가 5초간 나타나요. 직접 걸을 때는 메뉴가 보이는 동안 길을 눌러 목적지를 고르세요. 드래그로 주위를 둘러보거나 조이스틱을 계속 밀어 걸을 수 있어요.</p>
  <p>상단에서 계절과 날씨를 고르세요. <b>맑음</b>을 누르거나 켜진 날씨를 다시 누르면 비와 눈, 우박이 그쳐요. 겨울에는 <b>눈</b>과 <b>폭설</b>을 고를 수 있어요.</p>
  <p>처음에는 서울의 계절과 시간대, 청계천 주변 날씨가 적용돼요. 직접 바꾸면 선택한 풍경이 유지돼요. <b>풍경 설정</b>에서 <b>현재 적용</b>을 누르면 산책하던 자리에서 지금의 서울로 돌아와요.</p>
  <p>평일에는 새벽에 한산하던 길이 아침과 저녁에 출퇴근 인파로 붐벼요. 점심에는 커피를 들고 나란히 걷는 직장인들을 만나 보세요. 밤이 깊어지면 사람과 차가 하나둘 줄어요. <b>밤</b>을 직접 고르면 약 2분 동안 그 변화를 볼 수 있어요.</p>
@@ -801,7 +803,7 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  <p>바람을 <b>자동</b>으로 두면 날씨에 따라 세기가 달라져요. 가을에 <b>강풍</b>을 누르면 낙엽이 우수수 떨어져요. <b>환경음</b>을 켜고 낙엽 위를 걸으면 발밑에서 바스락거리는 소리가 나요.</p>
  <p>비가 오면 내 우산이 펼쳐져요. <b>환경음</b>을 켜고 우산을 두드리는 빗소리가 다리 아래에서 잦아드는 걸 들어 보세요. 비가 거세지면 가끔 번개가 치고 몇 초 뒤에 천둥이 울려요.</p>
  <p>산책로에 물이 고이면 <b>물웅덩이</b>를 눌러 그쪽으로 걸어 보세요. 나와 지나가는 사람들의 발밑에서 물이 튀고 첨벙 소리가 나요. 비가 그치면 얕은 곳부터 천천히 말라요.</p>
- <p>우산을 챙긴 사람은 계속 걷고, 나머지는 비를 피해 뛰어가요. 비가 그치면 우산을 접고, 비를 피했던 사람들도 하나둘 돌아와요. 낮에는 무지개가, 밤에는 은은한 달무지개가 떠요.</p>
+ <p>오늘 비나 눈 예보가 있으면 가방을 멘 사람 중 일부가 옆주머니에 우산을 꽂고 나와요. 비가 오면 우산을 꺼내 쓰고, 우산이 없는 사람은 뛰어가요. 비가 그치면 우산을 접어 넣고, 비를 피했던 사람들도 하나둘 돌아와요. 낮에는 무지개가, 밤에는 은은한 달무지개가 떠요.</p>
  <p><b>태풍급</b> 바람에는 사람들도 나도 몸을 숙여 걸어요. 맞바람을 맞으면 발걸음이 더 무거워져요. <b>비</b>도 켜 보세요. 우산이 흔들리다가 뒤집히거나 날아가기도 해요.</p>
  <p>우산을 놓치면 화면을 눌러 메뉴에서 <b>새 우산</b>을 고르거나 <b>U</b>를 누르세요. 그대로 비를 맞으며 걸을 수도 있어요.</p>
  <p>겨울에 <b>폭설</b>로 눈이 깊이 쌓이면 나도 보폭을 줄여 걸어요. 가끔 발이 미끄러지면 두 손을 벌려 중심을 잡고 다시 걸어요. <b>태풍급</b> 바람까지 불면 눈보라가 산책로를 휩쓸어요. 발자국은 새 눈에 덮이고 맑아지면 눈이 천천히 녹아요.</p>
@@ -810,7 +812,7 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  <details>
   <summary>지도와 제작 정보</summary>
   <p class="note">서울 날짜로 주말과 <a href="https://www.law.go.kr/법령/관공서의공휴일에관한규정" target="_blank" rel="noopener noreferrer">공휴일·대체공휴일</a>을 구분합니다. 새로 지정된 임시공휴일은 반영이 늦을 수 있어요. 사람과 차량의 수는 산책 장면에 맞게 연출했습니다.</p>
-  <p class="note">청계천의 고정 좌표로 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>의 현재 기상 모델 자료를 받아 구름, 강수, 바람을 장면에 맞게 표현합니다. 실제 현장과 차이가 있을 수 있어요. 날씨 자료는 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>으로 제공됩니다.</p>
+  <p class="note">청계천의 고정 좌표로 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>의 현재 날씨와 시간별 예보를 받아요. 구름, 강수, 바람은 현재 날씨를 따르고, 우산은 오늘 남은 시간의 예보도 반영해요. 날씨를 직접 고르면 그 설정을 따라요. 실제 현장과 차이가 있을 수 있어요. 날씨 자료는 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>으로 제공됩니다.</p>
   <p class="note">서울시설공단의 <a href="https://www.sisul.or.kr/open_content/cheonggye/intro/summary.jsp" target="_blank" rel="noopener">다리 간격</a>에 맞춰 재구성한 약 460m 구간입니다. 거리 표시는 소라탑에서 광교까지의 코스 기준입니다.</p>
   <p class="note">건물 윤곽, 일부 높이와 주변 도로에는 공개 지도 데이터를 활용했습니다. 조형물, 보행로, 계단, 매장, 계절과 조명은 장면에 맞게 표현했으며 실제 길 찾기에는 적합하지 않습니다. 소리와 시각 효과는 브라우저에서 생성합니다.</p>
   <p class="note">모전교 앞 ‘백대리의 사냥’은 나트래블 NATRAVEL의 <a href="https://www.youtube.com/watch?v=PU6TAbXIkCM" target="_blank" rel="noopener noreferrer">백로 사냥</a>, <a href="https://www.youtube.com/watch?v=m5CK9_WcYqc" target="_blank" rel="noopener noreferrer">사냥 성공</a>, <a href="https://www.youtube.com/watch?v=tLpTQudyDrQ" target="_blank" rel="noopener noreferrer">관객의 박수</a> 영상을 참고해 연출한 장면입니다.</p>
@@ -4419,7 +4421,7 @@ function dressWalker(o,cold,coat,seat,look){
  const [shirt,pants,leather]=o.colors,child=!!o.outing?.child,office=!!o.work;
  const sleeves=coat?shirt:o.skin,cuff=o.jogger&&!cold?o.skin:pants;
  const hair=o.hairStyle,fringe=hair===0||hair===3||hair===5;
- const grip=o.jogger||o.phone||o.umbrella||o.work?.briefcase||o.work?.withCup||o.outing?.guide||o.visit?.role==='drink';
+ const grip=o.jogger||o.phone||o.umbrella?.progress||o.umbrella?.take>.34||o.work?.briefcase||o.work?.withCup||o.outing?.guide||o.visit?.role==='drink';
  const tags=1|(1<<(o.cap?2:fringe?1:13))|(hair===0?1<<3:hair===1?1<<14:hair===2&&!o.cap?1<<4:0)|
   (!child&&o.id%7===1?1<<5:0)|(o.skirt&&!seat?1<<6:0)|(cold?1<<7:0)|
   (office||!child&&!o.jogger&&o.id%4===2?1<<8:1<<15)|(1<<(coat?10:9))|
@@ -4746,11 +4748,14 @@ function visitor(x,z,kind,dir,hints={}){
 // equipment, changes hands or consumes the scenery's random sequence.
 const umbrellaColors=[0x245781,0xd24a44,0x198a80,0xe7a324,0x43516c,0x8970ae,0x3578aa,0xbe6577,0x37665d];
 function giveUmbrella(o){
+ // A briefcase, picnic bag or drink is carried in the hand. Only a
+ // backpack or a cross-body bag has a side pocket for a compact umbrella.
+ if(!o.pack&&(!o.bag||o.kind==='seat'))return;
  const id=o.id,role=o.visit?.role;
- const hand=o.bag||role==='drink'?-1:role==='lunch'||id%3?1:-1;
+ const hand=!o.pack?1:role==='drink'?-1:role==='lunch'||id%3?1:-1;
  o.umbrella={hand,color:umbrellaColors[(id*7+floor(id/4))%umbrellaColors.length],
   radius:.54+.015*(id%4),delay:.12+.029*(id*17%37),
-  progress:0,velocity:0,hold:0,raise:0,tilt:0,inside:0,yank:0,fight:0,rest:0,lost:false,grab:0};
+  packed:0,take:0,progress:0,velocity:0,hold:0,raise:0,tilt:0,inside:0,yank:0,fight:0,rest:0,lost:false,grab:0};
 }
 withSeed(82163,()=>{
  // Walkers stay in separated lanes, with one pace per lane and staggered pairs.
@@ -4788,7 +4793,7 @@ withSeed(82163,()=>{
    facing:Math.atan2(1.36-z,137.2-x),phone,observer:j+1,colors:outfits[[6,4,3,1,8,2][j]]});
  }
 });
-for(const o of actors)if(o.speed&&!o.runner&&(o.id*9+5)%23<11)giveUmbrella(o);
+for(const o of actors)if(o.speed&&!o.runner&&(o.id*9+5)%23<18)giveUmbrella(o);
 function drawPerson(o,y,t,dist,rig=null){
  const seat=o.kind==='seat',idle=!o.speed,run=idle?0:o.run??(o.runner?1:0);
  const shelter=o.shield||0,standing=o.standing||0,opacity=(o.coverage??1)*(o.schedule?.alpha??1);
@@ -4860,15 +4865,9 @@ function drawPerson(o,y,t,dist,rig=null){
   }
   body.copy(savedBody);
  }
- if(seat&&pose&&o.umbrella&&!o.umbrella.lost){
-  // The folded umbrella rests on the stone beside the free hand.
-  // Pick up the handle first so the tip clears the ground on the turn.
-  const s=o.umbrella.hand;
-  pose.gripX=mix(.047,lean+.05,standing);
-  pose.gripY=rise-.05+.06*sin(PI*standing);
-  pose.gripZ=s*mix(.272,.233,standing);
-  shaftAngles.set(.11*s*standing,0,mix(PI*.5,PI+.074,smooth(.16,1,standing)));
-  placeUmbrella(o,t,dist,pose.gripX,pose.gripY,pose.gripZ);
+ const gear=o.umbrella;
+ if(gear&&!gear.lost&&!gear.progress&&(gear.packed||gear.take)&&(o.pack||o.bag&&!seat)){
+  pocketUmbrella(o,t,dist,hip,rise,lean);
  }
  // The legs use a two-link solver. During stance the foot tracks backwards
  // at the same rate that the hips advance, then lifts on the return stroke.
@@ -4945,6 +4944,16 @@ function drawPerson(o,y,t,dist,rig=null){
   }
   if(o.phone){hx=.379;hy=shoulder+.062+s*.04}
   const az=s*.187;
+  // On the satchel side the elbow leads slightly outwards. The forearm
+  // swings over the flap without threading through the strap or crook.
+  const outside=s>0&&o.bag&&!o.pack&&!seat?1-run*walking:0;
+  const elbowZ=az+.16*outside,handZ=az+.219*outside;
+  if(outside){
+   ax=mix(ax,lean-.027+.38*armPhase,outside);
+   ay=mix(ay,shoulder-.196+.07*abs(armPhase),outside);
+   hx=mix(hx,lean+.093+.78*armPhase,outside);
+   hy=mix(hy,shoulder-.412+.23*abs(armPhase)+.16*armPhase,outside);
+  }
   if(!seat&&o.umbrella?.hand===s&&o.umbrella.grab>0){
    // The fingers follow the crook for a moment, then shield the head.
    const u=o.umbrella,a=1-u.grab,b=smooth(.18,.95,a);
@@ -4955,15 +4964,15 @@ function drawPerson(o,y,t,dist,rig=null){
    reachFor(s,shirt,skin,coat,lean,shoulder,x,y,z,.48,rig);
    continue;
   }
-  if(!seat&&o.umbrella?.hand===s&&!o.umbrella.lost){
-   drawUmbrella(o,t,dist,lean,shoulder,walking,coat,rig);
+  if(!seat&&gear?.hand===s&&!gear.lost&&(gear.progress||gear.take)){
+   drawUmbrella(o,t,dist,lean,shoulder,walking,coat,rig,ax,ay,elbowZ,hx,hy,handZ);
    continue;
   }
   const free=o.umbrella?-o.umbrella.hand:o.work?-o.work.hand:o.id%2?1:-1;
   const guard=h&&s===free&&!o.phone&&s!==o.work?.hand&&h.wind>.001?
    h.wind*(1-(o.umbrella?.progress||0))*(.893+.07*sin(2*wind.clock+o.id)):0;
   hx=mix(hx,faceX+.16,guard);hy=mix(hy,faceY+.068,guard);
-  const wristZ=mix(az,s*.108,guard);
+  const wristZ=mix(handZ,s*.108,guard);
   // Arms open out to balance on the slick surface. Keep a real prop
   // in the occupied hand and let the free one make the correction.
   if(h&&balance>.001&&o.work?.hand!==s){
@@ -5039,8 +5048,13 @@ function drawPerson(o,y,t,dist,rig=null){
    ell(skin,reach+.012,height,hand,.052,.081,.042,-.33);
    continue;
   }
-  if(rig)rig.arm(s,lean,shoulder,ax,ay,az,hx+.011,hy,az);
-  else{
+  if(rig)rig.arm(s,lean,shoulder,ax,ay,elbowZ,hx+.011,hy,handZ);
+  else if(outside){
+   segment3(sleeves,shirt,lean,shoulder,az,ax,ay,elbowZ,coat?.077:.067);
+   ell(shirt,lean,shoulder,az,.068,.073,.067);
+   segment3(sleeves,coat?shirt:skin,ax,ay,elbowZ,hx,hy,handZ,coat?.065:.052);
+   ell(skin,hx+.011,hy,handZ,.053,.064,.046);
+  }else{
    limb(shirt,lean,shoulder,ax,ay,az,coat?.077:.067);
    ell(shirt,lean,shoulder,az,.068,.073,.067);
    limb(coat?shirt:skin,ax,ay,hx,hy,az,coat?.065:.052);
@@ -5137,7 +5151,24 @@ function drawPerson(o,y,t,dist,rig=null){
 // The wrist, shaft, sliding collar and fabric share one local frame.
 // Raise the folded stick clear of the face before lifting the ribs.
 const armBase=new T.Matrix4(),shaftAngles=new T.Euler(0,0,0,'ZXY');
-function drawUmbrella(o,t,dist,lean,shoulder,walking,coat,rig){
+// Use the same bind points and upper-body transform as the two bags
+// in the Blender skin. The character's scale and weather lean are
+// already in 'body'. The loose hand can swing while the crook stays put.
+const pocket={x:0,y:0,z:0,pitch:0,size:0};
+function pocketUmbrella(o,t,dist,hip,rise,lean){
+ const u=o.umbrella,back=o.pack,sway=(lean-hip)/.46;
+ const x=back?-.243:-.181,y=back?.451:.187;
+ pocket.x=hip+x+sway*y;pocket.y=rise+y-sway*x;
+ pocket.z=back?.151*u.hand:.275;
+ pocket.pitch=-PI-Math.atan(sway);
+ pocket.size=back?.65:.54;
+ if(u.take>.45||dist>=30)return;
+ shaftAngles.set(0,0,pocket.pitch);
+ const alpha=smooth(0,1,u.packed)*(1-smooth(21,30,dist));
+ placeUmbrella(o,t,dist,pocket.x,pocket.y,pocket.z,pocket.size,alpha,true);
+}
+
+function drawUmbrella(o,t,dist,lean,shoulder,walking,coat,rig,ax,ay,elbowZ,hx,hy,handZ){
  const u=o.umbrella,s=u.hand,q=u.progress,shirt=o.colors[0];
  const lift=smooth(.015,.51,q);
  const swing=-s*cos(TAU*o.phase)*walking,reach=sin(PI*lift);
@@ -5150,10 +5181,30 @@ function drawUmbrella(o,t,dist,lean,shoulder,walking,coat,rig){
  const elbow=.31*yank+mix(.14+.28*swing,2.51+.047*swing+.65*u.raise,lift)+.03*arc;
  // Swing the folded umbrella to the side to regain balance. Its
  // weight stays below the wrist and the tip stays clear of the knee.
- const ex=lean+mix(.251*sin(upper),-.037,counter),ey=shoulder-mix(.251*cos(upper),.062,counter);
- const ez=s*(.196+.04*reach+.218*counter);
- const x=ex+mix(.262*sin(elbow),.118,counter),y=ey-mix(.262*cos(elbow),-.128,counter);
- const z=s*(.233-.022*lift+.09*reach+.378*counter);
+ let ex=lean+mix(.251*sin(upper),-.037,counter),ey=shoulder-mix(.251*cos(upper),.062,counter);
+ let ez=s*(.196+.04*reach+.218*counter);
+ let x=ex+mix(.262*sin(elbow),.118,counter),y=ey-mix(.262*cos(elbow),-.128,counter);
+ let z=s*(.233-.022*lift+.09*reach+.378*counter);
+ if(o.bag&&!o.pack&&s>0){
+  const clear=(1-smooth(.08,.39,q))*(1-counter);
+  ey+=.054*clear;ez+=.153*clear;
+  x+=.069*clear;y+=.074*clear;z+=.175*clear;
+ }
+ let take=1;
+ if(!q&&u.take<1){
+  // First find the handle, then pull outwards past the bag. The same
+  // path runs backwards as the umbrella is put away after the last drops.
+  const close=smooth(0,.45,u.take);
+  take=smooth(.45,1,u.take);
+  const out=sin(PI*take);
+  x=mix(hx+.011,mix(pocket.x,x,take),close);
+  y=mix(hy,mix(pocket.y,y,take)+.094*out,close);
+  z=mix(handZ,mix(pocket.z,z,take)+s*(o.pack?.152:.098)*out,close)+s*(o.pack?.085:.036)*sin(PI*close);
+  ex=mix(ax,mix(lean-.175,ex,take),close);
+  ey=mix(ay,mix(shoulder-.16,ey,take),close);
+  ez=mix(elbowZ,mix(s*(o.pack?.313:.38),ez,take)+s*.058*out,close);
+ }
+
  if(rig)rig.arm(s,lean,shoulder,ex,ey,ez,x,y,z);
  else if(dist<=53){
   segment3(sleeves,shirt,lean,shoulder,s*.187,ex,ey,ez,coat?.077:.067);
@@ -5161,24 +5212,43 @@ function drawUmbrella(o,t,dist,lean,shoulder,walking,coat,rig){
   segment3(sleeves,coat?shirt:o.skin,ex,ey,ez,x,y,z,coat?.064:.05);
   ell(o.skin,x,y,z,.052,.063,.048);
  }
+ if(!q&&u.take<=.45)return;
  // Limit the lean to keep the rim off the head even in a crosswind.
  const dx=cos(o.facing),dz=sin(o.facing);
  const pitch=.159-.49*arc-.27*yank+.023*swing+.013*sin(1.77*t+o.id)+.012*clamp(wind.x*dx+wind.z*dz,-10,10);
  const roll=-.12*(1-arc)*s+.22*s*yank+.011*clamp(wind.x*dz-wind.z*dx,-10,10)+.017*sin(2.24*t+o.id)+u.tilt;
  shaftAngles.set(mix((.11+.54*counter)*s,s*max(-.18,s*roll),lift)+.13*s*reach,0,mix(-PI+.074+.21*swing,pitch,lift));
+ if(take<1){
+  shaftAngles.x*=take;
+  shaftAngles.z=mix(pocket.pitch,shaftAngles.z,take);
+ }
  if(u.fight&&u.fly){
   u.palmX=x-lean;u.palmY=y-shoulder;u.palmZ=z;
  }
- placeUmbrella(o,t,dist,x,y,z);
+ placeUmbrella(o,t,dist,x,y,z,take<1?mix(pocket.size,1,take):1);
 }
-function placeUmbrella(o,t,dist,x,y,z){
+function placeUmbrella(o,t,dist,x,y,z,size=1,alpha=1,stowed=false){
  armBase.copy(body);
- body.multiply(partMatrix.makeRotationFromEuler(shaftAngles).setPosition(x,y,z));
+ const coverage=bodyCoverage;
+ bodyCoverage*=alpha;
+ partMatrix.makeRotationFromEuler(shaftAngles);
+ if(size!==1)partMatrix.scale(dummy.scale.setScalar(size));
+ body.multiply(partMatrix.setPosition(x,y,z));
  const u=o.umbrella;
  if(u.fight&&u.fly){
   (u.mount??=new T.Matrix4()).copy(body);u.stamp=walkingFrame;
  }
  umbrellaParts(o,t,dist);
+ if(stowed&&dist<16){
+  // Two short fastenings connect to the leather panel of the bag.
+  const leather=o.colors[2],side=o.pack?-u.hand*.036:0;
+  for(let i=0;i<2;i++){
+   const h=.176+i*.174;
+   piece(umbrellaPoles,leather,0,h,0,i?.028:.048,.038,i?.028:.048);
+   block(leather,o.pack?0:-.041,h,side,.089,.038,.089);
+  }
+ }
+ bodyCoverage=coverage;
  body.copy(armBase);
 }
 // Preserve the full frame at release, including the lean of the torso
@@ -5344,10 +5414,6 @@ function breakArm(o,s,g,shirt,skin,coat,lean,shoulder,rise,faceX,faceY,detail,ri
   y=mix(y,back?.059:rise+.117+gesture*(.21+.042*sin(beat*4.4)),relax);
   z=mix(z,back?-.224:s*(.108+.082*gesture),relax);
  }
- if(o.umbrella?.hand===s&&!o.umbrella.lost){
-  const grasp=1-smooth(0,.36,v.open);
-  x=mix(x,g.gripX,grasp);y=mix(y,g.gripY,grasp);z=mix(z,g.gripZ,grasp);
- }
  reachFor(s,shirt,skin,coat,lean,shoulder,x,y,z,relax,rig);
  if(s<0||!detail||g.scale<.01)return true;
  const k=g.scale;
@@ -5445,7 +5511,11 @@ function reserveSeat(o,role,group,index=0,party=1){
   lane:rand(),beat:TAU*rand(),tempo:range(.83,1.14),pace:range(1.11,1.39),
   start:rand(),offset:rand(),linger:range(183,335),wait:range(.4,5.7),journeys:0,
   neighbor:paired?o.id+toward:null,company:0,passing:0};
- if(!observer&&(o.id*7+14)%19<4)giveUmbrella(o);
+ if(!observer){
+  const luggage=(o.id*7+14)%19;
+  if(luggage<6)o.pack=true;
+  if(luggage<4)giveUmbrella(o);
+ }
 }
 withSeed(653118,()=>{
  // Keep the curved granite seating and the photographers at the fishing
@@ -5821,7 +5891,7 @@ function loseUmbrella(o,u){
   spin:0,roll:0,wet:0,alpha:1,bank:o.kind==='bank',
   umbrella:{radius:u.radius,color:u.color,progress:1,inside:u.inside}};
  m.flights++;
- u.grab=1;u.lost=true;u.fly=false;u.mount=null;u.fight=u.inside=u.yank=0;
+ u.grab=1;u.lost=true;u.fly=false;u.take=u.packed=0;u.mount=null;u.fight=u.inside=u.yank=0;
  u.hold=u.progress=u.velocity=u.tilt=u.raise=0;
  if(o.visit)o.visit.rainWalk=false;
 }
@@ -5872,7 +5942,7 @@ function noticeUmbrellas(dt,show){
 function updateUmbrella(u,o,dt,preview){
  u.rest=max(0,(u.rest||0)-dt);
  if(!o||u.lost&&!storm.requested&&!storm.rain&&(o.visit?.away||abs(o.x-p.x)>100)){
-  u.hold=u.progress=u.velocity=u.raise=u.tilt=u.fight=u.grab=u.yank=u.inside=0;
+  u.packed=u.take=u.hold=u.progress=u.velocity=u.raise=u.tilt=u.fight=u.grab=u.yank=u.inside=0;
   u.mount=null;u.fly=false;
   // Lost umbrellas can only be replaced out of sight, after the rain.
   if(!storm.requested&&!storm.rain)u.lost=false;
@@ -5901,8 +5971,16 @@ function updateUmbrella(u,o,dt,preview){
  if(!ready||hail.requested)u.hold=0;
  else if(storm.rain>0&&(u.hold>0||storm.age>firstDrops+u.delay))u.hold=.23+.64*u.delay;
  else u.hold=max(0,u.hold-dt);
+ // Forecasts change only the pocket. A passing squall can interrupt
+ // either direction of the reach, even before the first rib has moved.
+ const expected=storm.requested||storm.rain>0||snowfall.requested||snowfall.rate>0||!!liveSky.data?.outlook;
+ const reach=ready&&storm.requested&&storm.age>firstDrops+u.delay-.36;
+ const taking=reach||u.hold>0||u.progress>0;
  if(preview&&u.hold>0)u.progress=1;
- const target=u.hold>0?.78+.12*u.delay:hail.requested?-1.14:-.61-.075*u.delay;
+ u.take=u.progress>0?1:approachPace(u.take,taking?1:0,dt,1.8);
+ const packed=expected||taking||u.take>0;
+ u.packed=preview&&packed?1:approachPace(u.packed,packed?1:0,dt,packed?2.4:1.28);
+ const target=u.hold>0&&u.take===1?.78+.12*u.delay:hail.requested?-1.14:-.61-.075*u.delay;
  u.velocity=approachPace(u.velocity,target,dt,5.4);
  u.progress=clamp(u.progress+u.velocity*dt,0,1);
  if(!u.progress||u.progress===1)u.velocity=0;
@@ -7098,7 +7176,8 @@ function populateStreet(){
    pack:!briefcase&&key!=='break'&&rand()<.46,bag:false,
    work:{briefcase,withCup,badge:pick([0x235b94,0x197878,0x3f4763,0xb45433]),peer:null}
   });
-  if((o.id*7+11)%25<12)giveUmbrella(o);
+  if(!briefcase&&!o.pack&&(o.id*11)%19<13)o.bag=true;
+  if((o.id*7+11)%25<18)giveUmbrella(o);
   o.work.hand=-(o.umbrella?.hand||(o.id%2?1:-1));
   assign(o,key);
   return o;
@@ -7164,7 +7243,7 @@ function populateGroups(assign){
     a:bank?59:plaza&&abs(z)<5.9&&x>23?23.62:-5.32,
     b:bank?438:plaza&&abs(z)<5.9&&x<10?9.36:plaza?56.3:459.6,colors,runner:false,
     scale:child?range(.61,.69):range(.91,1.061),speed:pace,stride:child?.8:range(1.08,1.28),
-    pack:child||tour&&!guide||j===2,bag:false,cap:child||tour&&j!==1,capColor:palette,
+    pack:child||tour&&!guide||j===2||rainGear&&j===1,bag:rainGear&&j===0,cap:child||tour&&j!==1,capColor:palette,
     shoes:child?0xfff6dc:pick([0xf2eee3,0x4a5062,0xfffbeb]),skirt:!child&&j===1&&rand()<.38,
     outing:{group:g,index:j,back,child,guide,side:j===0?-1:1}
    });
@@ -9708,7 +9787,7 @@ function isStreet(q=p){
 }
 // Guided walking follows a sequence of visible, collision-checked segments.
 let itinerary=[],destination=null,courseDirection=1,travelKind='course',walkingSpeed=0;
-let lookTimer=0,lastStride=0,walkPulse=0;
+let lookTimer=0,lastStride=0,walkPulse=0,walkedByHand=false;
 const onCourse=()=>travelKind==='course'&&itinerary.length>0;
 const paused=()=>!auto&&itinerary.length>0;
 function normalizeHeading(){p.yaw=Math.atan2(sin(p.yaw),cos(p.yaw))}
@@ -10437,7 +10516,7 @@ function toggleBird(smoothly=true,duringVisit=false){
  if(aerial&&smoothly)toast('드래그로 회전 · 길을 누르면 그곳까지 산책');
 }
 function jump(i){
- resetFooting();
+ walkedByHand=false;resetFooting();
  // A deliberate daytime replay is separate from chance encounters. Older
  // dusk/night links still open a useful view of the bridge.
  if(stops[i][0]===137&&!fishingWeather()){
@@ -14284,8 +14363,24 @@ function seoulMoment(now=Date.now()){
 }
 const seoulEndpoint='https://api.open-meteo.com/v1/forecast?latitude='+streamLat+'&longitude='+streamLon+
  '&current=temperature_2m,weather_code,cloud_cover,precipitation,snowfall,wind_speed_10m,wind_direction_10m,wind_gusts_10m'+
- '&wind_speed_unit=ms&timeformat=unixtime&timezone=Asia%2FSeoul&forecast_days=1';
-const weatherKey='cheonggye.seoul.current.v1',minuteMs=60000;
+ '&hourly=weather_code,rain,showers,snowfall&wind_speed_unit=ms&timeformat=unixtime&timezone=Asia%2FSeoul&forecast_days=1';
+const weatherKey='cheonggye.seoul.current.v2',minuteMs=60000;
+const snowCode=code=>[71,73,75,77,85,86].includes(code);
+const rainCode=code=>[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code);
+// Only the rest of this Seoul day affects what pedestrians pack. Never
+// turn on precipitation or change the sky based on a future time slot.
+function seoulOutlook(hourly,now){
+ if(!Array.isArray(hourly?.time))return '';
+ const midnight=(Math.floor((now+kst)/86400000)+1)*86400000-kst;
+ let rain=false,snow=false;
+ for(let i=0;i<hourly.time.length;i++){
+  const at=hourly.time[i]*1000,code=hourly.weather_code?.[i];
+  if(!(at>=now&&at<midnight)||code===96||code===99)continue;
+  rain ||= rainCode(code)||code===95||code===97||hourly.rain?.[i]>0||hourly.showers?.[i]>0;
+  snow ||= snowCode(code)||hourly.snowfall?.[i]>0;
+ }
+ return rain?(snow?'비·눈':'비'):snow?'눈':'';
+}
 function seoulReport(c,now){
  if(!c||!Number.isFinite(c.time)||c.time*1000>now+2*minuteMs||now-c.time*1000>45*minuteMs)return null;
  const code=c.weather_code,temp=c.temperature_2m,speed=c.wind_speed_10m,direction=c.wind_direction_10m;
@@ -14294,8 +14389,8 @@ function seoulReport(c,now){
  // WMO codes specify the form of precipitation. A short accumulation
  // can round to zero even while drizzle or fine snow is falling.
  const hailstorm=code===96||code===99,thunder=code===95||code===97;
- const foggy=code===45||code===48,snow=[71,73,75,77,85,86].includes(code);
- const showers=[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code);
+ const foggy=code===45||code===48,snow=snowCode(code);
+ const showers=rainCode(code);
  if(!(hailstorm||thunder||foggy||snow||showers||[0,1,2,3].includes(code)))return null;
  const kind=hailstorm?'hail':snow||c.snowfall>0&&!showers&&!thunder?'snow':
    showers||thunder||c.precipitation>0?'rain':'clear';
@@ -14307,6 +14402,7 @@ function seoulReport(c,now){
  const cloud=clamp(max([0,.12,.34,.61][code]??.55,.69*smooth(.14,.99,c.cloud_cover/100)),0,.74);
  const gust=Number.isFinite(c.wind_gusts_10m)?c.wind_gusts_10m:speed;
  return {time:c.time*1000,temp,speed,peak:clamp(gust,speed,30),kind,heavySnow,summary,cloud,haze:foggy?1:0,power,
+  outlook:seoulOutlook(c.hourly,now),
   breeze:clamp(speed/7.6,0,1),gust:clamp((max(0,gust-speed)+speed*.24)/6,0,1),
   angle:PI/2+direction*PI/180};
 }
@@ -14319,6 +14415,7 @@ function stopSeoul(clearSky=true){
  f.active=false;
  f.request?.abort();f.request=null;
  if(clearSky)liveSky.data=null;
+ else if(liveSky.data)liveSky.data.outlook='';
 }
 function landscapeTitle(){
  const label=seasonLabels[season.value]+' · '+timeLabels[period]+' · '+dayLabels[streetDate()];
@@ -14339,7 +14436,8 @@ function displaySeoul(now=Date.now()){
  const status=d?d.summary+' · '+d.temp.toFixed(1)+'°C':f.offline?'날씨 연결 대기':'날씨 확인 중';
  $('seoulDetail').textContent=f.active?timeOfYear+' · '+status:timeOfYear+' · 서울 날씨로 맞추기';
  $('seoulSource').hidden=!d;
- if(d)$('seoulReading').textContent=(f.offline?'최근 ':'')+hhmm(d.time)+' 기준 · 바람 '+d.speed.toFixed(1)+' m/s';
+ if(d)$('seoulReading').textContent=(f.offline?'최근 ':'')+hhmm(d.time)+' 기준 · 바람 '+d.speed.toFixed(1)+' m/s'+
+  (d.outlook?'\n오늘 '+d.outlook+' 예보':'');
 }
 function showSeoulReport(d){
  const snow=d?.kind==='snow';
@@ -14358,7 +14456,8 @@ async function querySeoul(){
  try{
   const response=await fetch(seoulEndpoint,{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:task.signal});
   if(!response.ok)throw Error('weather');
-  const {current}=await response.json(),now=Date.now(),reading=seoulReport(current,now);
+  const data=await response.json(),now=Date.now();
+  const current=data.current&&{...data.current,hourly:data.hourly},reading=seoulReport(current,now);
   if(!reading)throw Error('stale weather');
   if(f.request!==task||!f.active)return;
   f.raw=current;f.offline=false;
@@ -14382,7 +14481,7 @@ function followSeoul(now=Date.now(),soft=8){
  const changed=m.foliage!==season.value;
  if(changed||m.light!==period)landscape(m.light,m.foliage,soft);
  const saved=seoulReport(f.raw,now);
- if(changed||liveSky.data?.time!==saved?.time)showSeoulReport(saved);
+ if(changed||liveSky.data?.time!==saved?.time||liveSky.data?.outlook!==saved?.outlook)showSeoulReport(saved);
  if(now>=f.next&&!f.request){
   // Reuse a fresh quarter-hour report, including one from another tab.
   let cached;
@@ -14479,10 +14578,11 @@ addEventListener('hashchange',()=>{
  if(location.hash)applyViewLink();
  else{calendar.mode='today';useSeoul(false);jump(0);sceneMenu(false)}
 });
-// Only the continuous course goes full-bleed. A tap-to-walk destination
-// keeps its marker, and a tap during a course never replaces the route.
-let sceneryHidden=false,wasGuided=false,showUntil=0,walkHintSeen=false;
-const watchingWalk=()=>auto&&travelKind==='course'&&!photoMode;
+// A manual outing starts on a real step, including one towards a picked
+// point. Keep the scenery clear through short stops between steps.
+let sceneryHidden=false,wasWalking=false,showUntil=0,walkHintSeen=false;
+const watchingCourse=()=>auto&&travelKind==='course'&&!photoMode;
+const watchingWalk=()=>watchingCourse()||walkedByHand;
 function showWalkControls(now=performance.now()){
  showUntil=now+5000;
  if(!sceneryHidden)return;
@@ -14490,7 +14590,7 @@ function showWalkControls(now=performance.now()){
 }
 function hideWalkControls(){
  if(sceneryHidden)return;
- sceneryHidden=true;document.body.classList.add('scenery');
+ pointingAtMenu=false;sceneryHidden=true;document.body.classList.add('scenery');
 }
 // Use pointer events instead of :hover, which can stay active after a tap.
 // Visibility keeps these bounds intact even when only the world takes input.
@@ -14506,7 +14606,7 @@ function pointAtMenu(target,now=performance.now()){
  else showUntil=now+3000;
 }
 function findWalkMenu(e){
- if(e.pointerType==='touch'||e.buttons||!watchingWalk()||fingers.size)return;
+ if(e.pointerType==='touch'||e.buttons||!watchingWalk()||fingers.size||stickID!==null)return;
  if(!sceneryHidden){pointAtMenu(e.target);return}
  for(const el of document.querySelectorAll(walkMenus)){
   const b=el.getBoundingClientRect();
@@ -14516,20 +14616,24 @@ function findWalkMenu(e){
  }
 }
 
-function walkingScreen(now){
- const running=watchingWalk();
- if(!running){
-  if(wasGuided)showWalkControls(now);
-  wasGuided=sheetExit=false;return;
+function walkingScreen(now,manualStep=false,modal=false){
+ const course=watchingCourse();
+ if(course||aerial||photoMode||birdLens||paused()||modal)walkedByHand=false;
+ else if(manualStep)walkedByHand=true;
+ if(!watchingWalk()){
+  if(wasWalking)showWalkControls(now);
+  wasWalking=sheetExit=false;return;
  }
- if(!wasGuided){
-  wasGuided=true;
-  showUntil=now+(walkHintSeen?720:1780);
+ if(!wasWalking){
+  wasWalking=true;
+  showUntil=now+(course?(walkHintSeen?720:1780):3000);
   if(!walkHintSeen){toast('화면을 누르면 메뉴가 다시 보여요');walkHintSeen=true}
  }
  if(sceneSheet.hidden)sheetExit=false;
- if(pointingAtMenu||(!sceneSheet.hidden&&!sheetExit)||fingers.size||stickID!==null||
-    (tabKey&&document.activeElement.matches('button,a'))){
+ // Pointer capture keeps the joystick steering even after its ring fades.
+ // Unlike a hover over the controls, a held direction is part of walking.
+ if(pointingAtMenu&&stickID===null||!sceneSheet.hidden&&!sheetExit||fingers.size||
+    tabKey&&document.activeElement.matches('button,a')){
   if(!sceneryHidden)showUntil=now+5000;
  }else if(now>=showUntil){
   if(sheetExit){sceneMenu(false);sheetExit=false}
@@ -14824,7 +14928,8 @@ addEventListener('pointerdown',e=>{
 addEventListener('keydown',e=>{
  if(e.code==='Tab'){tabKey=true;sheetExit=false}
  if(e.altKey||e.metaKey||e.ctrlKey||document.querySelector('dialog[open]'))return;
- if(watchingWalk()&&!['KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(e.code))showWalkControls();
+ if(keys.includes(e.code))tabKey=false;
+ else if(watchingWalk()&&!e.code.startsWith('Shift'))showWalkControls();
  if(e.code==='Escape'&&!e.repeat){
   if(!sceneSheet.hidden)sceneMenu(false);
   else if(photoMode)togglePhoto();
@@ -14870,7 +14975,8 @@ canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onpointerdown=e=>{
  canvas.setPointerCapture(e.pointerId);
  fingers.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,
-    moved:e.button!==0,dismiss:justClosed,courseTap:watchingWalk(),startTime:performance.now()});
+    moved:e.button!==0,dismiss:justClosed,wake:sceneryHidden,courseTap:watchingCourse(),
+    startTime:performance.now()});
  justClosed=false;
  if(fingers.size>1)for(const finger of fingers.values())finger.moved=true;
  hint();
@@ -14897,10 +15003,11 @@ canvas.onpointerup=e=>{
  const finger=fingers.get(e.pointerId);fingers.delete(e.pointerId);
  if(!finger||finger.moved||performance.now()-finger.startTime>630||finger.dismiss)return;
  if(photoMode){document.body.classList.toggle('chromo');return}
+ // A tap that began on a clear view only wakes the controls. A second
+ // tap in manual mode can choose a path, including mid-journey.
+ if(finger.wake){showWalkControls();return}
  if(finger.courseTap){
-  if(watchingWalk()){
-   if(sceneryHidden)showWalkControls();else hideWalkControls();
-  }
+  if(watchingCourse())hideWalkControls();
   return;
  }
  if(!transition)goWalking(pickPath(e.clientX,e.clientY));
@@ -14996,8 +15103,10 @@ function frame(now){
  const watchRoad=compactGPU&&!reduced&&streetVisibility.vehicles&&motorNear.length>0;
  previous=now;elapsed+=dt;adapt(duration,(moving||watchRoad)&&!modal);
  updateWeather(dt,season.value);updateLightning(dt);updateLighting(dt);seasonView();
+ // Sample before walk() consumes the last waypoint and switches off auto.
+ const manual=!auto||travelKind==='tap';
  const x=p.x,z=p.z,steps=walk(dt);
- walkingScreen(now);advanceHunt(dt,streetVisibility.people?visibleWalkers:null);
+ walkingScreen(now,manual&&steps>0,modal);advanceHunt(dt,streetVisibility.people?visibleWalkers:null);
  advanceDay(dt,period,weatherFeed.active?weatherFeed.nightProgress:null,streetVisibility.people,streetDate());
  animateStreet(dt,elapsed);sprayWater(elapsed);
  puddles.update(dt,x,z,steps,streetVisibility.people);
