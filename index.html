@@ -5745,7 +5745,10 @@ function bankVisitor(o,dt){
  const u=v.progress;
  v.arrival+=dt;
  if(u<0||u===0&&!v.out){
-  const rate=(v.urgent?3.04:v.tempo)*(v.out?1:-1);
+  // A shower can start and end on the way back to a seat, without
+  // ever triggering a departure. Stay upright until the hand is free.
+  const stowing=!v.out&&(o.umbrella?.progress||o.umbrella?.take);
+  const rate=stowing?0:(v.urgent?3.04:v.tempo)*(v.out?1:-1);
   v.poseRate=approachPace(v.poseRate||0,rate,dt,8.8);
   v.progress=clamp(u+dt*v.poseRate,seatedStart,0);
   if(v.progress===0||v.progress===seatedStart)v.poseRate=0;
