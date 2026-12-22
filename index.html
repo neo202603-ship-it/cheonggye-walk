@@ -807,7 +807,8 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  <p><b>태풍급</b> 바람에는 사람들도 나도 몸을 숙여 걸어요. 맞바람을 맞으면 발걸음이 더 무거워져요. <b>비</b>도 켜 보세요. 우산이 흔들리다가 뒤집히거나 날아가기도 해요.</p>
  <p>우산을 놓치면 화면을 눌러 메뉴에서 <b>새 우산</b>을 고르거나 <b>U</b>를 누르세요. 그대로 비를 맞으며 걸을 수도 있어요.</p>
  <p>눈발이 굵어지면 우산을 챙긴 사람들이 하나둘 우산을 펴요. 우산 위에 소복이 쌓인 눈은 다리 아래를 지나는 동안 그대로 남고, 우산을 접으면 흘러내려요.</p>
- <p>겨울에 <b>폭설</b>로 눈이 깊이 쌓이면 나도 보폭을 줄여 걸어요. 가끔 발이 미끄러지면 두 손을 벌려 중심을 잡고 다시 걸어요. <b>태풍급</b> 바람까지 불면 눈보라가 산책로를 휩쓸어요. 발자국은 새 눈에 덮이고 맑아지면 눈이 천천히 녹아요.</p>
+ <p>겨울에 <b>눈</b>이나 <b>폭설</b>을 고르면 눈발이 굵어질 때 나도 우산을 펴요. 우산 위에 쌓인 눈이 가끔 가장자리로 흘러내려요.</p>
+ <p><b>폭설</b>로 눈이 깊이 쌓이면 보폭이 줄어들어요. 미끄러져 넘어질 때는 시점이 뒤로 빠져 내 전신이 보여요. 일어나면 다시 내 시점으로 산책을 이어가요. <b>태풍급</b> 바람까지 불면 눈보라가 산책로를 휩쓸어요. 발자국은 새 눈에 덮이고 맑아지면 눈이 천천히 녹아요.</p>
  <p>맑은 낮에 모전교 앞에서 백대리를 만날 수 있어요. 누군가 너무 가까이 다가가면 물을 차고 날아올라 조금 떨어진 곳에 내려앉아요. 자동 산책 중에는 잠시 멈춰 사냥을 가까이서 보고, 물고기를 삼키면 다시 걸어요.</p>
  <p><b>계속 걷기</b>를 누르면 목적지까지 이어서 걸어요. 광교에서 <b>돌아가기</b>를 누르면 소라탑 쪽으로 걸어옵니다.</p>
  <details>
@@ -1167,14 +1168,56 @@ function advanceWind(dt,s){
 // the navigation graph, so a caught step can only use a shorter segment
 // of an already collision-checked route, including at high playback rates.
 const footing={gale:0,care:0,resist:0,across:0,stride:.74,slip:0,catching:0,
- balance:0,side:1,wait:0,safeSteps:3,scrape:0,sole:null};
+ balance:0,side:1,wait:0,safeSteps:3,scrape:0,sole:null,fall:null};
 function resetFooting(){
  Object.assign(footing,{gale:0,care:0,resist:0,across:0,stride:.74,slip:0,
-  catching:0,balance:0,wait:0,safeSteps:3,scrape:0,sole:null});
+  catching:0,balance:0,wait:0,safeSteps:3,scrape:0,sole:null,fall:null});
 }
 function personalSound(kind,pan){
  if(!audio||muted||audio.state!=='running'||!soundscape||aerial||photoMode)return;
  soundscape.gesture(audio.currentTime,pan,.97,kind);
+}
+// The skid, the catch on the free hand and the push back to standing
+// share one clock. The route itself is never replaced by a camera path.
+const fallImpact=1.095,standAgain=4.52;
+const pullback=3.36;
+function spillYaw(f){
+ return p.yaw+aimAngle(p.yaw,f.angle)*(1-(1-f.pull)**2);
+}
+function beginSpillView(heading){
+ // Prefer a rear three-quarter view over the water. Test the boom
+ // against the retaining walls, stair landings and plaza furniture.
+ const bank=p.level==='bank',shore=p.z>0?1:-1;
+ let best=Infinity,angle=heading,hand=1;
+ for(const turn of [1.06,-1.06,.74,-.74,1.36,-1.36,.38,-.38,0]){
+  const a=heading+turn,c=cos(a),s=sin(a);
+  let score=.38*abs(aimAngle(p.yaw,a))+2*abs(abs(turn)-1.06);
+  if(bank)score-=s*shore*.49;
+  for(let j=1;j<=15;j++){
+   const x=p.x-j/15*pullback*c,z=p.z-j/15*pullback*s;
+   if(bank){
+    const stairs=flightAt(x,shore,.24);
+    if(z*shore>(shore>0?8.34:12.76)||stairs&&(z-stairs.z)*shore> -1.41)score+=4;
+   }else if(x<58){
+    if(!walkable(x,z,false))score+=3;
+   }else if(abs(z+2)>12&&z*shore<(shore>0?9.06:13.45))score+=2;
+  }
+  if(score<best){best=score;angle=a;hand=turn<0?-1:1}
+ }
+ return {heading,angle,hand,pull:0,opacity:0,down:0,grip:null};
+}
+function followSpill(g,dt){
+ const a=g.slip+=dt,f=g.fall;
+ if(a>=standAgain||aerial||photoMode||birdLens||egretVisit?.stopped){
+  g.slip=g.balance=g.catching=0;g.sole=g.fall=null;return;
+ }
+ if(a>=fallImpact&&a-dt<fallImpact)personalSound('settle',-.19*f.hand);
+ g.balance=windowPulse(a,0,.34,.47,1.17);
+ g.catching=windowPulse(a,.33,.68,.78,1.69);
+ // A static cut for reduced motion avoids the backward dolly.
+ f.pull=reduced?(a>.18&&a<4.23?1:0):windowPulse(a,0,.83,3.54,standAgain);
+ f.opacity=smooth(.338,.613,f.pull);
+ f.down=windowPulse(a,.5,1.17,1.96,3.32);
 }
 function advanceFooting(dt){
  const g=footing;
@@ -1192,12 +1235,7 @@ function advanceFooting(dt){
  g.stride=.74-.205*g.gale-.263*g.care+.151*min(g.care,g.gale);
  g.wait=max(0,g.wait-dt);
  if(!snowfall.deep&&!g.care){g.safeSteps=3;g.wait=0}
- if(g.slip){
-  g.slip+=dt;
-  if(g.slip>=1.78){g.slip=0;g.sole=null}
-  g.balance=windowPulse(g.slip,0,.34,.47,1.17);
-  g.catching=windowPulse(g.slip,.33,.68,.78,1.69);
- }
+ if(g.slip)followSpill(g,dt);
 }
 function stepFactor(dt,dx,dz){
  const g=footing;
@@ -1210,7 +1248,7 @@ function stepFactor(dt,dx,dz){
  }
  const effort=(.532+.164*g.resist)*g.gale+.041*g.gale*sin(wind.clock*4.18);
  const brake=max(effort,.442*g.care)+.109*min(g.gale,g.care);
- return max(.26,1-brake)*(1-.91*windowPulse(g.slip,.04,.35,.57,1.31));
+ return max(.26,1-brake)*(1-windowPulse(g.slip,0,.305,3.8,standAgain));
 }
 
 
@@ -1218,10 +1256,11 @@ function stepFactor(dt,dx,dz){
 // time the ribs can be pulled back. After another sustained load the
 // next gust may pull the handle free, even on an empty street.
 const walkerCover={progress:0,hold:0,open:0,exposure:0,side:0,tilt:0,
+ snowLoad:0,snowWait:0,releaseIn:0,slides:0,spill:null,
  shake:0,load:0,wait:0,fight:0,pull:0,inside:0,wrung:false,fly:false,lost:false,flight:null};
 const handCanopy={radius:.627,height:.748,forward:.32,depth:.27};
 function coverForRain(){
- return walkerCover.open*(1-walkerCover.pull);
+ return footing.fall?.opacity>.1?0:walkerCover.open*(1-walkerCover.pull);
 }
 function offerSpare(){
  return walkerCover.lost&&storm.requested&&!aerial&&!photoMode&&!egretVisit?.stopped&&
@@ -1337,12 +1376,45 @@ function rainShelter(x,z,y){
  if(z<7||x<31||x>51)return bridge;
  return max(bridge,1-smooth(1.73,2.26,Math.hypot(min(abs(x-34),abs(x-48)),z-10)));
 }
+// Snow rests on open cloth. The same exposure and melt curve apply to
+// the walker's umbrella and to the people sharing the path.
+function settleCanopy(u,exposed,dt){
+ if(u.progress<=.70||u.inside>.12){u.snowLoad=0;return}
+ if(!exposed&&!u.snowLoad)return;
+ const n=snowfall,open=smooth(.70,.97,u.progress);
+ const deposit=exposed&&n.requested?.076*(n.rate+1.64*n.whiteout)*(1-.26*wind.typhoon)*open:0;
+ const melt=n.thaw?.88:storm.requested?.39+.71*storm.rain:!n.requested?.055:0;
+ u.snowLoad=clamp(u.snowLoad+dt*(deposit-melt),0,open);
+}
+function advanceRimSnow(u,exposed,dt){
+ settleCanopy(u,exposed,dt);
+ if(!u.snowLoad){
+  u.spill=null;u.releaseIn=0;return;
+ }
+ if(u.spill&&(u.spill.age+=dt)>2.75)u.spill=null;
+ if(!exposed||!snowfall.requested||u.open<.98||footing.slip)return;
+ const n=snowfall;
+ u.releaseIn=max(0,u.releaseIn-dt*(.56+.5*n.whiteout+.12*wind.force));
+ if(u.spill||u.releaseIn||u.snowLoad<.468)return;
+ // Ribs release small patches in turn. Keep each patch fixed to its
+ // panel while the bare strip fills back in, even if the view rotates.
+ const id=++u.slides;
+ const side=(id%2?1:-1)*(.44+.229*sin(id*4.46))+.105*u.side;
+ u.spill={id,side,depth:u.snowLoad,age:0};
+ u.releaseIn=5.37+1.36*sin(2.43*id+.18);
+}
 function advanceWalkerCover(dt,eye,level,walking){
  const u=walkerCover;
  if(!storm.requested&&!storm.age&&!u.fight){
   u.wrung=u.lost=false;u.load=u.wait=0;
  }
- if(walking&&!u.lost&&storm.rain>0&&!hail.requested&&(storm.age>firstDrops+.12||u.hold>0))u.hold=.34;
+ const n=snowfall,exposed=walking&&n.rate>0&&snowExposed(eye.x,eye.z,level);
+ const thick=exposed&&n.requested&&n.rate+.33*n.whiteout>.47;
+ u.snowWait=clamp(u.snowWait+dt*(thick?1:-1.8),0,.46);
+ const snow=thick&&u.snowWait>=.46;
+ const wet=storm.rain>0&&(storm.age>firstDrops+.12||u.hold>0);
+ const keep=u.hold>0&&(footing.fall&&u.open>.95||n.rate>.17||n.requested&&n.age<2.8||storm.requested);
+ if(walking&&!u.lost&&!hail.requested&&(snow||wet||keep))u.hold=.34;
  else u.hold=walking&&!hail.requested?max(0,u.hold-dt):0;
  u.progress=clamp(u.progress+dt*(u.hold>0?1.18:-.94),0,1);
  u.open=walking?smooth(0,1,u.progress):0;
@@ -1351,6 +1423,7 @@ function advanceWalkerCover(dt,eye,level,walking){
  u.side=mix(u.side,clamp((wind.z*c-wind.x*s)/8,-1,1),k);
  u.tilt=mix(u.tilt,clamp((wind.x*c+wind.z*s)/8,-1,1),k);
  tugCanopy(u,dt,eye,level,walking);
+ advanceRimSnow(u,exposed,dt);
 }
 
 const weatherUniforms={
@@ -4377,6 +4450,8 @@ function walkerMaterial(walkAtlas){
     vec3 original=position;
     vSlice=walkerRow.yz;
     vCloth=walkerTexel(45+slot).rgb*(trimInfo.x/205.);
+    if((int(details.x)&4194304)!=0&&slot==0&&original.y<.95)
+     vCloth=vec3(.078,.049,.039)*(trimInfo.x/205.);
     if(joints.x==2.){
      // Tuck thick locks beneath a cap, preserving the hair at the nape.
      if((int(details.x)&4)!=0&&(slot==2||slot==3))
@@ -4455,7 +4530,9 @@ function createWalkerRig(capacity,getQuality=()=>1){
  const atlas={value:null},pages=new Map(),mat=walkerMaterial(atlas),width=78;
  const layers=walkSkins.map((asset,level)=>{
   const geo=unpackWalker(asset);
-  const size=level?capacity:6;
+  // One extra slot lets the current six portraits finish their fades
+  // if the walker slips in a crowd. No idle instance is drawn.
+  const size=level?capacity:7;
   geo.setAttribute('walkerRow',new T.InstancedBufferAttribute(new Float32Array(3*size),3).setUsage(T.DynamicDrawUsage));
   const mesh=new T.InstancedMesh(geo,mat,size);
   mesh.name='청계천 · '+['Portrait','Path','Promenade','Horizon'][level];
@@ -4465,24 +4542,25 @@ function createWalkerRig(capacity,getQuality=()=>1){
   return mesh;
  });
  const looks=Array.from({length:capacity},()=>({frame:-1,lod:3}));
- const present=[],nearest=[];
+ const present=[],nearest=[],ownLook={lod:0};
  let generation=0,data,row,base;
- function begin(visible,dt,quality=getQuality()){
+ function begin(visible,dt,quality=getQuality(),self=false){
   generation++;
   for(const layer of layers)layer.count=0;
   nearest.length=present.length=row=0;
-  if(!visible.length)return;
-  const eye=ground()+1.659,zoom=p.zoom||1;
+  if(!visible.length&&!self)return;
+  const fall=self&&footing.fall,back=fall?fall.pull*pullback:0;
+  const eye=ground()+1.659,zoom=fall?1:p.zoom||1;
   const farView=aerial||wholeCourse;
-  const crop=!farView&&!transition&&!egretVisit&&abs(p.pitch)<.58;
-  const fx=cos(p.yaw),fz=sin(p.yaw);
-  const spread=1.12*(camera.aspect<.85?.83:.69)*camera.aspect/zoom;
+  const crop=!farView&&!transition&&!egretVisit&&(fall||abs(p.pitch)<.58);
+  const yaw=fall?spillYaw(fall):p.yaw,fx=cos(yaw),fz=sin(yaw);
+  const spread=fall?max(.65,camera.aspect)/max(.44,fall.pull):1.12*(camera.aspect<.85?.83:.69)*camera.aspect/zoom;
   const zoomScale=sqrt(zoom);
-  const limit=quality<.79?3:quality<.93?4:6;
+  const limit=(quality<.79?3:quality<.93?4:6)-(self?1:0);
   let reserved=0;
   for(const o of visible){
    const a=looks[o.id],dx=o.x-p.x,dz=o.z+o.offset-p.z;
-   const depth=dx*fx+dz*fz,side=abs(dx*fz-dz*fx);
+   const depth=dx*fx+dz*fz+back,side=abs(dx*fz-dz*fx);
    const dy=eye-o.elevation-.95*o.scale;
    if(o.nearEye&&dx*dx+dz*dz<.407*.407)continue;
    // Keep the simulation and tracks around the player even when the people
@@ -4501,7 +4579,7 @@ function createWalkerRig(capacity,getQuality=()=>1){
     nearest.push(a);
    }
   }
-  if(!present.length)return;
+  if(!present.length&&!self)return;
   nearest.sort((a,b)=>a.score-b.score);
   for(let i=0;i<min(nearest.length,limit);i++){
    const a=nearest[i];
@@ -4517,7 +4595,7 @@ function createWalkerRig(capacity,getQuality=()=>1){
    a.lod=a.continuing?a.lod+clamp(target-a.lod,-dt*4.8,dt*4.8):target;
   }
   let count=32;
-  while(count<present.length)count*=2;
+  while(count<present.length+(self?1:0))count*=2;
   if(!pages.has(count)){
    const page=new T.DataTexture(new Float32Array(count*width*4),width,count,T.RGBAFormat,T.FloatType);
    page.magFilter=page.minFilter=T.NearestFilter;
@@ -4552,14 +4630,14 @@ function createWalkerRig(capacity,getQuality=()=>1){
   data[k++]=zx;data[k++]=zy;data[k++]=zz;data[k]=z-zx*px-zy*py-zz*pz;
  }
  function start(o,t,hip,rise,lean,cold,coat,seat,opacity){
-  const look=looks[o.id];
+  const look=o.self?ownLook:looks[o.id];
   dressWalker(o,cold,coat,seat,look);
   const a=floor(look.lod),f=look.lod-a,split=opacity*(1-f);
   place(a,0,split);
   if(f)place(a+1,split,opacity);
   base=row++*width*4;
   data.set(look.dyes,base+180);
-  data[base+308]=look.tags;
+  data[base+308]=look.tags|(o.self?1<<22:0);
   const beat=(t+o.id*.947)%(3.11+o.id%9*.246);
   data[base+309]=look.lod<1.99?smooth(0,.073,beat)*(1-smooth(.073,.168,beat)):0;
   data[base+311]=o.outing?.child?1:((o.id*5%11)-5)*.19;
@@ -4832,9 +4910,21 @@ withSeed(82163,()=>{
  }
 });
 for(const o of actors)if(o.speed&&!o.runner&&(o.id*9+5)%23<18)giveUmbrella(o);
+// The people between the lens and the walker can still walk past, leave
+// tracks and exchange places. Only their on-screen coverage is affected.
+function passerInShot(o,f){
+ if(!f?.opacity||abs(ground()-o.elevation)>1.18)return 1;
+ const dx=p.x-o.x,dz=p.z-o.z-o.offset,yaw=spillYaw(f),c=cos(yaw),s=sin(yaw);
+ const along=dx*c+dz*s,side=abs(dx*s-dz*c);
+ const depth=pullback*f.pull;
+ const near=smooth(-.03,.49,along)*(1-smooth(depth-.17,depth+.31,along));
+ return 1-near*(1-smooth(.4,.97,side))*smooth(.025,.77,f.opacity);
+}
 function drawPerson(o,y,t,dist,rig=null){
  const seat=o.kind==='seat',idle=!o.speed,run=idle?0:o.run??(o.runner?1:0);
- const shelter=o.shield||0,standing=o.standing||0,opacity=(o.coverage??1)*(o.schedule?.alpha??1);
+ const sight=dist<4.8?passerInShot(o,footing.fall):1;
+ const shelter=o.shield||0,standing=o.standing||0,opacity=(o.coverage??1)*(o.schedule?.alpha??1)*sight;
+ if(!sight)return;
  const cold=!o.visit&&(season.value===3||snowfall.cloud>.21||snowfall.ground>.15);
  const coat=cold||!o.visit&&season.value===2||o.long;
  const [shirt,trousers,bag]=o.colors,skin=o.skin;
@@ -5204,6 +5294,120 @@ function pocketUmbrella(o,t,dist,hip,rise,lean){
  shaftAngles.set(0,0,pocket.pitch);
  const alpha=smooth(0,1,u.packed)*(1-smooth(21,30,dist));
  placeUmbrella(o,t,dist,pocket.x,pocket.y,pocket.z,pocket.size,alpha,true);
+}
+
+// A temporary pose of the same Blender skin as the nearby pedestrians.
+// Kept outside 'actors': no schedule, crowd toggle or extra footsteps.
+const winterWalker={self:true,id:27,scale:1,cap:true,hairStyle:3,hair:0x2d211d,
+ capColor:0xc66c32,colors:[0x185a65,0x354257,0xe29846],skin:0xd89c74,shoes:0x55382d,
+ umbrella:walkerCover};
+const backToSpine=new T.Matrix4(),braceHand=new V(),braceElbow=new V(),shoulderJoint=new V();
+function drawFallenWalker(f,t,rig){
+ const a=footing.slip,hand=f.hand,leg=footing.side,person=winterWalker;
+ const [coat,trousers,scarf]=person.colors;
+ const kick=windowPulse(a,.14,.67,.78,1.16);
+ const slip=windowPulse(a,.175,.84,1.72,2.42);
+ const plant=smooth(1.66,2.43,a);
+ const push=windowPulse(a,1.64,2.38,2.47,3.37);
+ const rock=windowPulse(a,.51,1.086,1.22,2.08);
+ const rise=smooth(2.14,3.29,a);
+ // The pelvis accelerates down, compresses briefly into the snow,
+ // then moves over the planted boots before the knees extend.
+ const land=smooth(.44,fallImpact,a),hit=max(0,a-fallImpact);
+ const sink=land*(1-rise),bounce=.031*sin(hit*17)*Math.exp(-hit*7);
+ const hip=-.214*sink+.112*push-.043*kick;
+ const h=.856-.788*sink-.075*kick+.071*push+bounce-.031*windowPulse(a,3.27,3.44,3.52,3.83);
+ const fold=.067-.59*rock-.135*kick+.65*push-.058*windowPulse(a,3.15,3.45,3.51,3.86);
+ const roll=-hand*(.18*rock+.079*kick-.064*push);
+ const floorY=ground()+.002;
+ bodyAt(p.x,floorY,p.z,f.heading,1,f.opacity);
+ if(p.level==='bank'&&(p.x<98||p.x>404)){
+  const slope=p.x<98?-.107:.112;
+  body.multiply(partMatrix.makeRotationZ(slope*cos(f.heading)));
+  body.multiply(partMatrix.makeRotationX(slope*sin(f.heading)));
+ }
+ if(!f.contact&&a>=fallImpact)f.contact=body.clone();
+ const shadow=(1.22+.11*sink)*f.opacity;
+ piece(contact,0xffffff,hip,.029,0,shadow,1,.82*shadow);
+ if(sink>.05)piece(contact,0xffffff,hip,.026,0,.865*sink,1,.59*sink);
+ if(rig)rig.start(person,t,hip,h,hip,true,true,false,f.opacity);
+ for(const s of [-1,1]){
+  const skate=s===leg;
+  const toe=skate?.49*slip+.31*kick:.09*slip-.202*push;
+  const x=skate?.117+.444*slip-.021*plant:-.137+.311*land*(1-smooth(2.35,3.13,a));
+  const z=s*(.116+(skate?.086:.061)*sink);
+  // Rotate the boot about its heel or toe without burying either sole.
+  const y=.088*cos(toe)+(toe>0?.094:-.187)*sin(toe)+(skate?.256*kick:.025*push);
+  const dx=x-hip,dy=y-h,dz=z-.086*s;
+  const r=max(.008,Math.hypot(dx,dy));
+  const bend=sqrt(max(.0002,.406**2-.25*(dx*dx+dy*dy+dz*dz)))/r;
+  const kx=(hip+x)*.5-dy*bend,ky=(h+y)*.5+dx*bend;
+  if(rig)rig.leg(s,hip,h,kx,ky,x,y,toe,z);
+  else{
+   const kz=.5*(z+s*.086);
+   segment3(sleeves,trousers,hip,h,s*.086,kx,ky,kz,.079);
+   segment3(sleeves,trousers,kx,ky,kz,x,y,z,.068);
+   ell(trousers,kx,ky,kz,.075,.074,.075);
+   block(person.shoes,x+.052,y-.025,z,.275,.103,.121,toe);
+  }
+  const footShade=f.opacity*(1-smooth(.115,.294,y));
+  if(footShade)piece(contact,0xffffff,x+.044-.205*sin(toe),.03,z,.49*footShade,1,.256*footShade);
+ }
+ upperTurn.makeRotationFromEuler(braceAngles.set(roll,0,-fold));
+ const e=upperTurn.elements;
+ upperTurn.setPosition(hip-e[0]*hip-e[4]*h,h-e[1]*hip-e[5]*h,-e[2]*hip-e[6]*h);
+ backToSpine.copy(upperTurn).invert();
+ if(rig)rig.head(person,hip+.019,h+.697,.27*hand*windowPulse(a,1.17,1.73,2.21,3.37),
+  -.35*rock+.19*push-.08,0);
+ else{
+  savedBody.copy(body);body.multiply(upperTurn);
+  ell(coat,hip,h+.24,0,.154,.302,.212);
+  ell(person.skin,hip+.015,h+.694,0,.12,.154,.132);
+  ell(person.capColor,hip,h+.787,0,.156,.085,.154);
+  ell(scarf,hip,h+.544,0,.133,.069,.174);
+  body.copy(savedBody);
+ }
+
+ // The hand on the downhill side braces on the pavement. The other
+ // stays on the crook. Solve both elbows at the same two arm lengths.
+ const catchFloor=windowPulse(a,.64,1.072,1.76,2.47);
+ for(const s of [-1,1]){
+  const carrying=s===hand&&walkerCover.open>.15;
+  const sh=shoulderJoint.set(hip,h+.46,s*.187).applyMatrix4(upperTurn);
+  const palm=braceHand,elbow=braceElbow;
+  if(carrying){
+   palm.set(sh.x+.25+.082*kick+.048*rock,sh.y-.143+.156*kick+.093*rock,
+    sh.z+s*(.08+.212*kick+.09*rock));
+  }else{
+   const brace=s!==hand?catchFloor:0;
+   palm.set(mix(sh.x+.044-.259*kick+.225*push,hip-.345,brace),
+    mix(sh.y-.469+.467*kick+.133*push,.063,brace),
+    mix(sh.z+s*(.073+.321*kick),s*.35,brace));
+  }
+  const axis=segmentDir.copy(palm).sub(sh);
+  const extent=clamp(axis.length(),.071,.50);
+  axis.normalize();palm.copy(sh).addScaledVector(axis,extent);
+  elbow.set(-.68,-1,.34*s);
+  elbow.addScaledVector(axis,-elbow.dot(axis)).normalize()
+   .multiplyScalar(sqrt(max(0,.251**2-.25*extent*extent))).add(sh).addScaledVector(axis,.5*extent);
+  if(carrying){
+   const grip=f.grip??=new V(),up=f.axis??=new V();
+   grip.copy(palm).applyMatrix4(body);
+   up.set(.042+.346*kick+.21*rock-.16*push,1,hand*(-.061+.23*rock+.18*kick)).transformDirection(body);
+   f.handleTurn=f.heading+.17+.12*kick;
+  }else if(palm.y<.115){
+   piece(contact,0xffffff,palm.x,.023,palm.z,.25,1,.205);
+  }
+  if(rig){
+   elbow.applyMatrix4(backToSpine);palm.applyMatrix4(backToSpine);
+   rig.arm(s,hip,h+.46,elbow.x,elbow.y,elbow.z,palm.x,palm.y,palm.z);
+  }else{
+   segment3(sleeves,coat,sh.x,sh.y,sh.z,elbow.x,elbow.y,elbow.z,.075);
+   segment3(sleeves,coat,elbow.x,elbow.y,elbow.z,palm.x,palm.y,palm.z,.064);
+   ell(0x523d33,palm.x,palm.y,palm.z,.055,.065,.054);
+  }
+ }
+ if(rig)rig.bend(upperTurn);
 }
 
 function drawUmbrella(o,t,dist,lean,shoulder,walking,coat,rig,ax,ay,elbowZ,hx,hy,handZ){
@@ -6074,16 +6278,7 @@ function updateUmbrella(u,o,dt,preview){
  if(u.shed&&(u.shed.age+=dt)>.74)u.shed=null;
  if(previous>=.94&&u.progress<.94&&u.snowLoad>.14)u.shed={depth:u.snowLoad,age:0};
  if(!u.progress||u.progress===1)u.velocity=0;
- // Store snow on the owner, independent of the order of visible meshes.
- // It starts on spread ribs, is washed off by rain and slides off as
- // those ribs fold. Sheltered walkers retain the layer they brought in.
- if(u.progress<=.70||u.inside>.12)u.snowLoad=0;
- else if(exposed||u.snowLoad){
-  const open=smooth(.70,.97,u.progress);
-  const deposit=exposed&&n.requested?.076*(n.rate+1.64*n.whiteout)*(1-.26*wind.typhoon)*open:0;
-  const melt=n.thaw?.88:storm.requested?.39+.71*storm.rain:!n.requested?.055:0;
-  u.snowLoad=clamp(u.snowLoad+dt*(deposit-melt),0,open);
- }
+ settleCanopy(u,exposed,dt);
 }
 // The entry bends twice before the climb. Slow down before turning
 // around the rail, then open the stride on the straight section.
@@ -6746,7 +6941,7 @@ function moveCrowd(dt){
     if(abs(a.elevation-b.elevation)>=1.2)continue;
     if(separateWalkers(a,b))touching=true;
    }
-   if(a.nearEye&&separateWalkers(a,walkerEye,.515))touching=true;
+   if(a.nearEye&&separateWalkers(a,walkerEye,.515+.39*(footing.fall?.pull||0)))touching=true;
   }
   if(!touching)break;
   for(const o of pedestrians)limitStride(o);
@@ -6777,12 +6972,15 @@ function animateVisitors(dt,t,show=true){
  // Only the final poses are drawn, and the weather clock advances once.
  const steps=dt>.04&&(crowdInFlight||harshWeather()||snowfall.deep>.02||wind.typhoon>.1)?Math.ceil(dt/.04):1;
  for(let n=0;n<steps;n++)moveVisitors(dt/steps,show);
- const rig=walkerRig;
- if(rig)rig.begin(visibleWalkers,dt);
+ const rig=walkerRig,fall=footing.fall;
+ const self=!!fall?.opacity&&!aerial&&!photoMode;
+ if(rig)rig.begin(visibleWalkers,dt,undefined,self);
  for(const o of visibleWalkers){
   if(rig?!rig.selected(o):o.nearEye&&Math.hypot(p.x-o.x,p.z-o.z-o.offset)<.407)continue;
   drawPerson(o,o.elevation,t,o.distance,rig);
  }
+
+ if(self)drawFallenWalker(fall,t,rig);
  if(rig)rig.finish();
  if(show&&mishaps.loose&&typeof drawLooseUmbrella==='function')drawLooseUmbrella(mishaps.loose,t);
 }
@@ -10516,6 +10714,33 @@ function balanceView(){
  camera.rotation.z+=roll-.028*walkPulse*g.across*brace+.01*load*rock;
 }
 
+// Move the lens, not the walker. The long axis of the shot follows
+// the actual planted foot, including turns and backward steps.
+function frameSnowFall(f){
+ const k=f.pull;
+ if(k<=0)return;
+ const yaw=spillYaw(f);
+ const h=ground(),d=pullback,down=f.down;
+ const chin=1.095-.34*down,eye=1.56-.27*down;
+ // On a narrow landing a side view might be blocked. Leave room on
+ // the carrying side for the umbrella when looking straight down the path.
+ const rear=1-smooth(.14,.91,abs(aimAngle(f.heading,f.angle)));
+ const bias=.225*f.hand*rear;
+ const cx=p.x+.062*cos(f.heading)-bias*sin(f.heading);
+ const cz=p.z+.062*sin(f.heading)+bias*cos(f.heading);
+ const height=max(3.31-(reduced?0:.41*down),2.32/camera.aspect);
+ const lens=2*Math.tan(camera.fov*PI/360)*Math.hypot(d,eye-chin)/height;
+ camera.position.x=mix(camera.position.x,cx-d*cos(yaw),k);
+ camera.position.y=mix(camera.position.y,h+eye,k);
+ camera.position.z=mix(camera.position.z,cz-d*sin(yaw),k);
+ // Finish reframing the user's pitch and zoom before the body fades in.
+ // Pull out far enough to keep the heels inside the frame on the return.
+ const focus=smooth(.005,.383,k);
+ const aim=Math.atan2(h+chin+.159*(1-k)-camera.position.y,d*max(.26,k));
+ camera.rotation.set(mix(camera.rotation.x,aim,focus),-PI/2-yaw,camera.rotation.z*(1-k));
+ const margin=.19-.128*(1-smooth(.56,1.16,camera.aspect));
+ camera.zoom=mix(camera.zoom,lens*mix(margin,1,k),focus);
+}
 function view(dt,steps){
  const moving=steps>1e-5&&!reduced&&!photoMode;
  const rate=1-Math.exp(-dt*8);
@@ -10569,7 +10794,10 @@ function view(dt,steps){
   }
   camera.rotation.order='YXZ';
   camera.rotation.set(p.pitch,-PI/2-p.yaw,0);
-  if(!shot){balanceView();watchUmbrella(dt)}
+  if(!shot){
+   balanceView();watchUmbrella(dt);
+   if(footing.fall&&!photoMode&&!birdLens)frameSnowFall(footing.fall);
+  }
  }
  if(transition){
   transition.elapsed+=dt;
@@ -12142,10 +12370,10 @@ function makeSnow(){
  const material=new T.ShaderMaterial({
   transparent:true,depthWrite:false,
   uniforms:{...weatherUniforms,evening:night,twilight:dusk,height:{value:800},
-   scalePx:{value:1},motion:{value:reduced?.53:1}},
+   scalePx:{value:1},motion:{value:reduced?.53:1},snowRoof:{value:new T.Vector4()}},
   vertexShader:`
    uniform vec2 snowAir;
-   uniform vec4 windState,severe;
+   uniform vec4 windState,severe,snowRoof;
    uniform vec3 velocity;
    uniform float evening,twilight,height,scalePx,motion;
    varying vec3 tint;
@@ -12182,6 +12410,10 @@ function makeSnow(){
     float y=lift-5.15+altitude*(cameraPosition.y-layer*.64);
     float floorY=impactLevel(xz);
     if(y<floorY)return;
+    // Stop the flakes at the dome, including while the camera pulls back.
+    vec2 gap=xz-snowRoof.xz;
+    float d2=dot(gap,gap);
+    if(d2<snowRoof.w*snowRoof.w&&y<snowRoof.y-.68*d2)return;
     vec4 eye=viewMatrix*vec4(xz.x,y,xz.y,1.);
     if(eye.z>-.29)return;
     float dist=length(eye.xyz);
@@ -12231,7 +12463,18 @@ function makeSnow(){
  });
  const flakes=new T.Points(points,material);
  flakes.frustumCulled=false;flakes.renderOrder=11;flakes.visible=false;
- flakes.onBeforeRender=()=>points.setDrawRange(0,base+Math.ceil(extra*min(1,1.09*snowfall.whiteout)));
+ flakes.onBeforeRender=(_renderer,_scene,cam)=>{
+  points.setDrawRange(0,base+Math.ceil(extra*min(1,1.09*snowfall.whiteout)));
+  const roof=material.uniforms.snowRoof.value,u=walkerCover;
+  roof.w=0;
+  if(!cam||cam!==camera||!u.open||u.pull>.14||aerial||photoMode)return;
+  const f=footing.fall,h=handCanopy,r=h.radius*u.open;
+  if(f?.opacity&&f.grip){
+   roof.set(f.grip.x+.984*f.axis.x,f.grip.y+.984*f.axis.y,f.grip.z+.984*f.axis.z,r);
+  }else if(!f?.opacity){
+   roof.set(p.x+h.forward*cos(p.yaw),ground()+1.659+h.height,p.z+h.forward*sin(p.yaw),r);
+  }
+ };
  scene.add(flakes);
  return flakes;
 }
@@ -12411,7 +12654,7 @@ function landInSnow(x,z,y,heading,side,scale,id){
  if(--g.safeSteps>0)return;
  const variance=sin(1.829*x+.91*z+wind.clock*.43);
  g.wait=21+6*variance;g.safeSteps=4+floor(4*(1-variance));
- g.slip=.001;g.side=side;g.scrape=0;
+ g.slip=.001;g.side=side;g.scrape=0;g.fall=beginSpillView(heading);
  const reverse=!auto&&(joystick.f<0||held.has('KeyS')||held.has('ArrowDown'));
  const sign=reverse?-1:1;
  g.sole={x,z,y,heading,dx:sign*cos(heading),dz:sign*sin(heading)};
@@ -13119,6 +13362,8 @@ function walkingCanopy(full=false,flex=0){
    grid(1,1,(f,u)=>vertex(tip.clone().add(new V((u-.5)*.002,(f-.5)*.002,0)),2*u-1,2*f-1,3,j));
   }
  }
+ // Keep the snow edge and all seven visible panels on the same draw.
+ if(!full)for(let j=-3;j<=3;j++)grid(3,64,(f,u)=>vertex(cloth(j,1,u),j-.5+u,f,5,j));
  const g=new T.BufferGeometry();
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
@@ -13232,7 +13477,7 @@ function makeWalkingHands(){
  root.visible=false;scene.add(root);
  function update(enabled,grip,shaft,k){
   const u=walkerCover,f=u.flight,g=footing;
-  const slip=g.slip&&!birdLens&&!fishing.focus&&!u.open?g.slip:0;
+  const slip=g.slip&&!g.fall&&!birdLens&&!fishing.focus&&!u.open?g.slip:0;
   const loose=f&&f.age<.74;
   root.visible=enabled&&!!(slip||loose||u.pull>.063);
   if(!root.visible)return;
@@ -13283,12 +13528,14 @@ function makeGustRig(rim){
    attribute vec3 bent,bentNormal;
    attribute vec2 detail;
    uniform vec2 sprung;
+   uniform vec4 snowRim;
    varying vec2 st,kind;
    varying vec3 N;
    varying float bead;
    void main(){
     st=uv;kind=detail;bead=0.;
     vec3 v=mix(position,bent,sprung.x);
+    if(detail.x<.5)v.y+=.031*snowRim.x*(1.-smoothstep(.15,.92,uv.y));
     if(v.y>-.8)v.xz*=1.+.069*sin(3.141593*sprung.x);
     N=normalMatrix*mix(normal,bentNormal,sprung.x);
     gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);
@@ -13342,8 +13589,22 @@ function makeGustRig(rim){
   canopy.quaternion.premultiply(camera.quaternion);
  }
  function update(enabled,t){
-  const u=walkerCover,f=u.flight;
+  const u=walkerCover,f=u.flight,fall=footing.fall;
   landing(f,enabled);
+  canopy.layers.set(1);
+  if(enabled&&fall?.opacity){
+   hands.root.visible=false;
+   canopy.visible=!!fall.grip&&u.open>.15;
+   if(canopy.visible){
+    canopy.layers.set(0);
+    canopy.scale.setScalar(1);
+    canopy.position.copy(fall.grip).addScaledVector(fall.axis,.984);
+    canopy.quaternion.setFromUnitVectors(up,fall.axis)
+     .multiply(turn.setFromAxisAngle(up,-fall.handleTurn));
+    sprung.set(0,fall.opacity);
+   }
+   return;
+  }
   canopy.visible=!!(enabled&&(f||u.pull>.0001));
   if(f){
    if(!f.mount){
@@ -13367,22 +13628,133 @@ function makeGustRig(rim){
  return {canopy,hands,drops,update};
 }
 
+// Release a few irregular clumps from the projected hem. Once free,
+// each one follows a ballistic path in the street, so a turn of the head
+// cannot pull it around the screen. A single small batch is reused.
+function makeRimPowder(){
+ const total=reduced?11:34,shape=new T.IcosahedronGeometry(1,1);
+ const points=shape.attributes.position;
+ for(let i=0;i<points.count;i++){
+  const x=points.getX(i),y=points.getY(i),z=points.getZ(i);
+  const r=1+.135*sin(6*x-2*z)*cos(7*y+z)+.081*cos(8*z+4*y);
+  points.setXYZ(i,x*r,y*r,z*r);
+ }
+ const cloud=new T.InstancedMesh(shape,new T.MeshLambertMaterial({color:0xf8fcff,emissive:0x2b343b}),total);
+ cloud.layers.set(1);cloud.visible=false;cloud.frustumCulled=false;cloud.count=0;
+ cloud.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(cloud);
+ const lumps=Array.from({length:total},()=>({origin:new V(),v:new V(),id:0}));
+ const point=new V(),spin=new T.Matrix4(),scale=new V();
+ let oldX=p.x,oldZ=p.z,dx=0,dz=0;
+ // Compress loose snow under the bracing hand, heel and coat. Reuse
+ // the rim batch while the camera is away from the first-person view.
+ function compress(fall,a){
+  if(!fall?.opacity||!fall.contact||a<0||a>.54||snowfall.ground<.24)return;
+  const bed=fall.contact;
+  for(let i=0;i<total;i++){
+   const grain=(i*23%37)/37,t=a-.079*grain;
+   if(t<0)continue;
+   const angle=i*2.4,spread=sin(angle),along=cos(angle);
+   const height=t*(.64+1.42*grain-4.905*t);
+   if(height<=0)continue;
+   const size=(.009+.017*(i%7)/7)*(1-smooth(.22,.45,t));
+   const r=(.05+t*(.46+.63*abs(spread)));
+   const group=i%3;
+   const x=group===0?-.56:group===1?.49:-.21,z=group===0?-.35*fall.hand:group===1?.198*footing.side:0;
+   point.set(x+along*r,height,z+r*spread);
+   point.applyMatrix4(bed);
+   spin.makeRotationZ(angle+8*t).scale(scale.set(1.43*size,.74*size,size)).setPosition(point);
+   cloud.setMatrixAt(cloud.count++,spin);
+  }
+  cloud.visible=cloud.count>0;
+  if(cloud.visible)cloud.instanceMatrix.needsUpdate=true;
+ }
+
+ function update(active,dt,pose,motion,rim){
+  const u=walkerCover,f=u.spill;
+  cloud.visible=false;cloud.count=0;
+  if(dt>0){
+   const k=1-Math.exp(-dt*16);
+   dx=mix(dx,clamp((p.x-oldX)/dt,-7,7),k);dz=mix(dz,clamp((p.z-oldZ)/dt,-7,7),k);
+   oldX=p.x;oldZ=p.z;
+  }
+  if(f&&f.panel==null){
+   const a=Math.atan(f.side*pose.x);
+   f.panel=(a+Math.asin(handCanopy.forward/handCanopy.radius*sin(a)))*6/PI;
+  }
+  rim.set(u.snowLoad,f?.panel??0,f?.age??3,f?.depth??0);
+  if(!active){
+   compress(footing.fall,footing.slip-fallImpact);
+   return;
+  }
+  if(!f||f.age>1.03)return;
+  const h=handCanopy,half=Math.tan(camera.fov*PI/360)/camera.zoom;
+  for(let i=0;i<total;i++){
+   const bit=lumps[i],seed=(i*31+f.id*13)%53/53;
+   const dust=i%4!==0;
+   const t=f.age-.085-seed*(dust?.23:.116);
+   if(t<0||t>.68)continue;
+   if(bit.id!==f.id){
+    if(t>.094)continue;
+    bit.id=f.id;
+    const spread=.485*sin(i*(2.7+.462*i)+9.72*f.id);
+    const crumble=sin(34.4*i+f.id*4.28);
+    const j=f.panel+.396*spread,a=j*PI/6,curve=abs(cos(j*PI));
+    const r=h.radius*(1-.034*curve),x=r*sin(a),z=h.forward+r*cos(a);
+    const y=h.height-h.depth+.027*curve-.009;
+    const sx=(x+pose.z)/(z*pose.x);
+    const sy=(y+pose.y)/(.68*Math.hypot(z,x*.94))+pose.w*sx+
+     motion.y+motion.z*sin(7.3*x+motion.x);
+    bit.origin.set(sx*camera.aspect*half*z,sy*half*z,-z).applyQuaternion(camera.quaternion).add(camera.position);
+    bit.v.set(.34*spread+.17*crumble,-.18-.197*crumble,-.12-.25*seed).applyQuaternion(camera.quaternion);
+    bit.v.x+=dx+.035*wind.x;bit.v.z+=dz+.035*wind.z;
+    bit.radius=(dust?.0033+.006*seed:.012+.012*seed)*(.61+.57*f.depth)*min(1,half/.68);
+   }
+   if(!(bit.radius>0))continue;
+   point.copy(bit.origin).addScaledVector(bit.v,t);
+   point.y-=4.905*t*t;
+   const size=bit.radius*(1-smooth(.28,.63,t));
+   if(size<=.0001)continue;
+   spin.makeRotationZ(13*seed+t*(4+seed*8));
+   spin.scale(scale.set(1.23*size,.84*size,size)).setPosition(point);
+   cloud.setMatrixAt(cloud.count++,spin);
+  }
+  cloud.visible=cloud.count>0;
+  if(cloud.visible)cloud.instanceMatrix.needsUpdate=true;
+ }
+ return {cloud,update};
+}
+
 function makeWalkingUmbrella(){
+ const powder=makeRimPowder(),snowRim=new T.Vector4();
  const pose=new T.Vector4(),climate=new T.Vector4(),motion=new T.Vector4();
  const mat=new T.ShaderMaterial({
   transparent:true,side:T.DoubleSide,forceSinglePass:true,depthWrite:false,depthTest:false,
-  uniforms:{pose:{value:pose},climate:{value:climate},motion:{value:motion},
+  uniforms:{pose:{value:pose},climate:{value:climate},motion:{value:motion},snowRim:{value:snowRim},
    evening:night,sunset:dusk,flash:weatherUniforms.flash},
   vertexShader:`
    attribute vec2 detail;
-   uniform vec4 pose,climate,motion;
+   uniform vec4 pose,climate,motion,snowRim;
    varying vec2 st,kind;
    varying vec3 N;
    varying float bead;
    void main(){
     st=uv;kind=detail;N=normal;bead=1.;
     vec3 v=position;
-    if(detail.x>2.5){
+    if(detail.x>4.5){
+     // A ragged lip of powder wraps *over* the binding. Keep the
+     // underside dry. Only the patch which slipped needs to refill.
+     if(snowRim.x<.004){gl_Position=vec4(2.,2.,2.,1.);return;}
+     float j=uv.x;
+     float gap=abs(j-snowRim.y);
+     float peel=smoothstep(.00,.19,snowRim.z)*(1.-smoothstep(.38,2.72,snowRim.z));
+     float release=(1.-smoothstep(.10,.32,gap))*peel;
+     float tuft=.64+.18*sin(j*9.7)+.105*sin(j*33.3+1.4)+.084*sin(j*84.)+.051*sin(j*132.);
+     float build=smoothstep(.0,.34,snowRim.x-.36*(1.-tuft));
+     float h=build*(.004+.037*snowRim.x)*tuft*(1.-.98*release);
+     float sag=(1.-smoothstep(.1,.29,gap))*smoothstep(.0,.086,snowRim.z)*(1.-smoothstep(.09,.17,snowRim.z));
+     v.y+=mix(.004*build,-h-.016*sag*snowRim.w,uv.y);
+     bead=build*(1.-release);
+    }else if(detail.x>2.5){
      float phase=fract(motion.w*(1.+.105*detail.y)+.731*detail.y);
      float age=max(0.,phase-.76);
      float b=smoothstep(0.,.62,phase)*smoothstep(.003,.18,climate.x);
@@ -13400,7 +13772,7 @@ function makeWalkingUmbrella(){
     gl_Position=vec4(x,y,0.,1.);
    }`,
   fragmentShader:`
-   uniform vec4 climate,motion,flash;
+   uniform vec4 climate,motion,flash,snowRim;
    #ifdef LOOSE
     uniform vec2 sprung;
    #endif
@@ -13437,11 +13809,29 @@ function makeWalkingUmbrella(){
      float dent=exp(-27.*dot(dr,dr))*(1.-smoothstep(.0,.35,t));
      col*=1.-.28*dent*climate.x;
      col*=.966+.067*grain(floor(gl_FragCoord.xy));
+     #ifdef LOOSE
+      if(gl_FrontFacing&&snowRim.x>.001&&sprung.x<.1){
+       float phase=(kind.y-.5+st.x)*.523599;
+       vec2 patchUV=r*vec2(cos(phase),sin(phase));
+       float scatter=.086*sin(patchUV.x*17.+sin(31.*patchUV.y))+
+        .07*sin(32.*patchUV.y+cos(18.*patchUV.x))+.074*(grain(floor(98.*patchUV))-.5);
+       float top=smoothstep(-.072,.16,snowRim.x-.06-.51*r*r+scatter);
+       top*=1.-smoothstep(.952,.971,r);
+       col=mix(col,vec3(.79,.885,.972)*(.78+.22*light+.37*scatter),top);
+      }
+     #endif
     }else if(kind.x<2.5){
      float metal=abs(dot(normalize(N),normalize(vec3(-.47,-.28,.84))));
      float band=kind.x>1.5?1.:.47;
      col=vec3(.004,.009,.016)+vec3(.14,.184,.207)*band*pow(metal,9.);
      if(kind.x>1.5&&abs(st.y-.5)>.32)col*=.24;
+    }else if(kind.x>4.5){
+     if(bead<.03)discard;
+     float fleck=grain(floor(st*vec2(367.,23.)));
+     float face=.91+.095*sin(6.57*st.x+5.*st.y)+.08*(fleck-.5);
+     col=mix(vec3(.96,.985,1.),vec3(.48,.68,.864),smoothstep(.26,1.,st.y))*face;
+     col+=.1*smoothstep(.7,.96,st.y);
+     alpha=smoothstep(.02,.73,bead)*(.92+.08*fleck);
     }else if(kind.x>3.5){
      float light=abs(dot(normalize(N),normalize(vec3(-.4,.84,.3))));
      col=mix(vec3(.043,.013,.007),vec3(.283,.101,.031),light);
@@ -13475,22 +13865,24 @@ function makeWalkingUmbrella(){
   advanceWalkerCover(dt,p,ground(),enabled);
   const u=walkerCover;
   rig.update(enabled,t);
-  shell.visible=u.open>.001&&u.pull<.57;
-  if(!shell.visible&&!rig.canopy.visible)return;
+  const back=footing.fall?.pull||0;
+  shell.visible=u.open>.001&&u.pull<.57&&back<.256;
+  if(!shell.visible&&!rig.canopy.visible&&!(enabled&&footing.fall?.opacity)){powder.cloud.visible=false;return}
   const stride=reduced?0:walkPulse,side=reduced?0:u.side;
   const angle=clamp(p.pitch,-.73,.59);
   const tug=reduced?0:u.shake,jerk=sin(6.1*t+.34*cos(2.35*t))+.4*sin(13.97*t);
   const sway=.011*stride*sin(4.45*lastStride)+.009*side+.043*tug*(side+jerk);
   const roll=.009-.034*side+.009*stride*sin(4.45*lastStride+1.22)+.061*tug*jerk;
-  const lift=.25*(1-u.open)-.069*angle-(reduced?0:.008*u.tilt)+.39*smooth(0,.43,u.pull)+
+  const lift=.36*smooth(.0,.256,back)+.25*(1-u.open)-.069*angle-(reduced?0:.008*u.tilt)+.39*smooth(0,.43,u.pull)+
    tug*(.023*sin(8.8*t+.11)+.013*sin(4.2*t)+.019*wind.crest);
   pose.set(clamp(.39+.56*camera.aspect,.59,1.8),lift,.038+sway,roll);
   climate.set(storm.rain*u.exposure,side,u.exposure,clearing.light);
   const bob=.008*stride*sin(lastStride*8.9-.56);
   const flutter=reduced?0:.0024+.0051*wind.force+.017*tug;
   motion.set(1.91*t,bob,flutter,reduced?0:motion.w+dt*(.26+1.38*storm.rain));
+  powder.update(shell.visible,dt,pose,motion,snowRim);
  }
- return {shell,rig,update};
+ return {shell,rig,powder,update};
 }
 const walkingUmbrella=makeWalkingUmbrella();
 
@@ -13907,6 +14299,11 @@ function createSoundscape(ctx){
    accent(t,448,.81,2.58*gain,.245,pan,bus,[.002,.044,122]);
    accent(t+.006,2520,1.11,1.08*gain,.167,pan,bus,[.004,.034,735]);
    accent(t+.058,946,1.17,.64*gain,.212,pan,bus,[.003,.048,325]);
+  }else if(kind==='settle'){
+   // A muted thump and a short brushing sound at ground contact.
+   accent(t,268,.76,.77*gain,.253,pan,bus,[.006,.063,122]);
+   accent(t+.011,1282,.66,.304*gain,.327,pan,bus,[.014,.116,473]);
+   accent(t+.026,4530,.94,.103*gain,.262,pan,bus,[.024,.081,1849]);
   }else{
    const scuff=gain*(1+2.1*wind.typhoon);
    accent(t,2140,.88,.168*scuff,.394,pan,bus,[.037,.24,740]);
@@ -14293,7 +14690,7 @@ let lastPhotoHint;
 function togglePhoto(){
  sceneMenu(false);hint();photoMode=!photoMode;
  if(photoMode){
-  walkingUmbrella.shell.visible=walkingUmbrella.rig.canopy.visible=false;
+  walkingUmbrella.shell.visible=walkingUmbrella.rig.canopy.visible=walkingUmbrella.powder.cloud.visible=false;
   walkingUmbrella.rig.hands.root.visible=walkingUmbrella.rig.drops.visible=false;
   pauseTrip();release();$('photoHint').style.opacity=1;
   clearTimeout(lastPhotoHint);lastPhotoHint=setTimeout(()=>$('photoHint').style.opacity=0,3600);
@@ -15206,7 +15603,7 @@ function frame(now){
   nextSeoulCheck=now+minuteMs-stamp%minuteMs;
  }
  const modal=$('postcard').open||$('guide').open||$('route').open;
- const moving=auto||stickID!==null||held.size||fingers.size||transition||skyTransition||now<recentInput||
+ const moving=auto||footing.slip>0||stickID!==null||held.size||fingers.size||transition||skyTransition||now<recentInput||
    (!reduced&&(birdLens&&!manualLook||fishing.flight||fishing.glide?.time>0||plazaBirds.meal||duckMeal||duckSwim.effort>.05||storm.age>0||hail.age>0||wind.typhoon>0||snowfall.age>0||clearing.light>0||
      season.value===1&&wind.pulse>.21)&&!wholeCourse);
  const interval=1000/(modal?12:moving?60:reduced?20:30);
