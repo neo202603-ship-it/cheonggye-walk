@@ -13131,12 +13131,21 @@ function createSoundscape(ctx){
  listeners.connect(huntBus).connect(bus);
  // Use short, spatially placed bursts of the local noise buffer. No audio
  // is sampled from the reference footage or scheduled beyond the gesture.
- function accent(t,frequency,q,level,decay,pan,target){
+ function accent(t,frequency,q,level,decay,pan,target,shape=null){
   const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),env=ctx.createGain(),panner=panNode();
   source.buffer=noise;filter.type='bandpass';filter.frequency.value=frequency;filter.Q.value=q;
   if(panner.pan)panner.pan.value=clamp(pan,-1,1);
   env.gain.setValueAtTime(.00001,t);
-  env.gain.exponentialRampToValueAtTime(max(.00002,level),t+.004);
+  const peak=max(.00002,level);
+  if(shape){
+   // Dragging snow takes longer to build than a cloth snap. Let both
+   // lose high frequencies as the moving surface comes to a stop.
+   const [attack,hold,tail]=shape;
+   filter.frequency.setValueAtTime(frequency,t);
+   filter.frequency.exponentialRampToValueAtTime(tail,t+decay*.81);
+   env.gain.linearRampToValueAtTime(peak,t+attack);
+   env.gain.exponentialRampToValueAtTime(.49*peak,t+hold);
+  }else env.gain.exponentialRampToValueAtTime(peak,t+.004);
   env.gain.exponentialRampToValueAtTime(.00001,t+decay);
   source.connect(filter).connect(env).connect(panner).connect(target);
   source.start(t,(t*7.038+frequency*.011)%7);source.stop(t+decay+.005);
@@ -13220,13 +13229,14 @@ function createSoundscape(ctx){
  // sliding sole a softer brushing sound. Only nearby gestures call this.
  function gesture(t,pan,gain,kind){
   if(kind==='snap'){
-   accent(t,304,.91,.82*gain,.216,pan,bus);
-   accent(t+.009,1680,1.1,.36*gain,.106,pan,bus);
-   accent(t+.042,814,1.2,.21*gain,.17,pan,bus);
+   accent(t,448,.81,2.58*gain,.245,pan,bus,[.002,.044,122]);
+   accent(t+.006,2520,1.11,1.08*gain,.167,pan,bus,[.004,.034,735]);
+   accent(t+.058,946,1.17,.64*gain,.212,pan,bus,[.003,.048,325]);
   }else{
-   accent(t,1340,.74,.24*gain,.246,pan,bus);
-   accent(t+.057,2230,.76,.21*gain,.394,pan,bus);
-   accent(t+.139,816,.92,.25*gain,.43,pan,bus);
+   const scuff=gain*(1+2.1*wind.typhoon);
+   accent(t,2140,.88,.168*scuff,.394,pan,bus,[.037,.24,740]);
+   accent(t+.031,3640,1.26,.078*scuff,.287,pan,bus,[.058,.153,1740]);
+   accent(t+.176,871,.78,.174*scuff,.291,pan,bus,[.048,.134,481]);
   }
  }
  // Wide diffuse rain, close individual drops and a moving low gust.
