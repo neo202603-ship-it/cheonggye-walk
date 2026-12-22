@@ -803,12 +803,13 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  <p>바람을 <b>자동</b>으로 두면 날씨에 따라 세기가 달라져요. 가을에 <b>강풍</b>을 누르면 낙엽이 우수수 떨어져요. <b>환경음</b>을 켜고 낙엽 위를 걸으면 발밑에서 바스락거리는 소리가 나요.</p>
  <p>비가 오면 내 우산이 펼쳐져요. <b>환경음</b>을 켜고 우산을 두드리는 빗소리가 다리 아래에서 잦아드는 걸 들어 보세요. 비가 거세지면 가끔 번개가 치고 몇 초 뒤에 천둥이 울려요.</p>
  <p>산책로에 물이 고이면 <b>물웅덩이</b>를 눌러 그쪽으로 걸어 보세요. 나와 지나가는 사람들의 발밑에서 물이 튀고 첨벙 소리가 나요. 비가 그치면 얕은 곳부터 천천히 말라요.</p>
- <p>오늘 비나 눈 예보가 있으면 가방을 멘 사람 중 일부가 옆주머니에 우산을 꽂고 나와요. 비가 오면 우산을 꺼내 쓰고, 우산이 없는 사람은 뛰어가요. 비가 그치면 우산을 접어 넣고, 비를 피했던 사람들도 하나둘 돌아와요. 낮에는 무지개가, 밤에는 은은한 달무지개가 떠요.</p>
+ <p>오늘 비나 눈 예보가 있으면 가방을 멘 사람 중 일부가 옆주머니에 우산을 꽂고 나와요. 비가 오면 우산을 꺼내 쓰고, 우산이 없는 사람은 뛰어가요. 비가 그치면 우산을 접어 넣고, 비를 피했던 사람들도 하나둘 돌아와요. 낮에는 햇살과 무지개가 보이고, 밤에는 구름이 걷히며 별빛과 물에 비친 야경이 드러나요.</p>
  <p><b>태풍급</b> 바람에는 사람들도 나도 몸을 숙여 걸어요. 맞바람을 맞으면 발걸음이 더 무거워져요. <b>비</b>도 켜 보세요. 우산이 흔들리다가 뒤집히거나 날아가기도 해요.</p>
  <p>우산을 놓치면 화면을 눌러 메뉴에서 <b>새 우산</b>을 고르거나 <b>U</b>를 누르세요. 그대로 비를 맞으며 걸을 수도 있어요.</p>
  <p>눈발이 굵어지면 우산을 챙긴 사람들이 하나둘 우산을 펴요. 우산 위에 소복이 쌓인 눈은 다리 아래를 지나는 동안 그대로 남고, 우산을 접으면 흘러내려요.</p>
  <p>겨울에 <b>눈</b>이나 <b>폭설</b>을 고르면 눈발이 굵어질 때 나도 우산을 펴요. 우산 위에 쌓인 눈이 가끔 가장자리로 흘러내려요.</p>
- <p><b>폭설</b>로 눈이 깊이 쌓이면 보폭이 줄어들어요. 미끄러져 넘어질 때는 시점이 뒤로 빠져 내 전신이 보여요. 일어나면 다시 내 시점으로 산책을 이어가요. <b>태풍급</b> 바람까지 불면 눈보라가 산책로를 휩쓸어요. 발자국은 새 눈에 덮이고 맑아지면 눈이 천천히 녹아요.</p>
+ <p><b>폭설</b>로 눈이 깊이 쌓이면 보폭이 줄어들어요. 미끄러져 넘어지면 시점이 뒤로 빠져 내 전신이 보여요. 주변 사람들이 놀라 잠시 멈춰 바라보고, 가까운 사람이 다가와 손을 내밀어 일으켜 주기도 해요. 일어나면 다시 내 시점으로 산책을 이어가요.</p>
+ <p><b>태풍급</b> 바람까지 불면 눈보라가 산책로를 휩쓸어요. 발자국은 새 눈에 덮이고 맑아지면 눈이 천천히 녹아요.</p>
  <p>맑은 낮에 모전교 앞에서 백대리를 만날 수 있어요. 누군가 너무 가까이 다가가면 물을 차고 날아올라 조금 떨어진 곳에 내려앉아요. 자동 산책 중에는 잠시 멈춰 사냥을 가까이서 보고, 물고기를 삼키면 다시 걸어요.</p>
  <p><b>계속 걷기</b>를 누르면 목적지까지 이어서 걸어요. 광교에서 <b>돌아가기</b>를 누르면 소라탑 쪽으로 걸어옵니다.</p>
  <details>
@@ -982,6 +983,12 @@ function advanceSnow(dt){
 const clearing={time:-1,angle:0,top:.48,light:0,bow:0,initialLight:0,initialBow:0};
 function advanceClearing(dt){
  const c=clearing;
+ // Night clears through the ordinary rain/cloud fade. End the daylight
+ // event itself so fog, reflections and a later time change cannot replay it.
+ if(period===2){
+  c.time=-1;c.light=c.bow=c.initialLight=c.initialBow=0;
+  return;
+ }
  if(harshWeather()||hail.age||snowfall.requested||(c.time<0&&storm.rain<=.001)){
   if(c.time<0&&!c.light&&!c.bow)return;
   c.time=-1;
@@ -1168,10 +1175,10 @@ function advanceWind(dt,s){
 // the navigation graph, so a caught step can only use a shorter segment
 // of an already collision-checked route, including at high playback rates.
 const footing={gale:0,care:0,resist:0,across:0,stride:.74,slip:0,catching:0,
- balance:0,side:1,wait:0,safeSteps:3,scrape:0,sole:null,fall:null};
+ balance:0,side:1,wait:0,aidRest:0,safeSteps:3,scrape:0,sole:null,fall:null};
 function resetFooting(){
  Object.assign(footing,{gale:0,care:0,resist:0,across:0,stride:.74,slip:0,
-  catching:0,balance:0,wait:0,safeSteps:3,scrape:0,sole:null,fall:null});
+  catching:0,balance:0,wait:0,aidRest:0,safeSteps:3,scrape:0,sole:null,fall:null});
 }
 function personalSound(kind,pan){
  if(!audio||muted||audio.state!=='running'||!soundscape||aerial||photoMode)return;
@@ -1204,10 +1211,27 @@ function beginSpillView(heading){
   }
   if(score<best){best=score;angle=a;hand=turn<0?-1:1}
  }
- return {heading,angle,hand,pull:0,opacity:0,down:0,grip:null};
+ return {heading,angle,hand,age:0,pull:0,opacity:0,down:0,grip:null,help:null,pair:0,witnesses:null};
+}
+// If the crowd is hidden or the helper needs to leave, withdraw the
+// outstretched hand from its last position as the walker gets up alone.
+function leaveGrip(f){
+ const h=f.help;
+ if(h?.offered&&h.take)f.release={point:h.point,face:h.face,side:h.side,extend:h.extend,take:h.take,offered:true};
+ f.help=null;
 }
 function followSpill(g,dt){
- const a=g.slip+=dt,f=g.fall;
+ const f=g.fall;
+ f.age+=dt;
+ // Hold a seated pose while the neighbour takes the last steps. Weather,
+ // footsteps and the approach continue on real time at any walk speed.
+ if(f.age>6.6&&f.help?.waiting)leaveGrip(f);
+ if(!f.help)f.pair=max(0,f.pair-dt*2.08);
+ if(f.release){
+  f.release.take=max(0,f.release.take-dt*2.44);
+  if(!f.release.take)f.release=null;
+ }
+ const a=g.slip=min(f.help?.waiting?1.56:Infinity,g.slip+dt);
  if(a>=standAgain||aerial||photoMode||birdLens||egretVisit?.stopped){
   g.slip=g.balance=g.catching=0;g.sole=g.fall=null;return;
  }
@@ -1221,6 +1245,7 @@ function followSpill(g,dt){
 }
 function advanceFooting(dt){
  const g=footing;
+ if(g.aidRest)g.aidRest=max(0,g.aidRest-dt);
  if(!wind.typhoon&&!snowfall.deep&&!g.gale&&!g.care&&!g.slip&&!g.wait)return;
  const y=ground(),k=1-Math.exp(-dt*4.8);
  const gale=(.78*wind.typhoon+.22*wind.crest)*(1-.91*rainShelter(p.x,p.z,y));
@@ -1597,13 +1622,22 @@ const sky=new T.Mesh(new T.SphereGeometry(805,32,20),new T.ShaderMaterial({
    float c=smoothstep(.50,.67,f+.13*(thin-.52))*smoothstep(.025,.21,h);
    float shift=pow(h,.58);
    vec3 skyCol=mix(edge,zenith,shift);
-   skyCol+=vec3(1.,.56,.27)*pow(l,5.)*twilight*.37;
-   skyCol+=vec3(.95,.73,.36)*pow(l,18.)*(.1+.28*twilight);
+   float lunar=smoothstep(.66,.985,evening);
+   skyCol+=(1.-lunar)*(vec3(1.,.56,.27)*pow(l,5.)*twilight*.37
+    +vec3(.95,.73,.36)*pow(l,18.)*(.1+.28*twilight));
    vec3 clouds=cloud*(.70+.30*smoothstep(.48,.74,thin)+.17*pow(l,4.));
    clouds+=vec3(.25,.063,.032)*twilight*(1.-h);
    vec3 col=mix(skyCol,clouds,c*.93);
-   col+=mix(vec3(1.,.84,.47),vec3(.62,.77,1.),evening)*
-     (smoothstep(.99980,.9999,l)*2.4+.28*pow(l,125.)+.64*pow(l,1100.))*(1.-c*.8);
+   float disc=smoothstep(.99980,.9999,l);
+   col+=mix(vec3(1.,.84,.47),vec3(.62,.77,1.),evening)*(1.-lunar)*
+     (disc*2.4+.28*pow(l,125.)+.64*pow(l,1100.))*(1.-c*.8);
+   // A thin crescent stays fixed in the night sky, independent of the
+   // direction the walker happened to face when the rain stopped.
+   if(lunar>0.&&l>.985){
+    vec3 shadeDir=normalize(sunDir+vec3(.009,.008,.002));
+    float crescent=disc*(1.-smoothstep(.99979,.99990,dot(d,shadeDir)));
+    col+=vec3(.52,.67,.90)*lunar*(.87*crescent+.035*pow(l,502.))*(1.-c);
+   }
    vec2 stars=d.xz*218.;
    vec4 vRand=texture2D(grain,(floor(stars)+.5)/256.);
    float point=1.-smoothstep(.005,.145,length(fract(stars)-vRand.yz));
@@ -3368,7 +3402,7 @@ const waterMat=new T.ShaderMaterial({
    pool*=.63+.37*smoothstep(.01,.61,min(dx*.8,edgeDist));
    float spec=pow(sat(dot(R,sunDir)),185.)*(1.+2.*nearWeight);
    vec3 col=mix(pool,reflection*(.87+.19*a.z),fresnel);
-   col+=vec3(1.,.92,.68)*spec*(1.-.97*evening)*(1.-tunnel)*(1.-rainState.x);
+   col+=vec3(1.,.92,.68)*spec*(1.-evening)*(1.-tunnel)*(1.-rainState.x);
    col+=.064*sky*nearWeight*(1.-.85*tunnel);
    float sheen=pow(sat(.5+(a.y+b.x-1.)*.82),22.)*nearWeight;
    col+=vec3(.9,1.,.98)*sheen*(.5+.4*smoothstep(.15,.47,facing))*(1.-evening*.92)*(1.-.87*rainState.x);
@@ -4575,7 +4609,7 @@ function createWalkerRig(capacity,getQuality=()=>1){
    present.push(a);
    if(range<10.8){
     // Favour an existing portrait at a tie to avoid rapid swaps in groups.
-    a.score=range+(depth<0?7:0)+max(0,side-depth*spread)*.76-(a.reserved?.87:0);
+    a.score=fall&&fall.help?.id===o.id?-1:range+(depth<0?7:0)+max(0,side-depth*spread)*.76-(a.reserved?.87:0);
     nearest.push(a);
    }
   }
@@ -4842,7 +4876,7 @@ function limb(color,x1,y1,x2,y2,z,thickness,depth=1){
  piece(sleeves,color,(x1+x2)/2,(y1+y2)/2,z,thickness,Math.hypot(dx,dy)+.017,thickness*depth,Math.atan2(dx,dy));
 }
 const pelvisFrame=new T.Matrix4(),upperFrame=new T.Matrix4(),upperTurn=new T.Matrix4();
-const braceAngles=new T.Euler(0,0,0,'ZXY');
+const braceAngles=new T.Euler(0,0,0,'ZXY'),gazePoint=new T.Vector3();
 const outfits=[
  [0x214862,0xd4bca0,0x2c5154],[0xede7df,0x494e5d,0x6f523d],[0xa2bfce,0x3e4855,0x2a3547],
  [0xd66244,0x394557,0x324342],[0xecc684,0x275a71,0xb46944],[0xc59192,0xf2ebd6,0xb87e5c],
@@ -4913,7 +4947,7 @@ for(const o of actors)if(o.speed&&!o.runner&&(o.id*9+5)%23<18)giveUmbrella(o);
 // The people between the lens and the walker can still walk past, leave
 // tracks and exchange places. Only their on-screen coverage is affected.
 function passerInShot(o,f){
- if(!f?.opacity||abs(ground()-o.elevation)>1.18)return 1;
+ if(!f?.opacity||(f.help&&f.help.id===o.id)||abs(ground()-o.elevation)>1.18)return 1;
  const dx=p.x-o.x,dz=p.z-o.z-o.offset,yaw=spillYaw(f),c=cos(yaw),s=sin(yaw);
  const along=dx*c+dz*s,side=abs(dx*s-dz*c);
  const depth=pullback*f.pull;
@@ -4932,12 +4966,14 @@ function drawPerson(o,y,t,dist,rig=null){
  // Limit the hip height by the reach of the planted leg. At mid-stance
  // the knee is almost straight, bending as the other foot swings through.
  const h=seat?null:o.flow?.weather,balance=h?.balance||0,catching=h?.catching||0;
+ const witness=o.flow?.concern,help=witness?.help;
+ const watch=witness?.look||0,startle=witness?.flinch||0,kneel=help?.lower||0;
  const walking=o.visit||o.flow?smooth(0,.77-.22*(h?.effort||0),o.speed):1;
  const strideX=o.stride*.25/o.scale*walking;
  const reach=strideX*(1-4*(o.phase%.5));
  const stance=.091+sqrt(max(.34,.812*.812-reach*reach));
  const gait=mix(min(stance,.869-.029*cos(TAU*2*o.phase)),.855-.057*cos(TAU*2*(o.phase-.14)),run);
- const crouch=h ? .066*h.wind+.045*h.care+.142*balance+.082*catching : 0;
+ const crouch=(h?.wind||0)*.066+.045*(h?.care||0)+.142*balance+.082*catching+.239*kneel+.025*startle;
  const rise=seat?mix(.104,.884,standing):(idle?.884+breath:mix(.884+breath,gait,walking))-crouch;
  const reaction=o.observer?audiencePose(fishing.phase,o.observer):0;
  const guest=o.visit&&!o.visit.observer;
@@ -4954,11 +4990,12 @@ function drawPerson(o,y,t,dist,rig=null){
  if(!seat)piece(contact,0xffffff,0,.027,0,1.2*opacity,1,.85*opacity);
  else if(dist<39)piece(contact,0xffffff,-.08,.012,0,.64*opacity,1,.79*opacity);
  if(rig)rig.start(o,t,hip,rise,lean,cold,coat,seat,opacity);
- const tilted=h&&(h.effort+h.care+balance+catching)>.001;
+ const tilted=watch>.001||h&&(h.effort+h.care+balance+catching)>.001;
  if(tilted){
   const leanBack=.61*balance-.97*catching;
-  const roll=h.roll+.132*h.foot*(catching-balance);
-  const bend=clamp(-h.bow+leanBack,-.77,.59);
+  const roll=(h?.roll||0)+.132*(h?.foot||0)*(catching-balance);
+  const attention=.171*startle-.073*watch-.537*kneel;
+  const bend=clamp(-(h?.bow||0)+leanBack+attention,-.78,.59);
   pelvisFrame.copy(body);
   upperTurn.makeRotationFromEuler(braceAngles.set(roll,0,bend));
   const e=upperTurn.elements;
@@ -5040,11 +5077,15 @@ function drawPerson(o,y,t,dist,rig=null){
    lift*=1-lock;
   }
 
+  if(kneel){
+   ankleX=mix(ankleX,s===help.side?.117:-.185,kneel);
+   z+=s*.034*kneel;
+  }
   const dx=ankleX-hip,down=rise-ankleY,L=Math.hypot(dx,down,z-hipZ);
   const k=sqrt(max(.001,.406*.406-L*L*.25))/L;
   let kneeX=hip+.5*dx+k*down,kneeY=rise-.5*down+k*dx;
   if(seat){kneeX=mix(.426,kneeX,standing);kneeY=mix(rise-.012,kneeY,standing)}
-  if(idle&&!seat)kneeX*=.63;
+  if(idle&&!seat)kneeX*=.63+.37*kneel;
   const tilt=toe-(idle?0:lift*.29*walking);
   if(rig)rig.leg(s,hip,rise,kneeX,kneeY,ankleX,ankleY,tilt,z);
   else{
@@ -5097,6 +5138,34 @@ function drawPerson(o,y,t,dist,rig=null){
    continue;
   }
   const free=o.umbrella?-o.umbrella.hand:o.work?-o.work.hand:o.id%2?1:-1;
+  if(help?.extend&&s===help.side){
+   const palm=help.point??=new V(),local=help.local??=new V();
+   const a=footing.slip,w=help.extend;
+   palm.set(lean,shoulder,s*.187).applyMatrix4(body);
+   const reach=palm.distanceTo(help.shoulder)/(1+o.scale);
+   // A bent wrist meets the rising hand and relaxes near waist height.
+   palm.lerp(help.shoulder,o.scale/(1+o.scale));
+   palm.y-=min(.04+.132*smooth(2.33,3.04,a),max(0,.49-reach)*.89);
+   help.offered=true;
+   local.copy(palm).applyMatrix4(partMatrix.copy(body).invert());
+   reachFor(s,shirt,skin,coat,lean,shoulder,mix(hx,local.x,w),
+    mix(hy,local.y,w)+.065*sin(PI*w),mix(handZ,local.z,w),.72,rig);
+   continue;
+  }
+  if(kneel&&s!==help.side){
+   // Brace the other hand on the thigh while the torso bends forward.
+   const palm=help.brace??=new V();
+   palm.set(mix(hip,kneeX,.49)+.076,mix(rise,kneeY,.49)+.099,s*.18)
+    .applyMatrix4(pelvisFrame).applyMatrix4(partMatrix.copy(body).invert());
+   reachFor(s,shirt,skin,coat,lean,shoulder,mix(hx,palm.x,kneel),
+    mix(hy,palm.y,kneel),mix(handZ,palm.z,kneel),.69,rig);
+   continue;
+  }
+  if(startle&&s===free&&!o.phone&&!o.outing&&s!==o.work?.hand){
+   reachFor(s,shirt,skin,coat,lean,shoulder,mix(hx,lean+.242,startle),
+    mix(hy,shoulder-.069,startle),mix(handZ,s*.238,startle),.62,rig);
+   continue;
+  }
   const guard=h&&s===free&&!o.phone&&s!==o.work?.hand&&h.wind>.001?
    h.wind*(1-(o.umbrella?.progress||0))*(.893+.07*sin(2*wind.clock+o.id)):0;
   hx=mix(hx,faceX+.16,guard);hy=mix(hy,faceY+.068,guard);
@@ -5216,9 +5285,24 @@ function drawPerson(o,y,t,dist,rig=null){
    for(let j=0;j<3;j++)ell(0xd6cbb5,lean+.128-.43*lean*j,shoulder-.079-.064*j,0,.009,.009,.009);
   }
  }
- const glance=detail&&!seat?(o.flow?.glance||0)*(1-(o.work?.sip||0))*(1-liftCamera):0;
- const nod=(party?.type==='family'?(outing.child?.49:-.31)*abs(glance):pitch)
+ let glance=detail&&!seat?(o.flow?.glance||0)*(1-(o.work?.sip||0))*(1-liftCamera):0;
+ let nod=(party?.type==='family'?(outing.child?.49:-.31)*abs(glance):pitch)
   -(h?.wind||0)*.129-(h?.care||0)*.214-.19*balance+.32*catching;
+ if(watch){
+  // Aim in the tilted torso's frame. Both faces follow the shared
+  // hand briefly, then look up at one another as the walker stands.
+  const f=footing.fall,look=gazePoint;
+  if(f.pose)look.copy(f.pose.face);
+  else look.set(p.x,ground()+1.55,p.z);
+  if(help){
+   (help.face??=new V()).set(faceX,faceY,0).applyMatrix4(body);
+   if(help.offered)look.lerp(help.point,.68*help.extend*(1-.85*help.take));
+  }
+  look.applyMatrix4(partMatrix.copy(body).invert());
+  const dx=look.x-faceX,tilt=Math.atan2(look.y-faceY,Math.hypot(dx,look.z));
+  glance=mix(glance,clamp(Math.atan2(look.z,dx),-1.07,1.07),watch);
+  nod=mix(nod,clamp(tilt,-.61,.49)+.039*startle,watch);
+ }
  if(rig){
   rig.head(o,faceX,faceY,seat&&pose?-pose.turn:-glance,seat&&pose?pose.nod:nod,pose?.bite);
   if(tilted)rig.bend(upperTurn);
@@ -5302,9 +5386,11 @@ const winterWalker={self:true,id:27,scale:1,cap:true,hairStyle:3,hair:0x2d211d,
  capColor:0xc66c32,colors:[0x185a65,0x354257,0xe29846],skin:0xd89c74,shoes:0x55382d,
  umbrella:walkerCover};
 const backToSpine=new T.Matrix4(),braceHand=new V(),braceElbow=new V(),shoulderJoint=new V();
-function drawFallenWalker(f,t,rig){
- const a=footing.slip,hand=f.hand,leg=footing.side,person=winterWalker;
- const [coat,trousers,scarf]=person.colors;
+// Prepare both shoulders before drawing the crowd. The two skeletons
+// solve their own elbows, but they must agree on one world-space grip.
+function poseOnSnow(f){
+ const a=footing.slip,hand=f.hand,help=f.help;
+ const pose=f.pose??={root:new T.Matrix4(),torso:new T.Matrix4(),face:new V()};
  const kick=windowPulse(a,.14,.67,.78,1.16);
  const slip=windowPulse(a,.175,.84,1.72,2.42);
  const plant=smooth(1.66,2.43,a);
@@ -5317,8 +5403,9 @@ function drawFallenWalker(f,t,rig){
  const sink=land*(1-rise),bounce=.031*sin(hit*17)*Math.exp(-hit*7);
  const hip=-.214*sink+.112*push-.043*kick;
  const h=.856-.788*sink-.075*kick+.071*push+bounce-.031*windowPulse(a,3.27,3.44,3.52,3.83);
- const fold=.067-.59*rock-.135*kick+.65*push-.058*windowPulse(a,3.15,3.45,3.51,3.86);
- const roll=-hand*(.18*rock+.079*kick-.064*push);
+ const taking=(help?.take||f.release?.take||0)*(1-smooth(1.64,2.19,a));
+ const fold=mix(.067-.59*rock-.135*kick+.65*push-.058*windowPulse(a,3.15,3.45,3.51,3.86),.17,taking);
+ const roll=-hand*(.18*rock+.079*kick-.064*push)*(1-taking);
  const floorY=ground()+.002;
  bodyAt(p.x,floorY,p.z,f.heading,1,f.opacity);
  if(p.level==='bank'&&(p.x<98||p.x>404)){
@@ -5327,6 +5414,22 @@ function drawFallenWalker(f,t,rig){
   body.multiply(partMatrix.makeRotationX(slope*sin(f.heading)));
  }
  if(!f.contact&&a>=fallImpact)f.contact=body.clone();
+ pose.root.copy(body);
+ const turn=pose.torso.makeRotationFromEuler(braceAngles.set(roll,0,-fold)),e=turn.elements;
+ turn.setPosition(hip-e[0]*hip-e[4]*h,h-e[1]*hip-e[5]*h,-e[2]*hip-e[6]*h);
+ pose.face.set(hip+.019,h+.697,0).applyMatrix4(turn).applyMatrix4(body);
+ Object.assign(pose,{kick,slip,plant,push,rock,land,sink,hip,h});
+ if(help){
+  const shoulder=help.shoulder??=new V();
+  shoulder.set(hip,h+.46,help.side*.187).applyMatrix4(turn).applyMatrix4(body);
+  help.offered=false;
+ }
+}
+function drawFallenWalker(f,t,rig){
+ const a=footing.slip,hand=f.hand,leg=footing.side,person=winterWalker,help=f.help||f.release;
+ const [coat,trousers,scarf]=person.colors;
+ const {kick,slip,plant,push,rock,land,sink,hip,h,root,torso}=f.pose;
+ body.copy(root);upperTurn.copy(torso);bodyCoverage=f.opacity;
  const shadow=(1.22+.11*sink)*f.opacity;
  piece(contact,0xffffff,hip,.029,0,shadow,1,.82*shadow);
  if(sink>.05)piece(contact,0xffffff,hip,.026,0,.865*sink,1,.59*sink);
@@ -5353,12 +5456,19 @@ function drawFallenWalker(f,t,rig){
   const footShade=f.opacity*(1-smooth(.115,.294,y));
   if(footShade)piece(contact,0xffffff,x+.044-.205*sin(toe),.03,z,.49*footShade,1,.256*footShade);
  }
- upperTurn.makeRotationFromEuler(braceAngles.set(roll,0,-fold));
- const e=upperTurn.elements;
- upperTurn.setPosition(hip-e[0]*hip-e[4]*h,h-e[1]*hip-e[5]*h,-e[2]*hip-e[6]*h);
  backToSpine.copy(upperTurn).invert();
- if(rig)rig.head(person,hip+.019,h+.697,.27*hand*windowPulse(a,1.17,1.73,2.21,3.37),
-  -.35*rock+.19*push-.08,0);
+ const glance=smooth(0,1,f.pair)*smooth(1.21,1.72,f.age)*(1-smooth(3.17,3.94,a));
+ const thanks=glance*windowPulse(a,3.07,3.31,3.38,3.69);
+ let turn=.27*hand*windowPulse(a,1.17,1.73,2.21,3.37),nod=-.35*rock+.19*push-.08;
+ if(glance&&help?.face){
+  const look=gazePoint.copy(help.face);
+  if(help.offered)look.lerp(help.point,.74*help.extend*(1-.85*help.take));
+  look.applyMatrix4(partMatrix.copy(body).invert()).applyMatrix4(backToSpine);
+  const dx=look.x-hip-.019,tilt=Math.atan2(look.y-h-.697,Math.hypot(dx,look.z));
+  turn=mix(turn,clamp(-Math.atan2(look.z,dx),-.86,.86),glance);
+  nod=mix(nod,clamp(tilt,-.48,.68),glance);
+ }
+ if(rig)rig.head(person,hip+.019,h+.697,turn,nod-.225*thanks,0);
  else{
   savedBody.copy(body);body.multiply(upperTurn);
   ell(coat,hip,h+.24,0,.154,.302,.212);
@@ -5371,18 +5481,26 @@ function drawFallenWalker(f,t,rig){
  // The hand on the downhill side braces on the pavement. The other
  // stays on the crook. Solve both elbows at the same two arm lengths.
  const catchFloor=windowPulse(a,.64,1.072,1.76,2.47);
+ const aside=glance*(1-smooth(2.72,3.35,a));
  for(const s of [-1,1]){
   const carrying=s===hand&&walkerCover.open>.15;
   const sh=shoulderJoint.set(hip,h+.46,s*.187).applyMatrix4(upperTurn);
   const palm=braceHand,elbow=braceElbow;
   if(carrying){
-   palm.set(sh.x+.25+.082*kick+.048*rock,sh.y-.143+.156*kick+.093*rock,
-    sh.z+s*(.08+.212*kick+.09*rock));
+   palm.set(sh.x+.25+.082*kick+.048*rock-.099*aside,sh.y-.143+.156*kick+.093*rock+.045*aside,
+    sh.z+s*(.08+.212*kick+.09*rock+.087*aside));
   }else{
    const brace=s!==hand?catchFloor:0;
    palm.set(mix(sh.x+.044-.259*kick+.225*push,hip-.345,brace),
     mix(sh.y-.469+.467*kick+.133*push,.063,brace),
     mix(sh.z+s*(.073+.321*kick),s*.35,brace));
+  }
+  if(help?.offered&&s===help.side){
+   const grip=help.local??=new V();
+   grip.copy(help.point).applyMatrix4(partMatrix.copy(body).invert());
+   const arc=sin(PI*help.take);
+   palm.lerp(grip,help.take);
+   palm.y+=.155*arc;palm.z+=.126*s*arc;
   }
   const axis=segmentDir.copy(palm).sub(sh);
   const extent=clamp(axis.length(),.071,.50);
@@ -5393,7 +5511,9 @@ function drawFallenWalker(f,t,rig){
   if(carrying){
    const grip=f.grip??=new V(),up=f.axis??=new V();
    grip.copy(palm).applyMatrix4(body);
-   up.set(.042+.346*kick+.21*rock-.16*push,1,hand*(-.061+.23*rock+.18*kick)).transformDirection(body);
+   // Tilt the snowy rim away from the helper as they lean in.
+   up.set(.042+.346*kick+.21*rock-.16*push-.256*aside,1,
+    hand*(-.061+.23*rock+.18*kick+.212*aside)).transformDirection(body);
    f.handleTurn=f.heading+.17+.12*kick;
   }else if(palm.y<.115){
    piece(contact,0xffffff,palm.x,.023,palm.z,.25,1,.205);
@@ -6124,14 +6244,98 @@ function passerSound(o,kind){
  const pan=(z*cos(p.yaw)-x*sin(p.yaw))/max(.5,d);
  soundscape.gesture(audio.currentTime,pan,(1-smooth(7,12,d))/(1+.052*d*d),kind);
 }
+// Notice the actual fall once, after the current frame's walkers have
+// been placed. A shared X/Z on a bridge, the other bank or another floor
+// does not count as a neighbour. Never add someone to fill the role.
+function noticeFall(fall,show){
+ const seen=fall.witnesses=new Map();
+ if(!show)return;
+ const c=cos(fall.heading),s=sin(fall.heading),low=p.level==='bank',y=ground();
+ const sidestep=-.51*fall.hand;
+ let closest=Infinity,helper=null;
+ for(const o of visibleWalkers){
+  const f=o.flow,z=o.z+o.offset,dx=o.x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);
+  if(d>6.4||low!==(o.kind==='bank')||low&&z*p.z<0||abs(y-o.elevation)>.52||
+     f.routed||f.anchor||f.fresh||o.fleeing||o.returning||o.goingHome||
+     (o.coverage??1)*(o.schedule?.alpha??1)<.74)continue;
+  // A glance cannot pass through the wall at the foot of the stairs.
+  if(!openApproach(o,p.x,p.z,.12))continue;
+  const slip=f.weather?.slip||0;
+  const delay=max(.105+.047*d+.138*(o.id*23%37)/37,slip?1.81-slip:0);
+  const r={delay,until:1.94+.69*(o.id*13%23)/23,look:0,flinch:0,brake:0};
+  seen.set(o.id,r);
+  // One nearby adult with both hands free and a clear route to the
+  // free-hand side can help. Do not break a handhold or drop a prop.
+  if(footing.aidRest>0||d>4.28||d>=closest||delay>1.08||wind.typhoon>.65||
+     o.outing||o.phone||o.observer||o.work?.withCup||o.work?.briefcase||
+     o.umbrella&&!o.umbrella.lost&&(o.umbrella.take||o.umbrella.progress||snowfall.requested)||
+     !o.cruise||o.schedule?.exit||dx*c+dz*s<.09)continue;
+  const x=p.x+.795*c-sidestep*s,Z=p.z+.795*s+sidestep*c;
+  if(Z<o.minZ+.04||Z>o.maxZ-.04||x<o.a+.06||x>o.b-.06||
+     abs((low?belowY:aboveY)(x,Z)-y)>.09||!openApproach(o,x,Z,.76))continue;
+  if(visibleWalkers.some(b=>b!==o&&abs(b.elevation-y)<.55&&Math.hypot(b.x-x,b.z+b.offset-Z)<.73))continue;
+  helper={id:o.id,side:-fall.hand,dx:x-p.x,dz:Z-p.z,forward:fall.heading+PI-.17*fall.hand,
+   waiting:true,arrived:false,near:0,extend:0,take:0,lower:0,speed:0};
+  closest=d;
+ }
+ fall.help=helper;fall.pair=helper?1:0;
+}
+function openApproach(o,x,z,clearance){
+ const start=o.z+o.offset,steps=Math.ceil(Math.hypot(o.x-x,start-z)/.25);
+ for(let j=1;j<=steps;j++){
+  const X=mix(o.x,x,j/steps),Z=mix(start,z,j/steps);
+  if(Math.hypot(X-p.x,Z-p.z)<clearance&&j<steps)return false;
+  if(!passable(o,X,Z)||o.kind==='bank'&&flightAt(X,Z>0?1:-1,.25))return false;
+ }
+ return true;
+}
+// React at a different instant for each witness. The normal route still
+// owns the pace, collisions and footprints, including on the way out.
+function watchFall(o,r,fall,dt){
+ const a=fall.age-r.delay;
+ const aid=fall.help?.id===o.id?fall.help:null;
+ const focus=aid?1-smooth(3.13,3.98,footing.slip):1-smooth(r.until,r.until+.79,a);
+ r.look=smooth(0,.31,a)*focus;
+ r.brake=smooth(0,.19,a)*(aid?1-smooth(3.52,4.15,footing.slip):1-smooth(r.until,r.until+.41,a));
+ r.flinch=windowPulse(a,.015,.22,.35,.84)*(reduced?.45:1);
+ r.yaw=Math.atan2(p.z-o.z-o.offset,p.x-o.x);
+ r.move=false;r.help=aid;
+ if(!aid||a<.52)return;
+ if(footing.slip>3.48){aid.extend=aid.take=aid.lower=0;return}
+ const dx=p.x+aid.dx-o.x,dz=p.z+aid.dz-o.z-o.offset,d=Math.hypot(dx,dz);
+ const angle=Math.atan2(dz,dx),align=1-smooth(.09,.62,d);
+ r.yaw=angle+aimAngle(angle,aid.forward)*align;
+ if(d<.075&&abs(aimAngle(o.facing,aid.forward))<.32)aid.arrived=true;
+ // A blocked approach must never leave the player waiting on the ground.
+ if((!aid.arrived&&a>4.55)||(aid.arrived&&d>.19)){
+  leaveGrip(fall);r.help=null;
+  return;
+ }
+ const before=aid.speed;
+ const speed=min(1.39,stoppingSpeed(d,before,dt,3.2))*smooth(-.14,.82,cos(o.facing-angle));
+ aid.speed=approachPace(before,speed,dt,3.2);
+ const travel=min(d,dt*.5*(before+aid.speed));
+ r.move=true;r.dx=travel*cos(angle);r.dz=travel*sin(angle);
+ if(!aid.arrived)return;
+ aid.near+=dt;
+ const t=aid.near,up=footing.slip;
+ aid.lower=smooth(0,.62,t)*(1-smooth(2.05,3.27,up));
+ aid.extend=smooth(.03,.54,t)*(1-smooth(3.04,3.47,up));
+ aid.take=smooth(.37,.93,t)*(1-smooth(3.04,3.46,up));
+ if(t>=1.08&&aid.waiting){aid.waiting=false;footing.aidRest=36}
+}
+
 function noticeFooting(dt,show){
  const m=mishaps;
  m.skidWait=max(0,m.skidWait-dt);
  if(!show||!dt||m.skidWait||snowfall.ground<.61||snowfall.deep<.23||aerial)return;
+ // Avoid staging a second skid right beside a walker losing balance.
+ const atRisk=footing.fall||!footing.wait&&footing.care>.35&&footing.safeSteps<=3&&(auto||held.size||joystick.f||joystick.r);
  let best=null,score=Infinity;
  for(const o of visibleWalkers){
+  if(atRisk&&o.distance<6.4)continue;
   const f=o.flow,h=f.weather;
-  if(!h||h.rest||h.slip||h.care<.55||f.anchor||f.routed||f.hold||o.speed<.35||
+  if(!h||h.rest||h.slip||f.concern||h.care<.55||f.anchor||f.routed||f.hold||o.speed<.35||
      o.outing?.child||o.outing?.group.hold>.1||o.distance>16||o.distance<1.65||
      (o.schedule?.alpha??1)<.9||o.umbrella?.take||o.umbrella?.progress||abs(o.x-p.x)<.8||
      !snowExposed(o.x,f.z,o.elevation)||o.kind==='bank'&&flightAt(o.x,o.z>0?1:-1,1))continue;
@@ -6920,6 +7124,11 @@ function moveCrowd(dt){
    o.targetZ=mix(o.targetZ,f.start,smooth(0,1.05,f.resume));
   }
   stepAside(o,dt);
+  const r=f.concern;
+  if(r){
+   if(r.move)f.next=clamp(f.start+r.dz,o.minZ,o.maxZ);
+   else f.next=mix(f.next,f.start,r.brake);
+  }
   if(f.next!==o.z||f.shift)keepOnPath(o);
   const limit=min(4.16,Math.hypot(o.speed,1.85)+.41);
   const sidestep=f.routed?0:2.05;
@@ -6974,6 +7183,7 @@ function animateVisitors(dt,t,show=true){
  for(let n=0;n<steps;n++)moveVisitors(dt/steps,show);
  const rig=walkerRig,fall=footing.fall;
  const self=!!fall?.opacity&&!aerial&&!photoMode;
+ if(self)poseOnSnow(fall);
  if(rig)rig.begin(visibleWalkers,dt,undefined,self);
  for(const o of visibleWalkers){
   if(rig?!rig.selected(o):o.nearEye&&Math.hypot(p.x-o.x,p.z-o.z-o.offset)<.407)continue;
@@ -6988,8 +7198,10 @@ function moveVisitors(dt,show){
  visibleWalkers.length=pedestrians.length=0;
  const idle=!show&&!crowdInFlight&&!storm.rain&&!hail.rate;
  crowdInFlight=false;walkingFrame++;
- const altitude=ground();
+ const altitude=ground(),fall=footing.fall;
+ let responding=false;
  for(const person of actors){
+  if(person.flow?.concern)person.flow.concern=null;
   if(person.schedule&&!person.schedule.active)continue;
   if(idle&&!person.visit&&!person.umbrella?.progress)continue;
   if(!person.visit&&person.observer&&!egretsHere()){
@@ -7016,13 +7228,19 @@ function moveVisitors(dt,show){
   if(person.escape)crowdInFlight=true;
   if(!show||!o||o.coverage===0)continue;
   const onRoute=o.visit||o.fleeing||o.returning||o.goingHome;
+  const watch=!onRoute&&fall?.witnesses?.get(o.id);
+  if(watch){
+   f.concern=watch;
+   watchFall(o,watch,fall,dt);
+   if(watch.help)responding=true;
+  }
   if(o.cruise&&!onRoute){
    const left=o.dir>0?o.b-o.x:o.x-o.a;
    const before=o.speed,accel=f.resume>0?2.68:4.95;
    const target=min(weatherPace(o,o.cruise)*f.rate,stoppingSpeed(left,before,dt,accel));
-   o.speed=approachPace(before,target,dt,accel);
+   o.speed=watch?.move?watch.help.speed:approachPace(before,watch?target*(1-watch.brake):target,dt,accel);
    o.shield=approachPace(o.shield||0,0,dt,2.65);
-   o.x+=o.dir*dt*(before+o.speed)*.5;
+   o.x+=watch?.move?watch.dx:o.dir*dt*(before+o.speed)*.5;
    if(o.dir>0?o.x>=o.b-.00001:o.x<=o.a+.00001){
     o.x=clamp(o.x,o.a,o.b);o.dir=-o.dir;f.resume=1.05;
     if(o.outing||o.kind!=='plaza'&&!o.jogger)o.goalZ=reverseLane(o,o.z);
@@ -7030,7 +7248,8 @@ function moveVisitors(dt,show){
    if(o.goalZ!==undefined)o.z=mix(o.z,o.goalZ,1-Math.exp(-dt*2.15));
    const trip=o.outing?.group;
    const angle=(o.dir===1?0:PI)+mix(f.turn,(trip?.turn||0)*(o.outing?.guide?1:.83),trip?.stop||0);
-   o.facing+=clamp(aimAngle(o.facing,angle)*(1-Math.exp(-dt*6)),-5.6*dt,5.6*dt);
+   const turn=watch?aimAngle(angle,watch.yaw)*watch.look*(watch.help?1:.82):0;
+   o.facing+=clamp(aimAngle(o.facing,angle+turn)*(1-Math.exp(-dt*6)),-5.6*dt,5.6*dt);
   }
   const bank=o.kind==='bank',seat=o.kind==='seat';
   o.elevation=onRoute?o.elevation:seat?lower+(o.observer&&o.z> -8?-.139:.025):bank?bankY(o.x)+.005:aboveY(o.x,o.z)+.008;
@@ -7041,6 +7260,11 @@ function moveVisitors(dt,show){
   }
  }
  moveCrowd(dt);
+ if(fall){
+  if(!fall.witnesses)noticeFall(fall,show);
+  else if(fall.help&&!responding)leaveGrip(fall);
+  if(!show)fall.witnesses.clear();
+ }
  noticeFooting(dt,show);
  noticeUmbrellas(dt,show);
  // Use the final, collision-corrected positions of both shoulders.
@@ -9824,7 +10048,7 @@ function updateLighting(dt){
  const cloud=max(storm.cloud,liveSky.cloud),rain=max(storm.rain,.59*hail.rate);
  const flakes=snowfall.cloud*(1-.87*cloud);
  const glow=lightning.glow*(wholeCourse?.26:aerial?.59:1);
- const beam=clearing.light*(wholeCourse?.21:aerial?.57:1);
+ const beam=period===2?0:clearing.light*(wholeCourse?.21:aerial?.57:1);
  const winterRange=aerial&&!wholeCourse&&season.value===3?radius:0;
  const veil=wholeCourse?0:(aerial?.34:1)*(reduced?.68:1)*
   (snowfall.whiteout*(.028+.009*wind.typhoon+.006*wind.crest)+.006*wind.typhoon*rain);
@@ -10721,14 +10945,18 @@ function frameSnowFall(f){
  if(k<=0)return;
  const yaw=spillYaw(f);
  const h=ground(),d=pullback,down=f.down;
- const chin=1.095-.34*down,eye=1.56-.27*down;
+ // Leave space ahead for the approach, then settle on the two faces
+ // and the clasp. Never swing to a different side during the exchange.
+ const pair=smooth(0,1,f.pair)*(1-smooth(3.39,4.06,footing.slip));
+ const wide=reduced?0:pair*(1-smooth(1.27,3.14,f.age));
+ const chin=1.095-(.34-.143*pair)*down,eye=1.56-.27*down;
  // On a narrow landing a side view might be blocked. Leave room on
  // the carrying side for the umbrella when looking straight down the path.
  const rear=1-smooth(.14,.91,abs(aimAngle(f.heading,f.angle)));
- const bias=.225*f.hand*rear;
- const cx=p.x+.062*cos(f.heading)-bias*sin(f.heading);
- const cz=p.z+.062*sin(f.heading)+bias*cos(f.heading);
- const height=max(3.31-(reduced?0:.41*down),2.32/camera.aspect);
+ const bias=f.hand*(.225*rear-.148*pair-.177*wide),ahead=.062+.296*pair+.63*wide;
+ const cx=p.x+ahead*cos(f.heading)-bias*sin(f.heading);
+ const cz=p.z+ahead*sin(f.heading)+bias*cos(f.heading);
+ const height=max(3.31-(reduced?0:(.41-.265*pair)*down)+.28*wide,(2.32+.414*pair+1.885*wide)/camera.aspect);
  const lens=2*Math.tan(camera.fov*PI/360)*Math.hypot(d,eye-chin)/height;
  camera.position.x=mix(camera.position.x,cx-d*cos(yaw),k);
  camera.position.y=mix(camera.position.y,h+eye,k);
