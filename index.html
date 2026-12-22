@@ -6363,7 +6363,7 @@ function animateStreet(dt,t){
  for(const m of pools)m.count=0;
  animateVisitors(dt,t,streetVisibility.people);
  drawEgrets(t);
- drawPigeons(t);
+ drawPigeons(t,dt);
  drawSparrows(dt,t);
  const cars=activeTraffic();
  if(cars.length)drawTraffic(cars,dt);
@@ -6379,8 +6379,235 @@ function animateStreet(dt,t){
  }
 }
 
-// Sparrows travel between real, fixed perches. The lower flight lanes are
-// kept inside the open reaches, away from bridge decks and the egret pool.
+// Sparrows travel between real, fixed perches. Both flocks also watch
+// their own landing sites, including while the birds are over the water.
+// Use the collision-corrected positions that drawPerson actually renders.
+function birdWatch(b,home,small,walkers,dt){
+ const w=b.watch??={};
+ const dx=home.x-p.x,dz=home.z-p.z;
+ const dist=Math.hypot(dx,dz);
+ const speed=((w.last??dist)-dist)/dt;
+ const closing=speed>12?0:clamp(speed,0,9.4);
+ w.last=dist;w.x=p.x;w.z=p.z;
+ const player=(!aerial||auto)&&abs(home.y-ground())<1.38;
+ // A brisk approach warrants an earlier lift-off. A distant spectator
+ // on another level, a camera pan and a disappearing walker do not.
+ const radius=(small?3.94:2.46)+max(0,closing-1.25)*(small?1.055:.57);
+ // A quiet viewer arriving at a lookout gets a moment of stillness
+ // before the first chirp. A real step or a nearby foot is immediate.
+ w.notice=player&&dist<radius?(w.notice||0)+dt:0;
+ w.d=player?dist:Infinity;
+ w.start=w.notice>0&&(!small||closing>.29||dist<2.82||w.notice>.86);
+ w.busy=player&&dist<(small?4.48:3.56);
+ if(walkers)for(const o of walkers){
+  const x=home.x-o.x;
+  if(abs(x)>3.75||abs(o.elevation-home.y)>1.38||
+     (o.coverage??1)*(o.schedule?.alpha??1)<.22)continue;
+  const z=home.z-o.z-(o.offset||0),d2=x*x+z*z;
+  if(d2>14)continue;
+  const moving=o.stepSpeed??o.speed??0;
+  // A person sitting quietly occupies a much smaller space than a
+  // walker. A person who stops next to the birds still blocks landing.
+  const seat=o.kind==='seat'&&!moving;
+  const alert=seat?.42:(small?1.64:2.04)+min(.67,max(0,moving-1.32)*.39);
+  const clear=alert+(seat?.14:small?.49:.65);
+  if(d2<clear*clear)w.busy=true;
+  if(d2<alert*alert)w.start=true;
+  if(d2<w.d*w.d){w.d=sqrt(d2);w.x=o.x;w.z=o.z+(o.offset||0)}
+ }
+ return w;
+}
+// The holding circle is in the open reach, beyond the path and high
+// enough to clear heads. Its tangents are also the entry/exit velocities.
+function flightArc(f,stage,duration,x,y,z,dx,dy,dz){
+ const length=duration/3;
+ f.stage=stage;f.age=0;f.duration=duration;
+ f.a={x:f.x,y:f.y,z:f.z};
+ f.b={x:f.x+length*f.dx,y:f.y+length*f.dy,z:f.z+length*f.dz};
+ f.c={x:x-length*dx,y:y-length*dy,z:z-length*dz};
+ f.d={x,y,z};
+}
+function enterCircle(f){
+ const {cx,cz,ux,uz,rad,height,speed,sign}=f;
+ const x=cx+uz*rad*sign,z=cz-ux*rad*sign;
+ const d=Math.hypot(x-f.x,z-f.z);
+ flightArc(f,'out',max(.83,1.21*d/speed),x,height,z,ux*speed,0,uz*speed);
+}
+function scatterBird(b,home,end,rank,small,side,divert){
+ const id=small?b.order:b.i;
+ const dx=small?end.x-home.x:1,dz=small?end.z-home.z:-.075;
+ const span=Math.hypot(dx,dz),ux=dx/span,uz=dz/span;
+ const distance=small?min(8.2,span*.418):6.15;
+ const height=(small?2.39:2.84)+id*(small?.296:.359);
+ const speed=(small?4.93:5.26)+.21*sin(2.43*id);
+ const f=b.escape={x:home.x,y:0,z:home.z,home,ux,uz,rank,small,sign:side,
+  cx:home.x+distance*ux,cz:home.z+distance*uz,rad:(small?1.91:2.55)+.123*cos(3.63*id),height,speed,
+  clear:0,blend:0,space:0,fold:0,wings:0,bank:0,heading:null,pitch:0};
+ if(divert){
+  Object.assign(f,divert);
+  f.wings=f.fold=f.blend=1;
+ }else{
+  // Kick off to the side away from the approaching feet, then turn
+  // downstream in the plaza or out over the stream on the bank.
+  const awayX=home.x-b.watch.x,awayZ=home.z-b.watch.z;
+  const away=max(.01,Math.hypot(awayX,awayZ));
+  f.dx=.65*ux+1.29*uz*side+1.8*awayX/away;
+  f.dz=.65*uz-1.29*ux*side+1.8*awayZ/away;
+  f.dy=small?4.49:5.06;
+ }
+ enterCircle(f);
+ if(!divert)f.age=-(small?.136+.102*rank:.174+.092*rank);
+}
+function sampleArc(f){
+ const u=clamp(f.age/f.duration,0,1),v=1-u;
+ const {a,b,c,d}=f;
+ const A=v*v*v,B=3*v*v*u,C=3*v*u*u,D=u*u*u;
+ f.x=A*a.x+B*b.x+C*c.x+D*d.x;
+ f.y=A*a.y+B*b.y+C*c.y+D*d.y;
+ f.z=A*a.z+B*b.z+C*c.z+D*d.z;
+ const s=3/f.duration,P=s*v*v,Q=2*s*u*v,R=s*u*u;
+ f.dx=P*(b.x-a.x)+Q*(c.x-b.x)+R*(d.x-c.x);
+ f.dy=P*(b.y-a.y)+Q*(c.y-b.y)+R*(d.y-c.y);
+ f.dz=P*(b.z-a.z)+Q*(c.z-b.z)+R*(d.z-c.z);
+}
+function orbitBird(f,angle){
+ const a=sin(angle),c=cos(angle),{ux,uz,sign,speed,rad}=f;
+ f.x=f.cx+rad*(ux*a+uz*c*sign);
+ f.z=f.cz+rad*(uz*a-ux*c*sign);
+ f.y=f.height+.21*a*a;
+ f.dx=speed*(ux*c-uz*a*sign);f.dz=speed*(uz*c+ux*a*sign);
+ f.dy=.42*a*c*speed/rad;
+}
+function advanceEscape(b,group,dt,yaw){
+ const f=b.escape,w=b.watch;
+ f.clear=w.busy||w.start?0:f.clear+dt;
+ // Brake the descent before climbing again. Retain the incoming
+ // velocity, limiting it only when there is too little ground clearance.
+ if(f.stage==='in'&&w.start){
+  const turn=.27,dx=f.x-w.x,dz=f.z-w.z;
+  const away=1.68/max(.15,Math.hypot(dx,dz));
+  const vx=1.37*f.ux+away*dx,vz=1.37*f.uz+away*dz;
+  const vy=f.y<1.6?4.32:2.07;
+  f.dy=max(f.dy,-2.4*f.y/turn);
+  f.settle=null;
+  flightArc(f,'veer',turn,f.x+(f.dx+vx)*turn/2,f.y+(f.dy+vy)*turn/2,
+   f.z+(f.dz+vz)*turn/2,vx,vy,vz);
+ }
+ f.age+=dt;
+ if(f.stage==='veer'&&f.age>=f.duration){
+  const extra=f.age-f.duration;
+  sampleArc(f);enterCircle(f);f.age=extra;
+ }
+ if(f.stage==='out'&&f.age>=f.duration){
+  f.age-=f.duration;f.stage='circle';
+ }
+ if(f.stage==='circle'){
+  const gate=PI*f.rad/f.speed;
+  if(f.age>=gate&&f.clear>(f.small?.62:.81)+.047*f.rank){
+   // Reserve distinct landing times, even for birds coming around
+   // from different laps. Returning birds spread their toes to brake.
+   const extra=f.age-gate;
+   orbitBird(f,PI);
+   const delay=max((f.small?1.38:1.59)+.076*f.rank,group.nextLanding+(f.small?.44:.53));
+   group.nextLanding=delay;
+   flightArc(f,'in',delay,f.home.x,0,f.home.z,-.36*f.ux,-.46,-.36*f.uz);
+   f.age=extra;
+  }else{
+   if(f.age>=gate)f.age-=2*gate;
+   orbitBird(f,f.age*f.speed/f.rad);
+  }
+ }
+ if(f.stage!=='circle')sampleArc(f);
+ const down=f.stage==='in'?f.age-f.duration:-2;
+ // A short flutter by the feet, never a repeating sound overhead.
+ const launch=f.stage==='out'&&f.age>=0&&f.age<dt&&f.a.y<.55&&f.rank===0;
+ if((launch||down>=-.235&&down<dt-.235)&&!aerial&&!photoMode&&audio&&!muted&&audio.state==='running'){
+  const dx=f.x-p.x,dz=f.z-p.z,d=Math.hypot(dx,dz,f.home.y-ground());
+  if(d<(f.small?8:11)){
+   const pan=(dz*cos(p.yaw)-dx*sin(p.yaw))/max(.5,d);
+   soundscape.flutter(audio.currentTime,pan,d,f.small,!launch);
+  }
+ }
+ if(down>=.46){b.escape=null;return}
+ const up=f.stage==='out'&&!f.a.y?f.age:2;
+ const alert=smooth(-.14,.065,up)*(1-smooth(.012,.36,down));
+ f.blend+=clamp(alert-f.blend,-dt*6.2,dt*9);
+ const lift=smooth(-.005,.175,up)*(1-smooth(-.245,-.008,down));
+ f.fold+=clamp(lift-f.fold,-dt*7,dt*8);
+ const spread=smooth(-.083,.075,up)*(1-smooth(.012,.27,down));
+ f.wings+=clamp(spread-f.wings,-dt*7,dt*10);
+ const facing=Math.atan2(f.dz,f.dx),limit=f.small?10.5:8.3;
+ f.heading??=yaw;
+ const want=up<-.13?yaw:facing;
+ const turn=clamp(aimAngle(f.heading,want),-limit*dt,limit*dt);
+ if(down<0){
+  f.heading+=turn;
+ }else{
+  // Keep one turn direction even if the gaze crosses ±π on touchdown.
+  f.settle??=aimAngle(yaw,f.heading);
+  f.heading=yaw+f.settle*(1-smooth(0,.45,down));
+ }
+ const bank=clamp(-turn/dt*.147,-.47,.47)*f.fold;
+ f.bank+=(bank-f.bank)*(1-Math.exp(-dt*9));
+ const flare=windowPulse(down,-.42,-.127,.009,.29);
+ const pitch=(.09+.39*Math.atan2(f.dy,Math.hypot(f.dx,f.dz)))*f.fold+.342*flare;
+ f.pitch+=clamp(pitch-f.pitch,-dt*5,dt*5);
+ f.glide=f.stage==='circle'?.77*windowPulse(abs(f.age)*f.speed/f.rad,.37,.94,1.74,2.34):
+  f.stage==='in'?.78*windowPulse(down,-1.42,-1.15,-.6,-.34):0;
+}
+// As one bird turns in to land, another can still be circling over it.
+// Look a fraction of a second ahead, leaving room for both wings without
+// ever shifting a bird's landing point or moving its planted feet.
+function spaceBirds(group,dt){
+ const birds=group.birds;
+ for(const b of birds)if(b.escape)b.escape.avoid=0;
+ for(let i=0;i<birds.length;i++){
+  const a=birds[i].escape;
+  if(!a||a.y<.28)continue;
+  for(let j=0;j<i;j++){
+   const b=birds[j].escape;
+   if(!b||b.y<.28)continue;
+   const x=a.x-b.x,z=a.z-b.z,vx=a.dx-b.dx,vz=a.dz-b.dz;
+   const lead=clamp(-(x*vx+z*vz)/(.1+vx*vx+vz*vz),0,.27);
+   const room=a.small?.365:.74;
+   const gap=Math.hypot(x+lead*vx,z+lead*vz);
+   if(gap>=room*1.42)continue;
+   const y=a.y-b.y+lead*(a.dy-b.dy);
+   const lift=.5*max(0,room-abs(y))*(1-smooth(.62,1.42,gap/room));
+   const sign=y>=0?1:-1;
+   a.avoid+=sign*lift;b.avoid-=sign*lift;
+  }
+ }
+ for(const b of birds){
+  const f=b.escape;
+  if(!f)continue;
+  const reach=smooth(.28,1.43,f.y)*(f.small?.28:.54);
+  const delta=clamp(f.avoid,-reach,reach)-f.space;
+  f.space+=clamp(delta,-dt*2.31,dt*2.31);
+ }
+}
+
+// Detect a disturbance once, then let each bird judge its own landing
+// area. A passer at one end cannot indefinitely hold the whole flock up.
+function startle(group,small){
+ const birds=group.birds;
+ let first=null;
+ for(const b of birds){
+  if(!b.escape&&b.watch.start&&(!first||b.watch.d<first.watch.d))first=b;
+ }
+ if(!first)return false;
+ const near=first.home;
+ const side=small?((first.watch.x-near.x)*near.z>0?1:-1):(first.watch.z>near.z?1:-1);
+ const together=birds.every(b=>!b.escape);
+ const alarm=birds.filter(b=>!b.escape&&(together||b.watch.start));
+ alarm.sort((a,b)=>a.watch.d-b.watch.d);
+ for(let i=0;i<alarm.length;i++){
+  const b=alarm[i];
+  scatterBird(b,b.home,small?b.points[1-group.from]:null,i,small,side);
+ }
+ return true;
+}
+
 function sparrowColony(){
  const groups=[];
  function pair(a,b,count,lift,angle){
@@ -6391,7 +6618,7 @@ function sparrowColony(){
    const seed=17.57*i+5.13*j,dx=(j-(count-1)*.5)*.64+.066*sin(seed);
    const dz=.039*cos(3.53*seed),size=.97+.092*cos(3.66*seed);
    const points=[a,b].map(([x,y,z])=>({x:x+dx,y,z:z+dz}));
-   birds.push({seed,points,size,lag:j*(.202+.013*sin(seed)),span,
+   birds.push({seed,points,size,order:j,lag:j*(.202+.013*sin(seed)),span,
     duration:span/(speed+.141*sin(seed)),lift:lift+.24*cos(seed),
     bend:angle+.23*sin(seed*1.77),beats:8.1+1.34*sin(seed*2.3)});
   }
@@ -6415,40 +6642,78 @@ const sparrows=sparrowColony();
 function birdDistance(point){
  return Math.hypot(point.x-p.x,point.z-p.z,point.y-ground());
 }
-function advanceFlock(g,dt){
+function resetFlock(g){
+ g.active=false;g.nextLanding=0;g.callWait=0;
+ for(const b of g.birds){b.escape=null;b.watch=null}
+}
+function advanceFlock(g,dt,walkers=null,t=0){
+ if(!dt)return false;
  const pair=g.birds[1].points;
  if(!g.active){
-  g.active=true;g.airborne=false;g.elapsed=g.rest=0;g.lastDistance=null;
+  resetFlock(g);
+  g.active=true;g.airborne=false;g.elapsed=g.rest=0;
   g.from=birdDistance(pair[0])<=birdDistance(pair[1])?0:1;
  }
- // Observing from a stone keeps this group at ease until the viewer moves.
- if(birdLens?.perch===g)return false;
+ g.nextLanding=max(0,(g.nextLanding||0)-dt);
+ g.callWait=max(0,(g.callWait||0)-dt);
  if(g.airborne){
   g.elapsed+=dt;
   if(g.elapsed>=g.end){
    g.from=1-g.from;g.rest=g.elapsed-g.end;g.airborne=false;g.round++;
   }
- }else{
-  g.rest+=dt;
-  const distance=birdDistance(pair[g.from]);
-  const wait=g.round?16+7*(1+sin(g.id*72.41+g.round*3.51)):
-    g.id===0?2.05:7.3+5.3*(1+sin(g.id*25.87));
-  // Leave the ledge earlier when the walker approaches quickly, without
-  // speeding up the actual flight, wing beats or staggered reactions.
-  const approach=auto?pace:clamp(((g.lastDistance??distance)-distance)/dt/2.35,1,4);
-  g.lastDistance=distance;
-  const startled=g.rest>(g.id===0?1.36:.91)/(approach*approach)&&distance<4.79+2.48*(approach-1);
-  if(g.rest>=wait||startled){
-   g.lastDistance=null;
-   g.airborne=true;g.elapsed=-.22;
-   return true;
+ }
+ const side=g.airborne?1-g.from:g.from;
+ for(const b of g.birds){
+  b.home=b.points[side];
+  const w=birdWatch(b,b.home,true,walkers,dt);
+  // A routine trip across the creek may have started with a clear far
+  // bank. Check again during descent instead of landing under a walker.
+  if(g.airborne&&!b.escape&&w.busy&&g.elapsed-b.lag>b.duration-.72){
+   const q=sparrowPose(b,g,t);
+   scatterBird(b,b.home,b.points[g.from],b.order,true,1,{
+    x:q.x,z:q.z,y:q.y-q.base-.056*b.size,heading:q.yaw,bank:q.bank,pitch:q.pitch,
+    dx:cos(q.yaw)*2.45,dz:sin(q.yaw)*2.45,dy:1.48});
   }
+ }
+ const start=!g.airborne&&startle(g,true);
+ let alarm=false;
+ for(const b of g.birds){
+  if(!b.escape)continue;
+  alarm=true;
+  advanceEscape(b,g,dt,sparrowPose(b,g,t,true).yaw);
+ }
+ if(alarm)spaceBirds(g,dt);
+ if(g.airborne||alarm){
+  g.rest=0;
+  if(start&&g.callWait<=0){g.callWait=1.8;return true}
+  return false;
+ }
+ // Undisturbed flocks still make their occasional crossing. Do not let
+ // the sightseeing timer override a real approach or an occupied ledge.
+ if(birdLens?.perch===g)return false;
+ g.rest+=dt;
+ const wait=g.round?16+7*(1+sin(g.id*72.41+g.round*3.51)):
+   g.id===0?2.05:7.3+5.3*(1+sin(g.id*25.87));
+ if(g.rest>=wait){
+  g.airborne=true;g.elapsed=-.22;
+  return true;
  }
  return false;
 }
-function sparrowPose(b,g,t){
+function sparrowPose(b,g,t,restOnly=false){
+ if(!restOnly&&b.escape){
+  const f=b.escape,base=f.home.y,q=sparrowPose(b,g,t,true);
+  const flap=TAU*(b.beats*t+.057*sin(9*t+b.seed));
+  const stroke=1.02*cos(flap)*(1-.93*f.glide)+.16;
+  const hop=q.hop*(1-f.blend),peck=q.peck*(1-f.blend);
+  const y=base+f.y+f.space+hop+b.size*(.056-.012*peck-.008*cos(flap)*f.fold);
+  return {x:f.x,z:f.z,y,base,hop,peck,yaw:f.heading,flight:f.y>.001,
+   wings:f.wings,tuck:f.fold,pitch:mix(q.pitch,f.pitch,f.blend),bank:f.bank,stroke,glide:f.glide,
+   tail:mix(q.tail,.17,f.blend)};
+ }
+
  const a=b.points[g.from],end=b.points[1-g.from];
- const dt=g.airborne?g.elapsed-b.lag:-1;
+ const dt=g.airborne&&!restOnly?g.elapsed-b.lag:-1;
  const u=clamp(dt/b.duration,0,1),k=.63*u+.37*u*u*(3-2*u);
  const flight=dt>0&&dt<b.duration;
  const wings=windowPulse(dt,-.075,.085,b.duration-.045,b.duration+.16);
@@ -6502,7 +6767,7 @@ function drawSparrow(b,q,d){
   .37*pitch-.48*q.peck,.13*cos(b.seed+q.yaw*2)*(1-open)*(1-q.peck),tint,roll);
  // Feet stay planted during a peck, push off on a hop, trail on takeoff
  // and reach under the chest in time for the landing.
- const tuck=smooth(0,1,open);
+ const tuck=q.tuck??smooth(0,1,open);
  for(let s=-1;s<=1;s+=2){
   const z=.011*s;
   const footX=mix(.008+s*.004,-.033,tuck);
@@ -6520,13 +6785,13 @@ function sparrowDay(){
 function drawSparrows(dt,t){
  if(!sparrowDay()){
   if(birdLens?.kind==='sparrows')leaveBirdView();
-  if(dt>0)for(const g of sparrows)g.active=false;
+  if(dt>0)for(const g of sparrows)if(g.active)resetFlock(g);
   return;
  }
  if(wholeCourse||aerial&&radius>62||egretVisit?.stopped||fishing.focus>.12)return;
  for(const g of sparrows){
-  if(abs(p.x-g.mid)>36){if(dt>0)g.active=false;continue}
-  const launch=dt>0&&advanceFlock(g,dt);
+  if(abs(p.x-g.mid)>36){if(dt>0&&g.active)resetFlock(g);continue}
+  const launch=dt>0&&advanceFlock(g,dt,streetVisibility.people?visibleWalkers:null,t);
   if(launch&&!aerial&&audio&&!muted&&audio.state==='running'){
    const here=g.birds[1].points[g.from],d=birdDistance(here);
    if(d<16){
@@ -6564,11 +6829,12 @@ function pigeonTravel(b,t){
  return {steps:cycles*steps+progress,walking,peck};
 }
 function pigeonPose(b,t){
- const {i,radius:r,stride}=b,{steps,walking,peck}=pigeonTravel(b,t);
+ const f=b.escape;
+ const {i,radius:r,stride}=b,{steps,walking,peck}=pigeonTravel(b,t-(b.awayTime||0));
  const travel=steps*stride,yaw=travel/r+1.493*i-.86;
  const X=b.cx+r*sin(yaw),Z=b.cz-r*cos(yaw);
- const d=Math.hypot(p.x-X,p.z-Z),shy=1-smooth(.56,2.67,d);
- const grounded=1-shy,pace=walking*grounded,dip=peck*grounded;
+ const grounded=1-(f?.blend||0),shy=f?.fold||0;
+ const pace=walking*grounded,dip=peck*grounded;
  const u=steps-Math.floor(steps),hold=.60;
  // Head bobbing is a hold followed by a quick thrust. While the body
  // advances, subtract the travelled arc from the gaze anchor. Compensate
@@ -6581,8 +6847,10 @@ function pigeonPose(b,t){
  const headPitch=-.042-.856*dip+.024*(1-walking)*(1-dip)*cos(3*t+i);
  const bob=.0042*pace*cos(TAU*(u-.46));
  const y=.124+bob-.012*dip;
- const lift=shy*(1.02+.21*sin(t*2.3+i)-.053*cos(t*28+i));
- return {x:X+1.65*shy,y:y+lift,z:Z-.83*shy,yaw,d,steps,pace,shy,dip,
+ const x=f?.x??X,z=f?.z??Z,lift=f?f.y+f.space-.03*shy*cos(t*28+i):0;
+ const d=Math.hypot(x-p.x,z-p.z,y+lift-ground());
+ return {x,y:y+lift,z,yaw:f?.heading??yaw,d,steps,pace,shy,dip,
+  wings:f?.wings||0,flightBank:f?.bank||0,flightPitch:f?.pitch||0,glide:f?.glide||0,
   height:y,hx,hy:hy-y,hz,headYaw,headPitch};
 }
 function pigeonFoot(b,q,s){
@@ -6599,14 +6867,15 @@ function pigeonFoot(b,q,s){
 }
 function drawPigeon(b,q,t){
  const r=pigeonRigs[birdTier(b,q.d,10.8)],tint=b.tint;
- if(q.shy<.025&&q.d<26){
+ if(q.y-q.height<.25&&q.d<26){
+  const shadow=1-smooth(0,.25,q.y-q.height);
   bodyAt(q.x,.009,q.z,q.yaw);
-  piece(contact,0xffffff,-.022,0,0,.433,1,.215);
+  piece(contact,0xffffff,-.022,0,0,.433*shadow,1,.215*shadow);
  }
  bodyAt(q.x,q.y,q.z,q.yaw);
  const beat=t*28+b.i;
- birdTorso(r,0,0,-.21*q.dip+.087*q.shy,.035*sin(PI*q.steps)*q.pace,
-  smooth(0,.74,q.shy),.13+1.03*cos(beat),-.32+.38*sin(beat),1,tint);
+ birdTorso(r,0,0,-.21*q.dip+q.flightPitch,.035*sin(PI*q.steps)*q.pace+q.flightBank,
+  q.wings,.13+1.03*cos(beat)*(1-.9*q.glide),-.32+.38*sin(beat),1,tint);
  birdBone(r.neck,.03,.005,0,q.hx,q.hy,q.hz,.098,tint);
  birdPiece(r.head,q.hx,q.hy,q.hz,q.headPitch,q.headYaw,tint);
  for(let s=-1;s<=1;s+=2){
@@ -6622,14 +6891,37 @@ function drawPigeon(b,q,t){
   birdPiece(r.foot,foot.x,foot.y,foot.z,foot.pitch,foot.yaw);
  }
 }
-function drawPigeons(t){
- if(aerial||p.x>73)return;
+const plazaBirds={birds:plazaFlock,nextLanding:0,active:false};
+function drawPigeons(t,dt=0){
+ if(aerial||p.x>73){
+  if(dt&&plazaBirds.active)resetFlock(plazaBirds);
+  return;
+ }
+ if(dt>0){
+  plazaBirds.active=true;
+  plazaBirds.nextLanding=max(0,plazaBirds.nextLanding-dt);
+  const visitors=streetVisibility.people?visibleWalkers:null;
+  for(const b of plazaFlock){
+   if(!b.escape){
+    // Freeze the supporting step while away. The pigeon resumes that
+    // same stride at its launch point when the toes meet the paving.
+    const home=b.home??={y:0};
+    const q=pigeonPose(b,t);
+    home.x=q.x;home.z=q.z;home.yaw=q.yaw;
+   }else b.awayTime=(b.awayTime||0)+dt;
+   birdWatch(b,b.home,false,visitors,dt);
+  }
+  startle(plazaBirds,false);
+  for(const b of plazaFlock)if(b.escape)advanceEscape(b,plazaBirds,dt,b.home.yaw);
+  spaceBirds(plazaBirds,dt);
+ }
  for(const bird of plazaFlock){
   const q=pigeonPose(bird,t);
   bird.x=q.x;bird.z=q.z;
   drawPigeon(bird,q,t);
  }
 }
+
 
 // A fishing egret and its smaller companion share the same shallow water.
 // Time is in seconds, body coordinates in metres. A capture may render a
@@ -7833,9 +8125,11 @@ function watchPigeons(){
 }
 function watchSparrows(){
  if(!sparrowDay())return;
- place(waypoint(229.38,4.44,true));
+ // Observe from the stones, out of the birds' personal space. The
+ // telephoto view is independent of where the walker's feet are.
+ place(waypoint(229.38,-.82,true));
  const perch=sparrows.find(g=>g.byStones);
- perch.active=false;
+ if(perch.airborne||perch.from===1)perch.active=false;
  birdLens={kind:'sparrows',range:3,perch,target:perch.birds[2].points[0]};
  p.zoom=1;manualLook=false;
 }
@@ -7849,22 +8143,46 @@ function leaveBirdView(){
  resetBirdView();
  if(!reduced)transition={pos:camera.position.clone(),quat:camera.quaternion.clone(),zoom:camera.zoom,elapsed:0};
 }
-function frameFlock(){
+function frameFlock(dt){
  const plaza=birdLens.kind==='pigeons',b=birdLens.target;
- camera.position.y=ground()+(plaza?.327:.207);
+ const f=(plaza?b:birdLens.perch.birds[2]).escape;
+ // Ease back along the bank as the bird leaves. In the air track the
+ // centre of its turn more than the bird, so the lens never chases a lap.
+ if(!manualLook&&!reduced){
+  const flying=f&&(f.stage!=='in'||f.age<f.duration-.42);
+  birdLens.wide=clamp((birdLens.wide||0)+dt*(flying?.98:-.71),0,1);
+ }
+ const wide=smooth(0,1,birdLens.wide||0);
+ const origin=ground();
+ camera.position.y=origin+mix(plaza?.327:.207,plaza?1.73:1.32,wide);
+ if(!plaza){
+  camera.position.x=mix(227.12,225.2,wide);
+  camera.position.z=4.48;
+ }
  if(!manualLook){
-  // Follow just the slow path around the plaza, never individual steps
-  // or the head. Reduced motion keeps the whole circuit in a fixed shot.
   const follow=reduced?0:.72;
-  const x=(plaza?mix(b.cx,b.x??b.cx,follow):b.x)-p.x;
-  const z=(plaza?mix(b.cz,b.z??b.cz,follow):b.z)-p.z;
-  const y=(plaza?.141:b.y+.073)-camera.position.y;
+  const focus=f?.home||b;
+  let x=plaza?mix(b.cx,focus.x??b.cx,follow):b.x;
+  let z=plaza?mix(b.cz,focus.z??b.cz,follow):b.z;
+  let y=plaza?.141:b.y+.073;
+  if(f&&!reduced){
+   const near=1-smooth(1,2,Math.hypot(f.x-f.cx,f.z-f.cz)/f.rad);
+   const centre=near*mix(.54,.86,smooth(.49,1.61,camera.aspect));
+   const fly=smooth(.02,.49,f.y);
+   x+=mix(f.x,f.cx,centre)-f.home.x+(f.home.x-x)*fly;
+   z+=mix(f.z,f.cz,centre)-f.home.z+(f.home.z-z)*fly;
+   y+=mix(f.y,f.height-.27,near);
+  }
+  x-=camera.position.x;z-=camera.position.z;y-=camera.position.y;
   p.yaw=Math.atan2(z,x);p.pitch=Math.atan2(y,Math.hypot(x,z));
   birdLens.range=Math.hypot(x,y,z);
  }
  const room=max(.33,1-(pinTop+64)/innerHeight);
- const height=plaza?(reduced?max(1.06,1.56/camera.aspect,.65/room):max(.56,.704/camera.aspect,.347/room)):
+ const closeHeight=plaza?(reduced?max(1.06,1.56/camera.aspect,.65/room):max(.56,.704/camera.aspect,.347/room)):
     max(.259,.273/camera.aspect,.179/room);
+ const flightHeight=max(plaza?4.7:3.57,(plaza?5.26:4.21)/camera.aspect);
+ const height=closeHeight*pow(flightHeight/closeHeight,wide);
+
  // In landscape on short phones the climate strip sits higher than
  // the walking controls. Centre hops and strides in the usable gap.
  const shift=.5*max(0,pinTop-86)*(1-smooth(430,610,innerHeight));
@@ -8236,7 +8554,7 @@ function view(dt,steps){
   const cross=.012*walkPulse*cos(lastStride*4.45);
   camera.position.set(p.x-sin(p.yaw)*cross,eye+bob,p.z+cos(p.yaw)*cross);
   if(birdLens?.kind==='ducks')frameMandarins();
-  else if(birdLens)frameFlock();
+  else if(birdLens)frameFlock(dt);
   const shot=egretFrame();
   if(shot){
    camera.position.set(shot.x,shot.y,shot.z);
@@ -11025,6 +11343,19 @@ function createSoundscape(ctx){
   }
   birdTime=t+5.4;
  }
+ let nextFlutter=0;
+ function flutter(t,pan,d,small,landing){
+  if(t<nextFlutter)return;
+  nextFlutter=t+(landing?.31:.59);
+  const level=(small?.037:.083)*(landing?.48:1)/(1+.098*d*d);
+  const period=small?.112:.19;
+  for(let j=0;j<(landing?2:3);j++){
+   const at=t+j*period,side=pan*(1-.12*j);
+   const gain=level*(1-.22*j),hz=(small?1490:536)*(.92+.16*dice());
+   accent(at,hz,.63,gain,period*.95,side,bus);
+   accent(at+.021,hz*2.8,1.12,gain*.39,period*.64,side,bus);
+  }
+ }
  function step(t,under,level,powder){
   const scale=under?.79:1;
   function hit(channel,start,frequency,amount,duration){
@@ -11343,7 +11674,7 @@ function createSoundscape(ctx){
  }
  function crowd(on,t){approach(listeners.gain,on?1:0,t,.022);waterSteps.crowd(on,t)}
  function sighting(on,t){approach(huntBus.gain,on?1:0,t,.018)}
- return {update,fade,hunt,crowd,sighting,thunder,stopThunder,chirp,rustle,ice,splash:waterSteps.splash};
+ return {update,fade,hunt,crowd,sighting,thunder,stopThunder,chirp,flutter,rustle,ice,splash:waterSteps.splash};
 }
 async function sound(){
  try{
