@@ -762,6 +762,7 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
   <dt>둘러보기</dt><dd>드래그 · Q / E</dd>
   <dt>광장 비둘기</dt><dd>모이 뿌리기 → 다가가기 · F</dd>
   <dt>징검다리 원앙</dt><dd>모이 뿌리기 · G</dd>
+  <dt>모전교 백대리</dt><dd>물가로 다가가기 · F</dd>
   <dt>원앙에게 다가가기</dt><dd>다가가기 → 물러서기 · F</dd>
   <dt>진행 방향 보기</dt><dd>R</dd>
   <dt>자동 산책 · 일시정지</dt><dd>스페이스바</dd>
@@ -789,7 +790,7 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  <p>산책로에 물이 고이면 <b>물웅덩이</b>를 눌러 그쪽으로 걸어 보세요. 나와 지나가는 사람들의 발밑에서 물이 튀고 첨벙 소리가 나요. 비가 그치면 얕은 곳부터 천천히 말라요.</p>
  <p>우산을 챙긴 사람은 계속 걷고, 나머지는 비를 피해 뛰어가요. 비가 그치면 우산을 접고, 비를 피했던 사람들도 하나둘 돌아와요. 낮에는 무지개가, 밤에는 은은한 달무지개가 떠요.</p>
  <p>눈은 지붕과 나뭇가지, 산책로에 쌓여요. 눈길을 걷다 뒤를 돌아보세요. 내 발자국과 지나가는 사람들의 발자국이 새 눈에 조금씩 덮여요. 맑아지면 눈이 천천히 녹아요.</p>
- <p>맑은 낮에 모전교 앞을 지나다 보면 백대리가 물 위를 낮게 날아와 내려앉기도 해요. 자동 산책 중에는 잠시 멈춰 사냥을 가까이서 보고, 물고기를 삼키면 다시 걸어요.</p>
+ <p>맑은 낮에 모전교 앞에서 백대리를 만날 수 있어요. 누군가 너무 가까이 다가가면 물을 차고 날아올라 조금 떨어진 곳에 내려앉아요. 자동 산책 중에는 잠시 멈춰 사냥을 가까이서 보고, 물고기를 삼키면 다시 걸어요.</p>
  <p><b>계속 걷기</b>를 누르면 목적지까지 이어서 걸어요. 광교에서 <b>돌아가기</b>를 누르면 소라탑 쪽으로 걸어옵니다.</p>
  <details>
   <summary>지도와 제작 정보</summary>
@@ -2811,7 +2812,8 @@ function updateMandarins(t,eye,dt=0,walkers=null){
 // End of mandarin animation.
 const strikeWake=new T.Vector4(0,0,-1,0);
 const glideWake=new T.Vector4(0,0,-1,0);
-const waterUniforms={strikeWake:{value:strikeWake},glideWake:{value:glideWake},
+const egretFeet=new T.Vector3(0,0,-1);
+const waterUniforms={strikeWake:{value:strikeWake},glideWake:{value:glideWake},egretFeet:{value:egretFeet},
  mandarinWake:{value:mandarinWake},mandarinTrail:{value:mandarinTrail},mandarinSip:{value:mandarinSip},
  ...skyUniforms,mirror:{value:mirrorTarget.texture},mirrorUV:{value:mirrorUV},
  mirrorAvailable,pondHeight,waves:{value:waveSlope},bed:{value:pebbleMap},
@@ -2837,6 +2839,7 @@ const waterMat=new T.ShaderMaterial({
    uniform vec3 sunDir,edge,zenith,accent;
    uniform vec4 windState;
   uniform vec4 strikeWake,glideWake;
+  uniform vec3 egretFeet;
   uniform vec4 mandarinWake[2],mandarinTrail[2],mandarinSip[2];
   uniform vec4 rainState,flash;
   ${shaftGLSL}
@@ -2881,14 +2884,17 @@ const waterMat=new T.ShaderMaterial({
    }
    // The feet disturb the current continuously. The beak instead creates
    // a travelling front whose centre stays at the original point of impact.
-   if(abs(p.x-137.5)<7.&&distanceEye<48.){
+   if(distanceEye<48.&&(abs(p.x-137.5)<7.||
+       (strikeWake.z>=0.&&abs(p.x-strikeWake.x)<4.2)||
+       (egretFeet.z>=0.&&abs(p.x-egretFeet.x)<2.)||
+       (glideWake.z>=0.&&abs(p.x-glideWake.x)<2.))){
     float phase=strikeWake.z,age=phase-4.055;
     shoal=1.-smoothstep(1.6,6.,length((st-vec2(137.36,-.42))*vec2(1.,.84)));
     vec2 rock=st-vec2(138.23,-.77);
     float rr=length(rock*vec2(1.14,1.));
     shade+=.62*exp(-rr*rr*2.97);
     wake+=.4*exp(-13.*abs(rr-.596))*(.5+.5*sin(rr*41.-t*9.));
-    vec2 feet=st-vec2(strikeWake.w,1.371);
+    vec2 feet=st-egretFeet.xy;
     float r=length(feet);
     if(phase>=0.&&r<1.67){
      float contact=exp(-r*r*20.);
@@ -2899,6 +2905,16 @@ const waterMat=new T.ShaderMaterial({
      float small=sin(dist*35.-t*5.18+.4*b.z)*exp(-2.93*dist);
      slope+=v/dist*small*(1.02+stepping);
      wake+=max(small,0.)*(.32+.42*stepping);
+    }
+    // The push-off ripple stays behind as the bird flies away.
+    if(egretFeet.z>=0.&&egretFeet.z<1.19&&r<1.93){
+     float t0=egretFeet.z;
+     vec2 trail=feet-vec2(t0*.14,0.);
+     float d=max(.001,length(trail));
+     float front=d-.074-t0*1.24+.021*b.z;
+     float pulse=cos(33.*front)*exp(-39.*front*front)*(1.-smoothstep(.16,1.18,t0));
+     slope+=.95*pulse*trail/d;
+     wake+=.42*max(0.,pulse);
     }
     // The moving shade crosses the near shallows before contact. The
     // ring starts at the landing point and drifts with the current.
@@ -7757,20 +7773,136 @@ function advanceGlide(h,v,dt){
  const time=before+dt;
  if(time>=glideEnd){h.glide=null;return false}
  const g=h.glide=approachPose(time);
- const brake=toeTouch-.57;
- if(before<brake&&time>=brake&&!aerial&&!photoMode&&audio&&!muted&&audio.state==='running'){
-  const dx=g.x-p.x,dz=g.z-p.z,d=Math.hypot(dx,dz,h.level-ground());
-  if(d<11)soundscape.flutter(audio.currentTime,(dz*cos(p.yaw)-dx*sin(p.yaw))/max(.5,d),d,false,true,true);
- }
- if(before<toeTouch&&time>=toeTouch&&typeof splashAt==='function'){
-  splashAt({x:h.x,z:h.z,power:.45,wildlife:true},Math.hypot(p.x-h.x,p.z-h.z));
- }
+ if(before<toeTouch-.57&&time>=toeTouch-.57)egretSound(g,false,true);
+ if(before<toeTouch&&time>=toeTouch)egretSound(h,true,true);
  return true;
+}
+
+// The lookout stays at Mojeongyo. The egret can change fishing spots
+// without moving a route waypoint or restarting a catch already in progress.
+const egretSpot=()=>fishing.perch||fishing;
+const egretTarget=()=>fishing.flight?.pose||egretSpot();
+const egretDirection=PI-.084;
+function bankWalker(o){
+ return abs(o.elevation-lower)<.82&&(o.coverage??1)*(o.schedule?.alpha??1)>.28;
+}
+function approachingWalker(h,dt,walkers){
+ const a=egretSpot();
+ let hazard=null;
+ // Watch the feet of the walker, not a drifting cinematic camera. A
+ // standing observer in the close-up is already close to the edge.
+ function watch(o,x,z,pace,self){
+  const d=Math.hypot(x-a.x,z-a.z),prev=h.distances.get(o);
+  h.distances.set(o,d);
+  const speed=Math.min(3,pace),range=self?3.86:3.81+.24*smooth(1.21,2.9,speed);
+  if(d>range||hazard&&hazard.d<=d)return;
+  const closing=prev!==undefined&&prev-d>dt*.048;
+  if(!closing&&!(self?d<3.13:prev===undefined&&pace>.32&&d<range-.17))return;
+  hazard={x,z,d};
+ }
+ if(!aerial&&p.level==='bank'&&abs(ground()-lower)<.82)watch(p,p.x,p.z,0,true);
+ else h.distances.delete(p);
+ if(walkers)for(const o of walkers){
+  if(!bankWalker(o)||abs(o.x-a.x)>7)continue;
+  const pace=abs(o.stepSpeed??o.speed??0);
+  if(o.kind==='seat'&&pace<.18)continue;
+  watch(o,o.x,o.z+(o.offset||0),pace,false);
+ }
+ return hazard;
+}
+function quieterShallows(from,who,walkers){
+ // The upstream ribbon between the falls and the rock garden has clear
+ // water. Prefer it over stepping on the other bird's island or the weir.
+ let best=-Infinity,spot;
+ for(const sign of [-1,1])for(const run of [6.86,8.42,9.54]){
+  const x=from.x+sign*run;
+  if(x<109||x>133.36)continue;
+  for(const z of [.86,.21,-1.27,-2.42]){
+   let room=8;
+   function allow(X,Z){room=min(room,Math.hypot(X-x,Z-z))}
+   allow(who.x,who.z);
+   if(!aerial&&p.level==='bank'&&abs(ground()-lower)<.82)allow(p.x,p.z);
+   if(walkers)for(const o of walkers){
+    if(!bankWalker(o)||abs(o.x-x)>14)continue;
+    const Z=o.z+(o.offset||0),speed=min(2.7,abs(o.stepSpeed??o.speed??0));
+    allow(o.x,Z);
+    // Consider where that person will be when the feet touch down.
+    if(speed>.1){
+     const angle=o.facing??(o.dir<0?PI:0);
+     allow(o.x+speed*toeTouch*cos(angle),Z+speed*toeTouch*sin(angle));
+    }
+   }
+   const score=-4*max(0,4.72-room)-.32*abs(run-6.86)+.34*z
+              +.51*sign*clamp(from.x-who.x,-1,1)+.26*sign*cos(from.heading??egretDirection);
+   if(score>best){best=score;spot={x,z,heading:sign<0?PI-.305:.305}}
+  }
+ }
+ return spot;
+}
+function shortFlight(f,t){
+ // Push off with two powered strokes. Skim in ground effect with the
+ // feet trailing, then reuse the flare, toe reach and settling motion.
+ const g=approachPose(t),a=f.from,b=f.to,dx=b.x-a.x,dz=b.z-a.z;
+ const u=smooth(.265,toeTouch,t),arc=4*u*(1-u);
+ g.x=mix(a.x,b.x,u);
+ g.z=mix(a.z,b.z,u)-.93*arc*arc;
+ const forward=dx<0?PI:0;
+ const bend=Math.atan((dz-7.44*arc*(1-2*u))/dx);
+ const turn=smooth(.04,dx*cos(a.heading)<0?.84:.61,t);
+ g.heading=a.heading+turn*(aimAngle(a.heading,forward)+bend);
+ g.heading+=aimAngle(g.heading,b.heading)*smooth(toeTouch-.55,toeTouch,t);
+ g.bank=Math.sign(dx)*.176*sin(TAU*u)*windowPulse(t,.2,.73,2.46,3.22);
+ if(t<1.84){
+  const fold=smooth(.87,1.62,t);
+  g.rise=.57*windowPulse(t,.25,.78,.79,1.61)-.044*fold;
+  g.crouch=.099*windowPulse(t,0,.185,.212,.37);
+  g.open=smooth(.055,.36,t);
+  g.air=smooth(.29,.865,t);
+  g.tuck=smooth(.14,.72,t);
+  g.tilt=.183*windowPulse(t,.12,.365,.42,.98)-.084*fold*(1-smooth(.84,2.26,t));
+  g.stroke=.142+.043*sin(t*4.1)+cos((t-.318)*TAU*2.25)*.932*(1-smooth(.68,1.23,t));
+ }
+ return g;
+}
+function startShortFlight(h,who,walkers){
+ const a=egretSpot(),from={x:a.x,z:a.z,heading:a.heading??egretDirection};
+ const f=h.flight={from,to:quieterShallows(from,who,walkers)};
+ f.to.caught=from.caught=h.phase>=strikeTime;
+ f.pose=shortFlight(f,0);
+ h.distances=new WeakMap();h.warned=null;h.waiting=false;
+ if(birdLens?.kind==='egret')birdLens.leg=null;
+ else if(!birdLens&&!aerial&&!auto&&!manualLook&&!reduced&&p.level==='bank'&&
+         span2(p,a)<14&&abs(aimAngle(p.yaw,directionOf(p,a)))<.75){
+  birdLens={kind:'egret',range:span2(p,a)};
+ }
+}
+function advanceShortFlight(h,dt){
+ const f=h.flight,before=f.pose.time,time=before+dt;
+ const g=f.pose=shortFlight(f,min(time,glideEnd));
+ if(before<.29&&time>=.29)egretSound(f.from,true,false);
+ if(before<.145&&time>=.145)egretSound(g,false,false);
+ if(before<toeTouch-.57&&time>=toeTouch-.57)egretSound(g,false,true);
+ if(before<toeTouch&&time>=toeTouch)egretSound(f.to,true,true);
+ if(time>=glideEnd){
+  h.perch=f.to;h.flight=null;h.cool=2.6;
+  h.distances=new WeakMap();
+ }
+}
+function egretSound(point,splash,landing){
+ const dx=point.x-p.x,dz=point.z-p.z,d=Math.hypot(dx,dz);
+ if(splash){
+  if(typeof splashAt==='function')splashAt({x:point.x,z:point.z,power:landing?.45:.62,wildlife:true},d);
+ }else if(d<11&&!aerial&&!photoMode&&audio&&!muted&&audio.state==='running'){
+  const distance=Math.hypot(d,fishing.level-ground());
+  soundscape.flutter(audio.currentTime,(dz*cos(p.yaw)-dx*sin(p.yaw))/max(.5,distance),distance,false,landing,true);
+ }
 }
 
 function setSighting(present,replay=false){
  const glide=present&&!replay&&abs(p.x-fishing.x)>9.5&&Math.random()<.36?{time:null}:null;
- Object.assign(fishing,{present,glide,started:replay,phase:0,wait:0,focus:Number(replay)});
+ Object.assign(fishing,{present,glide,started:replay,phase:0,wait:0,focus:Number(replay),
+  flight:null,perch:null,waiting:false,cool:0,warned:null,distances:present?new WeakMap():null});
+ if(!present&&birdLens?.kind==='egret')birdLens=null;
  if(audio&&soundscape)soundscape.sighting(present,audio.currentTime);
  lastMirror=-10;
 }
@@ -7792,10 +7924,29 @@ function planVisit(){
 // A visit belongs to one itinerary. The route remains live while footsteps
 // stop, so the controls and a deliberate pause work just as on the path.
 let egretVisit=null;
-function advanceHunt(dt){
- if(!egretsHere())return;
+function advanceHunt(dt,walkers=null){
+ if(!egretsHere()||!dt)return;
  const h=fishing,v=egretVisit;
  if(h.glide&&advanceGlide(h,v,dt))return;
+ if(h.flight){advanceShortFlight(h,dt);return}
+ if(h.cool>0){
+  h.cool=max(0,h.cool-dt);
+  if(h.phase>huntEnd&&h.phase<takeoff&&!v)return;
+ }else if(h.phase<takeoff&&fishingWeather()){
+  h.distances??=new WeakMap();
+  // Finish pulling the bill clear of the water before pushing off.
+  // Hold the hunt clock in the air so a catch cannot replay or vanish.
+  h.warned??=approachingWalker(h,dt,walkers);
+  if(h.warned&&(h.phase<3.79||h.phase>=4.98)){
+   startShortFlight(h,h.warned,walkers);
+   return;
+  }
+ }
+ if(birdLens?.kind==='egret'&&birdLens.leg&&h.phase>=huntEnd&&h.phase<takeoff)return;
+ if(h.waiting){
+  if(birdLens?.kind==='egret'&&!auto&&fishingWeather())return;
+  h.waiting=false;
+ }
  // Let a close-up already in progress run its course. Other birds
  // take flight when the rain reaches them, leaving no invisible stop.
  if((storm.rain>0||hail.rate>0)&&!v?.stopped&&!h.focus&&!h.started){
@@ -7815,6 +7966,7 @@ function advanceHunt(dt){
  const before=h.phase;
  h.phase=before+dt;
  if(v?.stopped&&v.out===null&&h.phase>=huntEnd)v.out=0;
+ if(h.phase>=takeoff&&birdLens?.kind==='egret')leaveBirdView();
  if(h.phase>=takeoff+14){clearSighting(false);return}
  if(abs(p.x-h.x)<25&&!aerial&&audio&&!muted&&audio.state==='running'){
   soundscape.hunt(audio.currentTime,before,h.phase,p,streetVisibility.people&&!storm.rain&&!hail.rate);
@@ -8124,11 +8276,16 @@ function drawEgret(q,t,index){
  if(!index)riverFish(q,t);
 }
 
-const plungePose=egretPose(4.12),egretHeading=PI-.084,egretScale=1.12;
-function fishingSplash(phase,pose){
- const h=fishing,dx=egretScale*cos(egretHeading),dz=egretScale*sin(egretHeading);
- const X=h.x+dx*plungePose.tipX,Z=h.z+dz*plungePose.tipX;
- strikeWake.set(X,Z,phase,h.x+.17*pose.step*dx);
+const plungePose=egretPose(4.12),egretHeading=egretDirection,egretScale=1.12;
+function fishingSplash(phase,pose,spot=egretSpot()){
+ const h=fishing,heading=spot.heading??egretHeading;
+ const dx=egretScale*cos(heading),dz=egretScale*sin(heading);
+ const X=spot.x+dx*plungePose.tipX,Z=spot.z+dz*plungePose.tipX;
+ // Do not replay a beak impact at the new location if the fish was
+ // already caught before the bird took flight.
+ if(spot.caught&&phase>=strikeTime)phase=max(phase,7);
+ strikeWake.set(X,Z,phase,spot.x+.17*pose.step*dx);
+ egretFeet.set(strikeWake.w,spot.z+.17*pose.step*dz,-1);
  if(phase<strikeTime||phase>6.91)return;
  bodyAt(X,h.level,Z,0);
  // Ballistic spray lifts in two bursts, first at entry, then on retrieval.
@@ -8151,13 +8308,17 @@ function fishingSplash(phase,pose){
    (from.tipX-plungePose.tipX)*dz,.007,.012+.022*dt,.007);
  }
 }
-function landingSplash(g){
- const age=g.time-toeTouch,h=fishing;
- glideWake.set(g.x,g.z,max(0,g.rise),age);
+function landingSplash(g,pose){
+ const age=g.time-toeTouch;
+ const x=g.x+pose.x*egretScale*cos(g.heading),z=g.z+pose.x*egretScale*sin(g.heading);
+ glideWake.set(x,z,max(0,g.rise),age);
+ footSpray(x,z,g.heading,age);
+}
+function footSpray(x,z,heading,age){
  if(age<0||age>.39)return;
  // The front foot breaks the surface a fraction before its partner.
  // Keep the same origin for each arc, even as the bird settles.
- bodyAt(h.x,h.level,h.z,egretHeading,egretScale);
+ bodyAt(x,fishing.level,z,heading,egretScale);
  for(let j=0;j<24;j++){
   const back=j%2,t=age-.055*back-.018*(1+sin(27*j));
   if(t<0)continue;
@@ -8170,17 +8331,31 @@ function landingSplash(g){
 
 function drawEgrets(t){
  const h=fishing,d=abs(p.x-h.x),near=egretsHere()&&d<(aerial?min(116,radius+19):70);
- glideWake.z=-1;
+ glideWake.z=egretFeet.z=-1;
  for(const n of necks)n.tube.visible=near;
  if(!near){strikeWake.z=-1;return}
  const phase=h.phase;
  for(const small of [false,true]){
+  if(!small&&h.flight){
+   const f=h.flight,g=f.pose;
+   const q=egretPose(phase,false,phase,g);
+   const site=g.time>=toeTouch?f.to:f.from;
+   fishingSplash(g.time<.29||g.time>=toeTouch?phase:-1,q,site);
+   if(g.time>=.29&&g.time<1.49){
+    egretFeet.z=g.time-.29;
+    footSpray(egretFeet.x,egretFeet.y,f.from.heading,egretFeet.z);
+   }
+   landingSplash(g,q);
+   bodyAt(g.x,h.level+g.rise,g.z,g.heading,egretScale);
+   drawEgret(q,phase,0);
+   continue;
+  }
   if(!small&&h.glide){
    const g=h.glide;
    if(g.time===null){necks[0].tube.visible=false;strikeWake.z=-1;continue}
    const pose=egretPose(0,false,0,g);
    fishingSplash(g.time<toeTouch?-1:0,pose);
-   landingSplash(g);
+   landingSplash(g,pose);
    bodyAt(g.x,h.level+g.rise,g.z,g.heading,egretScale);
    drawEgret(pose,0,0);
    continue;
@@ -8196,9 +8371,10 @@ function drawEgrets(t){
   const run=speed*(age-.85*(1-Math.exp(-age/.85)));
   const climb=age*2.17+.31*(1-Math.exp(-age*4))-.048*q.air*sin(q.stroke);
   const turn=1-Math.exp(-run/10),across=small?-1.2:3.8;
-  const heading=mix(small?2.31+.132*sin(t*.64):egretHeading,PI+Math.atan(across*(1-turn)/10),q.air);
-  bodyAt((small?138.23:h.x)-run,h.level+(small?.205:0)+climb,
-   (small?-.77:h.z)-across*turn,heading,small?.81:egretScale);
+  const site=egretSpot(),facing=small?2.31+.132*sin(t*.64):site.heading??egretHeading;
+  const heading=facing+aimAngle(facing,PI+Math.atan(across*(1-turn)/10))*q.air;
+  bodyAt((small?138.23:site.x)-run,h.level+(small?.205:0)+climb,
+   (small?-.77:site.z)-across*turn,heading,small?.81:egretScale);
   drawEgret(q,phase,small?1:0);
  }
 }
@@ -8963,6 +9139,55 @@ function turnOff(){
 }
 // Only a deliberate close-up brings the camera down to bird height.
 // The walker is still on open paving or a stone and can leave at any time.
+// A voluntary approach covers the same walkable paving as the joystick.
+// It stops at the lip of the bank, or as soon as the bird takes off.
+function egretStep(){
+ const h=fishing;
+ if(!atShoal()||auto||aerial||h.glide||h.flight||h.cool>0||!fishingWeather()||
+    p.level!=='bank'||abs(ground()-lower)>.76||p.z<4.42||birdLens&&birdLens.kind!=='egret')return null;
+ const a=egretSpot();
+ if(a.z<.77||abs(a.x-p.x)>10.6)return null;
+ const to=waypoint(a.x-.16,4.44,true);
+ if(span2(p,to)<.06||!walkLine(p,to))return null;
+ return to;
+}
+function watchEgret(){
+ const h=fishing;
+ place(waypoint(h.x+2.36,6.48,true));
+ birdLens={kind:'egret',range:5.7};
+ h.waiting=true;
+ p.zoom=1;p.yaw=directionOf(p,h)-(reduced?.38:0);p.pitch=-.25;
+ manualLook=false;
+}
+function approachEgret(){
+ const to=egretStep();
+ if(!to)return;
+ if(!reduced&&!birdLens)transition={pos:camera.position.clone(),quat:camera.quaternion.clone(),zoom:camera.zoom,elapsed:0};
+ birdLens={kind:'egret',leg:{x:to.x,z:to.z,speed:0},range:span2(p,egretTarget())};
+ p.zoom=1;manualLook=false;
+}
+function egretSpan(){
+ const f=fishing.flight;
+ return f?windowPulse(f.pose.time,0,.49,2.88,glideEnd):0;
+}
+function frameBankEgret(){
+ const a=egretTarget(),angle=a.heading??egretDirection,wide=egretSpan();
+ if(!manualLook){
+  const dx=a.x+.27*cos(angle)-p.x,dz=a.z+.27*sin(angle)-p.z;
+  const dy=fishing.level+.566+(a.rise||0)-camera.position.y;
+  birdLens.range=Math.hypot(dx,dy,dz);
+  if(!reduced){
+   p.yaw+=aimAngle(p.yaw,Math.atan2(dz,dx));
+   p.pitch=Math.atan2(dy,Math.hypot(dx,dz));
+  }
+ }
+ // Widen before the first downstroke, then retain enough of the shore
+ // to show how far the bird has moved, even on a portrait screen.
+ if(reduced){camera.zoom=p.zoom*min(1,1.58*camera.aspect);return}
+ const height=max(2.46+wide*.87,(2.05+wide*1.23)/camera.aspect);
+ camera.zoom=p.zoom*2*birdLens.range*Math.tan(camera.fov*PI/360)/height;
+}
+
 function nearMandarins(){
  return !aerial&&p.level==='bank'&&abs(ground()-lower)<.72&&
   p.x<229.49&&p.z> -3.85&&Math.hypot(p.x-226.08,p.z-1.29)<7.65;
@@ -8988,9 +9213,9 @@ function watchSparrows(){
  p.zoom=1;manualLook=false;
 }
 function resetBirdView(){
- const plaza=birdLens.kind==='pigeons';
+ const plaza=birdLens.kind==='pigeons',egret=birdLens.kind==='egret';
  birdLens=null;p.zoom=1;manualLook=false;
- p.yaw=plaza?0:PI/2;p.pitch=plaza?-.036:-.26;
+ p.yaw=egret?(courseDirection<0?PI:0):plaza?0:PI/2;p.pitch=egret?-.052:plaza?-.036:-.26;
 }
 function leaveBirdView(){
  if(!birdLens)return;
@@ -9201,10 +9426,12 @@ function egretFrame(){
  const x=mix(p.x,lookoutX+offset,approach),z=mix(p.z,frame.edge,approach);
  const y=ground()+1.659-frame.drop*approach;
  const centre=autoSide<0?mix(.43,.315,wide):autoUpper?.33:.43;
- const dx=fishing.x-centre-x,dz=fishing.z-z;
+ const a=egretTarget(),moving=egretSpan();
+ const dx=a.x+(a.heading==null?-centre:centre*cos(a.heading))-x;
+ const dz=a.z+(a.heading==null?0:centre*sin(a.heading))-z;
  const lift=reduced?0:.094*windowPulse(t,6.7,7.56,8.16,huntEnd);
- const dy=fishing.level+frame.target+lift-y;
- const height=max(frame.height,frame.width/camera.aspect);
+ const dy=fishing.level+frame.target+lift+(a.rise||0)-y;
+ const height=max(frame.height+moving*1.24,(frame.width+moving*2.42)/camera.aspect);
  return {x,y,z,lens,height,range:Math.hypot(dx,dy,dz),yaw:Math.atan2(dz,dx),
   pitch:Math.atan2(dy,Math.hypot(dx,dz)),attention:reduced?approach:1-smooth(.46,3.25,out)};
 }
@@ -9232,7 +9459,7 @@ function clearSighting(present){
  // A change to dusk or night can interrupt even a manually paused close-up.
  // Release the camera without touching the itinerary or the play button.
  if(v?.overview)restoreOverview(v);
- else if((v?.stopped||fishing.focus>0)&&!manualLook&&!aerial){
+ else if((v?.stopped||fishing.focus>0||birdLens?.kind==='egret')&&!manualLook&&!aerial){
   if(!reduced)transition={pos:camera.position.clone(),quat:camera.quaternion.clone(),zoom:camera.zoom,elapsed:0};
   p.yaw=courseDirection<0?PI:0;p.pitch=-.052;
  }
@@ -9289,9 +9516,10 @@ function sightline(dt,dir,next){
    pitch=mix(pitch,shot.pitch,shot.attention);
   }else if(v&&!reduced){
    const d=(v.x-x)*dir,glance=1-smooth(3.8,17.5,d);
-   const dz=fishing.z-p.z,dx=fishing.x-.43-x-dir*min(.72,d*.27);
+   const a=egretTarget();
+   const dz=a.z-p.z,dx=a.x-.43-x-dir*min(.72,d*.27);
    yaw+=aimAngle(yaw,Math.atan2(dz,dx))*glance;
-   pitch=mix(pitch,Math.atan2(fishing.level+.62-ground()-1.659,Math.hypot(dx,dz)),glance);
+   pitch=mix(pitch,Math.atan2(fishing.level+.62+(a.rise||0)-ground()-1.659,Math.hypot(dx,dz)),glance);
    const g=fishing.glide;
    if(g&&g.time>0){
     // On a return walk glance towards the water as the bird draws
@@ -9327,9 +9555,10 @@ function sightline(dt,dir,next){
   pitch+=clamp(dy/max(.01,span2(p,itinerary[0])),-.43,.51)*.78;
  }
  if(reduced&&egretVisit?.stopped){p.yaw=yaw;p.pitch=pitch;return}
- const smoothRate=1-Math.exp(-dt*(egretVisit?.stopped?5.6:travelKind==='tap'?4.7:2.42)*Math.sqrt(pace));
+ const tracking=egretVisit?.stopped&&fishing.flight;
+ const smoothRate=1-Math.exp(-dt*(tracking?9.7:egretVisit?.stopped?5.6:travelKind==='tap'?4.7:2.42)*Math.sqrt(pace));
  const following=egretVisit&&(egretVisit.stopped||fishing.glide?.time>0);
- const limit=dt*(following?.82:reduced?1.1:1.84*Math.sqrt(pace));
+ const limit=dt*(tracking?1.48:following?.82:reduced?1.1:1.84*Math.sqrt(pace));
  p.yaw+=clamp(aimAngle(p.yaw,yaw)*smoothRate,-limit,limit);
  p.pitch=mix(p.pitch,pitch,smoothRate);
 }
@@ -9409,7 +9638,7 @@ function walk(dt){
   return 0;
  }
  if(paused())turnOff();
- if(birdLens?.meal){
+ if(birdLens?.meal||birdLens?.kind==='egret'){
   const yaw=p.yaw,pitch=p.pitch;
   leaveBirdView();p.yaw=yaw;p.pitch=pitch;manualLook=true;
  }else leaveBirdView();
@@ -9509,7 +9738,8 @@ function view(dt,steps){
  }else{
   const cross=.012*walkPulse*cos(lastStride*4.45);
   camera.position.set(p.x-sin(p.yaw)*cross,eye+bob,p.z+cos(p.yaw)*cross);
-  if(birdLens?.kind==='ducks')frameMandarins();
+  if(birdLens?.kind==='egret')frameBankEgret();
+  else if(birdLens?.kind==='ducks')frameMandarins();
   else if(birdLens)frameFlock(dt);
   else if(fishing.glide&&fishing.focus>0&&!reduced)frameGlide(fishing.glide);
   const shot=egretFrame();
@@ -12500,7 +12730,7 @@ function createSoundscape(ctx){
   voice.onended=()=>{voice.disconnect();vowels.forEach(b=>b.disconnect());env.disconnect();panner.disconnect()};
  }
  function hunt(t,before,now,q,people){
-  const dx=fishing.x-q.x,dz=fishing.z-q.z,dist=Math.hypot(dx,dz);
+  const spot=egretSpot(),dx=spot.x-q.x,dz=spot.z-q.z,dist=Math.hypot(dx,dz);
   const gain=1/(1+dist*dist/50);
   const pan=(dz*cos(q.yaw)-dx*sin(q.yaw))/max(1,dist);
   if(before<strikeTime&&now>=strikeTime){
@@ -13099,7 +13329,8 @@ function applyViewLink(initializeStreet){
  syncTheme();
  jump(i);sceneMenu(false);
  if(!parts.includes('traffic')&&!parts.includes('footprints')){
-  if(key==='egret'&&parts.includes('glide')&&fishingWeather()&&egretsHere())fishing.glide=approachPose(0);
+  if(key==='egret'&&parts.includes('approach')&&fishingWeather()&&egretsHere())watchEgret();
+  else if(key==='egret'&&parts.includes('glide')&&fishingWeather()&&egretsHere())fishing.glide=approachPose(0);
   else if(key==='stones'&&parts.includes('ducks'))watchMandarins();
   else if(key==='stones'&&parts.includes('sparrows'))watchSparrows();
   else if(key==='plaza'&&parts.includes('pigeons'))watchPigeons();
@@ -13374,6 +13605,7 @@ document.querySelectorAll('dialog').forEach(el=>{
 function birdActionMode(){
  if(aerial||photoMode||!sceneSheet.hidden||birdLens?.leg)return '';
  if(birdLens?.kind==='ducks')return birdLens.fromBank?'':p.z<2.9?'back':'closer';
+ if(egretStep())return 'egret';
  if(!nearPlazaFlock())return '';
  const meal=plazaBirds.meal;
  if(birdLens?.returnTo&&birdLens.meal?.fled)return 'back';
@@ -13392,14 +13624,14 @@ function syncBirdAction(){
  const show=here&&!photoMode&&sceneSheet.hidden&&!birdLens?.leg&&!duckMeal;
  const feed=$('duckFeed');
  if(feed.hidden===show)feed.hidden=!show;
- $('birdActions').toggleAttribute('data-near',here||nearPlazaFlock());
+ $('birdActions').toggleAttribute('data-near',here||mode==='egret'||nearPlazaFlock());
  if(button.dataset.mode===mode)return;
  button.dataset.mode=mode;button.hidden=!mode;
  if(mode){
-  const label=mode==='feed'?'모이 뿌리기':mode==='closer'?'다가가기':'물러서기';
+  const label=mode==='feed'?'모이 뿌리기':mode==='back'?'물러서기':'다가가기';
   button.querySelector('span').textContent=label;
   icon(button,mode==='feed'?'grain':mode==='back'?'retreat':'person');
-  button.title=label+' (F)';
+  button.title=(mode==='egret'?'백대리에게 ':'')+label+' (F)';
  }
 }
 function birdAction(){
@@ -13407,7 +13639,8 @@ function birdAction(){
  if(!mode)return;
  if(auto||paused())turnOff();
  hint();manualLook=false;
- if(mode==='feed'){
+ if(mode==='egret')approachEgret();
+ else if(mode==='feed'){
   const meal=scatterFeed();
   if(!meal){toast('비둘기가 보이는 쪽으로 조금 더 걸어가세요');return}
   beginFeedingView(meal);
@@ -13611,7 +13844,7 @@ function frame(now){
  }
  const modal=$('postcard').open||$('guide').open||$('route').open;
  const moving=auto||stickID!==null||held.size||fingers.size||transition||skyTransition||now<recentInput||
-   (!reduced&&(birdLens&&!manualLook||fishing.glide?.time>0||plazaBirds.meal||duckMeal||duckSwim.effort>.05||storm.age>0||hail.age>0||snowfall.age>0||clearing.light>0||
+   (!reduced&&(birdLens&&!manualLook||fishing.flight||fishing.glide?.time>0||plazaBirds.meal||duckMeal||duckSwim.effort>.05||storm.age>0||hail.age>0||snowfall.age>0||clearing.light>0||
      season.value===1&&wind.pulse>.21)&&!wholeCourse);
  const interval=1000/(modal?12:moving?60:reduced?20:30);
  nextFrame=clamp(nextFrame,now-interval*.52,now)+interval;
@@ -13622,7 +13855,7 @@ function frame(now){
  previous=now;elapsed+=dt;adapt(duration,(moving||watchRoad)&&!modal);
  updateWeather(dt,season.value);updateLightning(dt);updateLighting(dt);seasonView();
  const x=p.x,z=p.z,steps=walk(dt);
- walkingScreen(now);advanceHunt(dt);
+ walkingScreen(now);advanceHunt(dt,streetVisibility.people?visibleWalkers:null);
  advanceDay(dt,period,weatherFeed.active?weatherFeed.nightProgress:null,streetVisibility.people,streetDate());
  animateStreet(dt,elapsed);sprayWater(elapsed);
  puddles.update(dt,x,z,steps,streetVisibility.people);
