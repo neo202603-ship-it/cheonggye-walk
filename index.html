@@ -585,6 +585,18 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
 #birdActions #duckFeed:hover{background:#c7f2e5}
 #birdActions kbd{color:#326960;border-color:#bad4cb}
 #birdActions svg{width:21px;height:21px}
+#birdActions[data-lend]{z-index:3}
+.scenery #birdActions[data-lend],.scenery #birdActions[data-lend] #lendHand{
+ visibility:visible;opacity:1!important;pointer-events:auto!important;transition:none
+}
+#birdActions[data-lend] button:not(#lendHand){display:none}
+#birdActions #lendHand{background:#006f60;color:#fff;border:1px solid #e0fff7e6;
+ box-shadow:0 3px 15px #0a36483d,inset 0 1px #ffffff14;height:48px}
+#birdActions #lendHand:hover{background:#00594e}
+#lendHand kbd{color:#f4fffa;border-color:#ffffff7a;background:#ffffff17}
+#lendHand .offerTime{width:26px;height:26px;stroke-width:2}
+#offerArc{transform:rotate(-90deg);transform-origin:50% 50%}
+@media(max-width:575px){#birdActions #lendHand{padding-inline:5px;gap:4px}#lendHand .offerTime{width:21px;height:21px}}
 #birdActions[data-near]~#tips,.photo #birdActions,.birdview #birdActions{display:none}
 @media(max-width:805px),(pointer:coarse){#birdActions kbd{display:none}}
 @media(max-width:575px) and (min-height:541px){
@@ -684,6 +696,12 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  <button class="round" id="fullscreen" title="전체 화면" aria-label="전체 화면"><svg><use href="#expand"/></svg></button>
 </div>
 <div id="birdActions" role="group" aria-label="산책 중 동작">
+ <button id="lendHand" class="glass" hidden aria-keyshortcuts="F" title="넘어진 사람에게 손 내밀기 (F)">
+  <svg class="offerTime" viewBox="0 0 28 28" aria-hidden="true">
+   <circle cx="14" cy="14" r="12" opacity=".23"/><circle id="offerArc" cx="14" cy="14" r="12" pathLength="100" stroke-dasharray="100"/>
+   <path d="M14 20.6l-5.2-5.1c-4.4-4.7 1.4-10 5.2-5.7 3.8-4.3 9.6 1 5.2 5.7Z" fill="currentColor" stroke="none"/>
+  </svg><span>손 내밀기</span><kbd aria-hidden="true">F</kbd>
+ </button>
  <button id="spare" class="glass" hidden aria-keyshortcuts="U" title="새 우산 펴기 (U)"><svg aria-hidden="true"><use href="#brolly"/></svg><span>새 우산</span><kbd aria-hidden="true">U</kbd></button>
  <button id="duckFeed" class="glass" hidden aria-keyshortcuts="G" title="원앙에게 모이 뿌리기 (G)"><svg aria-hidden="true"><use href="#grain"/></svg><span>모이 뿌리기</span><kbd aria-hidden="true">G</kbd></button>
  <button id="birdAction" class="glass" hidden aria-keyshortcuts="F"><svg aria-hidden="true"><use href="#grain"/></svg><span>모이 뿌리기</span><kbd aria-hidden="true">F</kbd></button>
@@ -809,6 +827,7 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  <p>눈발이 굵어지면 우산을 챙긴 사람들이 하나둘 우산을 펴요. 우산 위에 소복이 쌓인 눈은 다리 아래를 지나는 동안 그대로 남고, 우산을 접으면 흘러내려요.</p>
  <p>겨울에 <b>눈</b>이나 <b>폭설</b>을 고르면 눈발이 굵어질 때 나도 우산을 펴요. 우산 위에 쌓인 눈이 가끔 가장자리로 흘러내려요.</p>
  <p><b>폭설</b>로 눈이 깊이 쌓이면 보폭이 줄어들어요. 미끄러져 넘어지면 시점이 뒤로 빠져 내 전신이 보여요. 주변 사람들이 놀라 잠시 멈춰 바라보고, 가까운 사람이 다가와 손을 내밀어 일으켜 주기도 해요. 일어나면 다시 내 시점으로 산책을 이어가요.</p>
+ <p>행인도 눈길에 넘어질 수 있어요. 가까이에서 <b>손 내밀기</b>를 누르거나 <b>F</b> 키를 누르면 다가가 일으켜 줘요. 원이 줄어드는 동안 선택할 수 있어요. 다가갈 길이 열려 있으면 다른 행인이 대신 돕기도 해요.</p>
  <p><b>태풍급</b> 바람까지 불면 눈보라가 산책로를 휩쓸어요. 발자국은 새 눈에 덮이고 맑아지면 눈이 천천히 녹아요.</p>
  <p>맑은 낮에 모전교 앞에서 백대리를 만날 수 있어요. 누군가 너무 가까이 다가가면 물을 차고 날아올라 조금 떨어진 곳에 내려앉아요. 자동 산책 중에는 잠시 멈춰 사냥을 가까이서 보고, 물고기를 삼키면 다시 걸어요.</p>
  <p><b>계속 걷기</b>를 누르면 목적지까지 이어서 걸어요. 광교에서 <b>돌아가기</b>를 누르면 소라탑 쪽으로 걸어옵니다.</p>
@@ -1175,10 +1194,10 @@ function advanceWind(dt,s){
 // the navigation graph, so a caught step can only use a shorter segment
 // of an already collision-checked route, including at high playback rates.
 const footing={gale:0,care:0,resist:0,across:0,stride:.74,slip:0,catching:0,
- balance:0,side:1,wait:0,aidRest:0,safeSteps:3,scrape:0,sole:null,fall:null};
+ balance:0,side:1,wait:0,aidRest:0,safeSteps:3,scrape:0,sole:null,fall:null,incident:null};
 function resetFooting(){
  Object.assign(footing,{gale:0,care:0,resist:0,across:0,stride:.74,slip:0,
-  catching:0,balance:0,wait:0,aidRest:0,safeSteps:3,scrape:0,sole:null,fall:null});
+  catching:0,balance:0,wait:0,aidRest:0,safeSteps:3,scrape:0,sole:null,fall:null,incident:null});
 }
 function personalSound(kind,pan){
  if(!audio||muted||audio.state!=='running'||!soundscape||aerial||photoMode)return;
@@ -1284,8 +1303,9 @@ const walkerCover={progress:0,hold:0,open:0,exposure:0,side:0,tilt:0,
  snowLoad:0,snowWait:0,releaseIn:0,slides:0,spill:null,
  shake:0,load:0,wait:0,fight:0,pull:0,inside:0,wrung:false,fly:false,lost:false,flight:null};
 const handCanopy={radius:.627,height:.748,forward:.32,depth:.27};
+function bodyView(){return footing.fall||footing.incident?.player}
 function coverForRain(){
- return footing.fall?.opacity>.1?0:walkerCover.open*(1-walkerCover.pull);
+ return bodyView()?.opacity>.1?0:walkerCover.open*(1-walkerCover.pull);
 }
 function offerSpare(){
  return walkerCover.lost&&storm.requested&&!aerial&&!photoMode&&!egretVisit?.stopped&&
@@ -1377,7 +1397,7 @@ function tugCanopy(u,dt,eye,level,walking){
  const loaded=force>.74&&u.open>.997&&storm.requested&&!hail.requested;
  u.load=clamp(u.load+dt*(loaded?1:-1.7),0,6);
  if(!u.fight&&dt>0&&!u.wait&&loaded&&storm.rain>.14&&u.load>3.04&&
-    wind.crest>.54&&u.exposure>.96&&!footing.slip&&!u.flight){
+    wind.crest>.54&&u.exposure>.96&&!bodyView()&&!u.flight){
   u.fight=.001;u.fly=u.wrung;u.wait=10.8+.87*sin(wind.clock*.44);
  }
  if(!u.fight)return;
@@ -1417,7 +1437,7 @@ function advanceRimSnow(u,exposed,dt){
   u.spill=null;u.releaseIn=0;return;
  }
  if(u.spill&&(u.spill.age+=dt)>2.75)u.spill=null;
- if(!exposed||!snowfall.requested||u.open<.98||footing.slip)return;
+ if(!exposed||!snowfall.requested||u.open<.98||bodyView())return;
  const n=snowfall;
  u.releaseIn=max(0,u.releaseIn-dt*(.56+.5*n.whiteout+.12*wind.force));
  if(u.spill||u.releaseIn||u.snowLoad<.468)return;
@@ -1438,7 +1458,7 @@ function advanceWalkerCover(dt,eye,level,walking){
  u.snowWait=clamp(u.snowWait+dt*(thick?1:-1.8),0,.46);
  const snow=thick&&u.snowWait>=.46;
  const wet=storm.rain>0&&(storm.age>firstDrops+.12||u.hold>0);
- const keep=u.hold>0&&(footing.fall&&u.open>.95||n.rate>.17||n.requested&&n.age<2.8||storm.requested);
+ const keep=u.hold>0&&(bodyView()&&u.open>.95||n.rate>.17||n.requested&&n.age<2.8||storm.requested);
  if(walking&&!u.lost&&!hail.requested&&(snow||wet||keep))u.hold=.34;
  else u.hold=walking&&!hail.requested?max(0,u.hold-dt):0;
  u.progress=clamp(u.progress+dt*(u.hold>0?1.18:-.94),0,1);
@@ -4510,6 +4530,26 @@ function walkerMaterial(walkAtlas){
      shift=mix(shift,otherShift,weight);
     }
     vec3 posed=original*pose+shift;
+    // The hem normally follows the walking stride. As the pelvis settles
+    // onto the snow, fold it over the lap between the two raised knees.
+    if(trimInfo.y==6.){
+     vec2 hips=vec2(walkerTexel(0).w,walkerTexel(1).w+.9);
+     float sit=1.-smoothstep(.14,.74,hips.y);
+     if(sit>0.){
+      vec3 l,r;
+      mat3 leftLeg=walkerBone(9,l),rightLeg=walkerBone(12,r);
+      vec2 kneeL=(vec3(0.,.494,-.086)*leftLeg+l).xy;
+      vec2 kneeR=(vec3(0.,.494,.086)*rightLeg+r).xy;
+      vec2 axis=normalize(mix(kneeL,kneeR,smoothstep(-.09,.09,original.z))-hips);
+      vec2 normalToLap=vec2(-axis.y,axis.x);
+      float hem=clamp((.905-original.y)/.337,0.,1.);
+      vec2 cloth=hips+axis*(.336*hem)+normalToLap*original.x;
+      cloth.y=max(.023,cloth.y);
+      posed=mix(posed,vec3(cloth,original.z*(1.+.10*hem)),sit);
+      mat3 fold=transpose(mat3(vec3(normalToLap,0.),vec3(-axis,0.),vec3(0.,0.,1.)));
+      pose=pose*(1.-sit)+fold*sit;
+     }
+    }
     objectNormal=normalize(objectNormal*pose);
    `);
   // Complementary screen-door intervals keep the depth buffer solid. The
@@ -4586,7 +4626,7 @@ function createWalkerRig(capacity,getQuality=()=>1){
   const fall=self&&footing.fall,back=fall?fall.pull*pullback:0;
   const eye=ground()+1.659,zoom=fall?1:p.zoom||1;
   const farView=aerial||wholeCourse;
-  const crop=!farView&&!transition&&!egretVisit&&(fall||abs(p.pitch)<.58);
+  const crop=!farView&&!transition&&!egretVisit&&!footing.incident?.player&&(fall||abs(p.pitch)<.58);
   const yaw=fall?spillYaw(fall):p.yaw,fx=cos(yaw),fz=sin(yaw);
   const spread=fall?max(.65,camera.aspect)/max(.44,fall.pull):1.12*(camera.aspect<.85?.83:.69)*camera.aspect/zoom;
   const zoomScale=sqrt(zoom);
@@ -4609,7 +4649,8 @@ function createWalkerRig(capacity,getQuality=()=>1){
    present.push(a);
    if(range<10.8){
     // Favour an existing portrait at a tie to avoid rapid swaps in groups.
-    a.score=fall&&fall.help?.id===o.id?-1:range+(depth<0?7:0)+max(0,side-depth*spread)*.76-(a.reserved?.87:0);
+    const focus=fall||footing.incident;
+    a.score=focus&&(focus.actor===o||focus.help?.id===o.id)?-1:range+(depth<0?7:0)+max(0,side-depth*spread)*.76-(a.reserved?.87:0);
     nearest.push(a);
    }
   }
@@ -5137,14 +5178,26 @@ function drawPerson(o,y,t,dist,rig=null){
    drawUmbrella(o,t,dist,lean,shoulder,walking,coat,rig,ax,ay,elbowZ,hx,hy,handZ);
    continue;
   }
+  if(o.self&&s===-help.side&&walkerCover.open>.15){
+   // Keep the crook in the outer hand, and keep the canopy upright
+   // in world space even as the chest leans in to take the weight.
+   const x=lean+.216-.095*kneel,y=shoulder-.104+.162*kneel,z=s*(.27+.084*kneel);
+   reachFor(s,shirt,skin,coat,lean,shoulder,x,y,z,.62,rig);
+   const grip=o.grip??=new V(),up=o.axis??=new V();
+   grip.set(x,y,z).applyMatrix4(body);
+   up.set(-.067-.217*kneel,1,s*(.035+.123*kneel)).transformDirection(pelvisFrame);
+   if(!tilted)up.set(-.067,1,s*.035).transformDirection(body);
+   o.handleTurn=o.facing+.17;
+   continue;
+  }
   const free=o.umbrella?-o.umbrella.hand:o.work?-o.work.hand:o.id%2?1:-1;
   if(help?.extend&&s===help.side){
    const palm=help.point??=new V(),local=help.local??=new V();
-   const a=footing.slip,w=help.extend;
+   const a=accidentTime(witness.fall),w=help.extend,size=witness.fall.actor?.scale||1;
    palm.set(lean,shoulder,s*.187).applyMatrix4(body);
-   const reach=palm.distanceTo(help.shoulder)/(1+o.scale);
+   const reach=palm.distanceTo(help.shoulder)/(size+o.scale);
    // A bent wrist meets the rising hand and relaxes near waist height.
-   palm.lerp(help.shoulder,o.scale/(1+o.scale));
+   palm.lerp(help.shoulder,o.scale/(size+o.scale));
    palm.y-=min(.04+.132*smooth(2.33,3.04,a),max(0,.49-reach)*.89);
    help.offered=true;
    local.copy(palm).applyMatrix4(partMatrix.copy(body).invert());
@@ -5291,7 +5344,7 @@ function drawPerson(o,y,t,dist,rig=null){
  if(watch){
   // Aim in the tilted torso's frame. Both faces follow the shared
   // hand briefly, then look up at one another as the walker stands.
-  const f=footing.fall,look=gazePoint;
+  const f=witness.fall,look=gazePoint;
   if(f.pose)look.copy(f.pose.face);
   else look.set(p.x,ground()+1.55,p.z);
   if(help){
@@ -5302,6 +5355,7 @@ function drawPerson(o,y,t,dist,rig=null){
   const dx=look.x-faceX,tilt=Math.atan2(look.y-faceY,Math.hypot(dx,look.z));
   glance=mix(glance,clamp(Math.atan2(look.z,dx),-1.07,1.07),watch);
   nod=mix(nod,clamp(tilt,-.61,.49)+.039*startle,watch);
+  if(help&&f.actor)nod-=.148*windowPulse(f.time,3.27,3.53,3.58,3.92);
  }
  if(rig){
   rig.head(o,faceX,faceY,seat&&pose?-pose.turn:-glance,seat&&pose?pose.nod:nod,pose?.bite);
@@ -5389,13 +5443,14 @@ const backToSpine=new T.Matrix4(),braceHand=new V(),braceElbow=new V(),shoulderJ
 // Prepare both shoulders before drawing the crowd. The two skeletons
 // solve their own elbows, but they must agree on one world-space grip.
 function poseOnSnow(f){
- const a=footing.slip,hand=f.hand,help=f.help;
+ const a=accidentTime(f),hand=f.hand,help=f.help;
  const pose=f.pose??={root:new T.Matrix4(),torso:new T.Matrix4(),face:new V()};
  const kick=windowPulse(a,.14,.67,.78,1.16);
  const slip=windowPulse(a,.175,.84,1.72,2.42);
  const plant=smooth(1.66,2.43,a);
  const push=windowPulse(a,1.64,2.38,2.47,3.37);
- const rock=windowPulse(a,.51,1.086,1.22,2.08);
+ const breath=f.actor?windowPulse(a,.91,1.51,1.67,2.18)*sin(3.28*f.age)*.028:0;
+ const rock=windowPulse(a,.51,1.086,1.22,2.08)+breath;
  const rise=smooth(2.14,3.29,a);
  // The pelvis accelerates down, compresses briefly into the snow,
  // then moves over the planted boots before the knees extend.
@@ -5406,10 +5461,10 @@ function poseOnSnow(f){
  const taking=(help?.take||f.release?.take||0)*(1-smooth(1.64,2.19,a));
  const fold=mix(.067-.59*rock-.135*kick+.65*push-.058*windowPulse(a,3.15,3.45,3.51,3.86),.17,taking);
  const roll=-hand*(.18*rock+.079*kick-.064*push)*(1-taking);
- const floorY=ground()+.002;
- bodyAt(p.x,floorY,p.z,f.heading,1,f.opacity);
- if(p.level==='bank'&&(p.x<98||p.x>404)){
-  const slope=p.x<98?-.107:.112;
+ const at=f.at||p,floorY=(f.at?.y??ground())+.002;
+ bodyAt(at.x,floorY,at.z,f.heading,f.actor?.scale||1,f.opacity);
+ if(at.level==='bank'&&(at.x<98||at.x>404)){
+  const slope=at.x<98?-.107:.112;
   body.multiply(partMatrix.makeRotationZ(slope*cos(f.heading)));
   body.multiply(partMatrix.makeRotationX(slope*sin(f.heading)));
  }
@@ -5426,7 +5481,8 @@ function poseOnSnow(f){
  }
 }
 function drawFallenWalker(f,t,rig){
- const a=footing.slip,hand=f.hand,leg=footing.side,person=winterWalker,help=f.help||f.release;
+ const a=accidentTime(f),hand=f.hand,leg=f.leg||footing.side;
+ const person=f.actor||winterWalker,help=f.help||f.release;
  const [coat,trousers,scarf]=person.colors;
  const {kick,slip,plant,push,rock,land,sink,hip,h,root,torso}=f.pose;
  body.copy(root);upperTurn.copy(torso);bodyCoverage=f.opacity;
@@ -5437,7 +5493,8 @@ function drawFallenWalker(f,t,rig){
  for(const s of [-1,1]){
   const skate=s===leg;
   const toe=skate?.49*slip+.31*kick:.09*slip-.202*push;
-  const x=skate?.117+.444*slip-.021*plant:-.137+.311*land*(1-smooth(2.35,3.13,a));
+  const step=skate?.117+.444*slip-.021*plant:-.137+.311*land*(1-smooth(2.35,3.13,a));
+  const x=f.actor?mix(step,.098*s,smooth(3.14,3.82,a)):step;
   const z=s*(.116+(skate?.086:.061)*sink);
   // Rotate the boot about its heel or toe without burying either sole.
   const y=.088*cos(toe)+(toe>0?.094:-.187)*sin(toe)+(skate?.256*kick:.025*push);
@@ -5460,13 +5517,17 @@ function drawFallenWalker(f,t,rig){
  const glance=smooth(0,1,f.pair)*smooth(1.21,1.72,f.age)*(1-smooth(3.17,3.94,a));
  const thanks=glance*windowPulse(a,3.07,3.31,3.38,3.69);
  let turn=.27*hand*windowPulse(a,1.17,1.73,2.21,3.37),nod=-.35*rock+.19*push-.08;
- if(glance&&help?.face){
-  const look=gazePoint.copy(help.face);
-  if(help.offered)look.lerp(help.point,.74*help.extend*(1-.85*help.take));
+ // A seated passer looks up at you while there is time to help,
+ // then follows the chosen helper and gives a small nod of thanks.
+ const attention=max(glance,smooth(1.23,1.92,f.age)*(f.asking||0));
+ if(attention&&(help?.face||f.asking)){
+  const look=gazePoint.set(p.x,ground()+1.54,p.z);
+  if(help?.face)look.lerp(help.face,glance);
+  if(help?.offered)look.lerp(help.point,.74*help.extend*(1-.85*help.take));
   look.applyMatrix4(partMatrix.copy(body).invert()).applyMatrix4(backToSpine);
   const dx=look.x-hip-.019,tilt=Math.atan2(look.y-h-.697,Math.hypot(dx,look.z));
-  turn=mix(turn,clamp(-Math.atan2(look.z,dx),-.86,.86),glance);
-  nod=mix(nod,clamp(tilt,-.48,.68),glance);
+  turn=mix(turn,clamp(-Math.atan2(look.z,dx),-.86,.86),attention);
+  nod=mix(nod,clamp(tilt,-.48,.68),attention);
  }
  if(rig)rig.head(person,hip+.019,h+.697,turn,nod-.225*thanks,0);
  else{
@@ -5483,7 +5544,7 @@ function drawFallenWalker(f,t,rig){
  const catchFloor=windowPulse(a,.64,1.072,1.76,2.47);
  const aside=glance*(1-smooth(2.72,3.35,a));
  for(const s of [-1,1]){
-  const carrying=s===hand&&walkerCover.open>.15;
+  const carrying=s===hand&&(f.actor?f.canopy:walkerCover.open>.15);
   const sh=shoulderJoint.set(hip,h+.46,s*.187).applyMatrix4(upperTurn);
   const palm=braceHand,elbow=braceElbow;
   if(carrying){
@@ -5494,6 +5555,10 @@ function drawFallenWalker(f,t,rig){
    palm.set(mix(sh.x+.044-.259*kick+.225*push,hip-.345,brace),
     mix(sh.y-.469+.467*kick+.133*push,.063,brace),
     mix(sh.z+s*(.073+.321*kick),s*.35,brace));
+  }
+  if(f.actor&&s===hand&&!carrying){
+   const rest=windowPulse(a,1.12,1.64,1.83,2.53);
+   palm.lerp(gazePoint.set(hip+.27,h+.128,s*.225),rest);
   }
   if(help?.offered&&s===help.side){
    const grip=help.local??=new V();
@@ -5508,7 +5573,13 @@ function drawFallenWalker(f,t,rig){
   elbow.set(-.68,-1,.34*s);
   elbow.addScaledVector(axis,-elbow.dot(axis)).normalize()
    .multiplyScalar(sqrt(max(0,.251**2-.25*extent*extent))).add(sh).addScaledVector(axis,.5*extent);
-  if(carrying){
+  if(carrying&&f.actor){
+   // The same hand keeps the canopy off the pavement. Its other side
+   // remains clear for the visitor or the first neighbour to arrive.
+   shaftAngles.set(hand*(-.09+.235*rock+.179*kick+.22*aside),0,
+    .095-.415*kick-.22*rock+.16*push+.29*aside);
+   placeUmbrella(person,t,person.distance,palm.x,palm.y,palm.z);
+  }else if(carrying){
    const grip=f.grip??=new V(),up=f.axis??=new V();
    grip.copy(palm).applyMatrix4(body);
    // Tilt the snowy rim away from the helper as they lean in.
@@ -5567,6 +5638,13 @@ function drawUmbrella(o,t,dist,lean,shoulder,walking,coat,rig,ax,ay,elbowZ,hx,hy
   ez=mix(elbowZ,mix(s*(o.pack?.313:.38),ez,take)+s*.058*out,close);
  }
 
+ // As the free hand reaches down, lift the crook in the other hand
+ // beside the shoulder. Keep the rim above both faces as the torso dips.
+ const assist=(o.flow?.concern?.help?.lower||0)*lift;
+ if(assist){
+  x=mix(x,lean+.086,assist);y=mix(y,shoulder+.137,assist);z=mix(z,s*.341,assist);
+  ex=mix(ex,lean+.239,assist);ey=mix(ey,shoulder-.048,assist);ez=mix(ez,s*.27,assist);
+ }
  if(rig)rig.arm(s,lean,shoulder,ex,ey,ez,x,y,z);
  else if(dist<=53){
   segment3(sleeves,shirt,lean,shoulder,s*.187,ex,ey,ez,coat?.077:.067);
@@ -5579,7 +5657,8 @@ function drawUmbrella(o,t,dist,lean,shoulder,walking,coat,rig,ax,ay,elbowZ,hx,hy
  const dx=cos(o.facing),dz=sin(o.facing);
  const pitch=.159-.49*arc-.27*yank+.023*swing+.013*sin(1.77*t+o.id)+.012*clamp(wind.x*dx+wind.z*dz,-10,10);
  const roll=-.12*(1-arc)*s+.22*s*yank+.011*clamp(wind.x*dz-wind.z*dx,-10,10)+.017*sin(2.24*t+o.id)+u.tilt;
- shaftAngles.set(mix((.11+.54*counter)*s,s*max(-.18,s*roll),lift)+.13*s*reach,0,mix(-PI+.074+.21*swing,pitch,lift));
+ shaftAngles.set(mix((.11+.54*counter)*s,s*max(-.18,s*roll),lift)+.13*s*reach+.25*s*assist,
+  0,mix(-PI+.074+.21*swing,pitch,lift)+.918*assist);
  if(take<1){
   shaftAngles.x*=take;
   shaftAngles.z=mix(pocket.pitch,shaftAngles.z,take);
@@ -6187,7 +6266,7 @@ let walkingFrame=0;
 // The flow follows the same person on a promenade and on a shelter path.
 // Leave the fair-weather path alone. Exposure, unlike a menu press, takes
 // time to reach the shoulders, stance and feet.
-const mishaps={skidWait:0,gripWait:0,skids:0,grips:0,flights:0,loose:null};
+const mishaps={skidWait:0,fallWait:0,gripWait:0,skids:0,grips:0,flights:0,loose:null};
 function weatherGait(o,dt){
  const f=o.flow;
  if(wind.typhoon<.002&&snowfall.deep<.001){
@@ -6244,26 +6323,258 @@ function passerSound(o,kind){
  const pan=(z*cos(p.yaw)-x*sin(p.yaw))/max(.5,d);
  soundscape.gesture(audio.currentTime,pan,(1-smooth(7,12,d))/(1+.052*d*d),kind);
 }
+
+// A fall belongs to its original walker. The anchor is a point on the
+// pavement, independent of the viewer and of the temporary camera.
+function accidentTime(f){return f.actor?f.time:footing.slip}
+function approachLane(o,at,x,z){
+ const sx=o.x,sz=o.z+o.offset,n=max(1,Math.ceil(Math.hypot(x-sx,z-sz)/.2));
+ for(let j=1;j<=n;j++){
+  const X=mix(sx,x,j/n),Z=mix(sz,z,j/n);
+  if(!passable(o,X,Z)||o.kind==='bank'&&flightAt(X,Z>0?1:-1,.28))return false;
+  if(Math.hypot(X-at.x,Z-at.z)<.78)return false;
+ }
+ return true;
+}
+// Try either side of the boots. Reserve the hand opposite the umbrella.
+// A person coming from behind must go around the seated walker first.
+function wayToHelp(o,f,me=false){
+ const at=f.at,c=cos(f.heading),s=sin(f.heading),z=o.z+o.offset;
+ const x0=o.x-at.x,z0=z-at.z,side0=z0*c-x0*s;
+ const u=o.umbrella,occupied=!me&&u&&!u.lost&&(u.take||u.progress||snowfall.requested)?u.hand:0;
+ const size=.5*(o.scale+f.actor.scale);
+ for(const side of (occupied?[-occupied]:side0<0?[-1,1]:[1,-1])){
+  if(f.canopy&&side===f.hand)continue;
+  const ahead=.775*size,across=side*.54*size;
+  const dx=c*ahead-s*across,dz=s*ahead+c*across;
+  const x=at.x+dx,Z=at.z+dz,low=at.level==='bank';
+  if(!me&&(x<o.a+.1||x>o.b-.1||Z<o.minZ+.02||Z>o.maxZ-.02))continue;
+  if(abs((low?belowY:aboveY)(x,Z)-at.y)>.1)continue;
+  if(!me&&Math.hypot(p.x-x,p.z-Z)<.78)continue;
+  if(visibleWalkers.some(b=>b!==o&&b!==f.actor&&abs(b.elevation-at.y)<.58&&
+    Math.hypot(b.x-x,b.z+b.offset-Z)<.70))continue;
+  let via=null;
+  if(!approachLane(o,at,x,Z)){
+   const X=at.x+c*.3-s*side*1.09,W=at.z+s*.3+c*side*1.09;
+   if(!me&&(W<o.minZ||W>o.maxZ||X<o.a||X>o.b))continue;
+   if(!approachLane(o,at,X,W)||!approachLane({...o,x:X,z:W,offset:0},at,x,Z))continue;
+   via={x:X,z:W};
+  }
+  const distance=via?Math.hypot(via.x-o.x,via.z-z)+Math.hypot(x-via.x,Z-via.z):Math.hypot(dx-x0,dz-z0);
+  if(distance>4.65)continue;
+  return {id:o.id,side,dx,dz,via,distance,forward:f.heading+PI+.17*side,
+   waiting:true,arrived:false,near:0,extend:0,take:0,lower:0,speed:0};
+ }
+ return null;
+}
+function offerAt(f){
+ const at=f.at;
+ if(aerial||photoMode||birdLens||transition||egretVisit?.stopped||walkerCover.fight||
+   p.level!==at.level||abs(ground()-at.y)>.24||p.level==='bank'&&p.z*at.z<0)return null;
+ const dx=at.x-p.x,dz=at.z-p.z,range=Math.hypot(dx,dz);
+ if(range>4.25||range<.79||dx*cos(p.yaw)+dz*sin(p.yaw)<-.1*range)return null;
+ const from={x:p.x,z:p.z,offset:0,scale:1,id:-1,kind:p.level,flow:{y:ground()}};
+ return wayToHelp(from,f,true);
+}
+
+// Joining a rescue temporarily borrows the walker's skin. The itinerary,
+// controls and saved viewpoint stay at the entrance to this short detour.
+function lendHand(){
+ const f=footing.incident;
+ if(!f?.choice||f.player||!streetVisibility.people||f.age>=f.window)return false;
+ const aid=offerAt(f);
+ if(!aid)return false;
+ const waiting=f.witnesses.get(f.help?.id);
+ if(waiting){
+  waiting.stay=true;
+  makeRoom(actors[f.help.id],waiting,f);
+ }
+ const path=[{x:p.x,z:p.z}];
+ if(aid.via)path.push(aid.via);
+ path.push({x:f.at.x+aid.dx,z:f.at.z+aid.dz});
+ let length=0;
+ for(let i=1;i<path.length;i++){
+  const a=path[i-1],b=path[i];
+  length+=Math.hypot(b.x-a.x,b.z-a.z);
+  b.end=length;
+ }
+ path[0].end=0;
+ const me=f.player={...winterWalker,id:-1,umbrella:null,facing:p.yaw,stride:.925,phase:0,speed:0,
+  x:p.x,z:p.z,offset:0,elevation:ground(),heading:p.yaw,kind:p.level,age:0,path,length,
+  pull:0,opacity:0,coverage:0,nextStep:.2,travel:0,back:0,duration:.46+length/1.39,
+  flow:{concern:{fall:f,help:aid,look:0,flinch:0}}};
+ const angle=assistAngle(f,aid);
+ me.eyeX=f.at.x+aid.dx*.5-3.08*cos(angle);
+ me.eyeZ=f.at.z+aid.dz*.5-3.08*sin(angle);
+ f.help=aid;f.choice=null;
+ return true;
+}
+function makeRoom(o,r,f){
+ // A second helper gives the pair room, with a half-step back while
+ // still facing the person on the ground. Keep both feet on this path.
+ const x=o.x,z=o.z+o.offset,dx=x-f.at.x,dz=z-f.at.z;
+ const d=Math.hypot(dx,dz);
+ if(d<.01||d>1.8)return;
+ for(const turn of [-.47,.47,0]){
+  const a=Math.atan2(dz,dx)+turn;
+  const X=f.at.x+cos(a)*1.87,Z=f.at.z+sin(a)*1.87;
+  if(X<o.a+.15||X>o.b-.15||Z<o.minZ||Z>o.maxZ||!approachLane(o,f.at,X,Z))continue;
+  if(Math.hypot(X-p.x,Z-p.z)<.96||Math.hypot(X-x,Z-z)>1.21||
+    visibleWalkers.some(b=>b!==o&&abs(b.elevation-f.at.y)<.58&&Math.hypot(b.x-X,b.z+b.offset-Z)<.85))continue;
+  r.room={x:X,z:Z,speed:0};
+  break;
+ }
+}
+function assistAngle(f,aid){
+ // Choose a side view with room for two people, clear of the wall.
+ const x=f.at.x+aid.dx*.5,z=f.at.z+aid.dz*.5;
+ let best=Infinity,yaw=p.yaw;
+ for(const turn of [1.57,-1.57,1.29,-1.29,1.88,-1.88,.96,-.96]){
+  const a=Math.atan2(aid.dz,aid.dx)+turn,c=cos(a),s=sin(a);
+  let score=abs(aimAngle(p.yaw,a))+.86*abs(abs(turn)-1.57);
+  // Do not take a shortcut through either body during the pullback.
+  const ex=x-3.08*c-p.x,ez=z-3.08*s-p.z;
+  const nearest=clamp(((x-p.x)*ex+(z-p.z)*ez)/max(.001,ex*ex+ez*ez),0,1);
+  const clear=Math.hypot(p.x+nearest*ex-x,p.z+nearest*ez-z);
+  score+=5*(1-smooth(.72,1.7,clear));
+  for(let j=1;j<=10;j++){
+   const X=x-.31*j*c,Z=z-.31*j*s;
+   if(f.at.level==='bank'){
+    const shore=z>0?1:-1;
+    if(Z*shore>(shore>0?8.29:12.72)||flightAt(X,shore,.29)&&Z*shore>abs(z))score+=6;
+   }else if(!walkable(X,Z,false))score+=2;
+  }
+  for(const o of visibleWalkers){
+   if(o===f.actor||abs(o.elevation-f.at.y)>.8)continue;
+   const dx=x-o.x,dz=z-o.z-o.offset,depth=dx*c+dz*s;
+   if(depth>.34&&depth<3.6&&abs(dx*s-dz*c)<.68)score+=3;
+  }
+  if(score<best){best=score;yaw=a}
+ }
+ return yaw;
+}
+function advanceVolunteer(f,dt){
+ const o=f.player,h=f.help;
+ o.age+=dt;
+ const back=f.time>3.49;
+ if(back)o.back+=dt;
+ const duration=o.duration,elapsed=back?duration-o.back:o.age-.16;
+ const u=clamp(elapsed/duration,0,1),r=min(.35,.32/duration);
+ const progress=(u<r?.5*u*u/r:u>1-r?1-r-.5*(1-u)*(1-u)/r:u-.5*r)/(1-r);
+ const along=o.length*progress,path=o.path;
+ const i=path.length>2&&along>=path[1].end?2:1,a=path[i-1],b=path[i];
+ const k=clamp((along-a.end)/max(.0001,b.end-a.end),0,1);
+ const heading=Math.atan2(b.z-a.z,b.x-a.x);
+ const yaw=heading+aimAngle(heading,h.forward)*(1-smooth(.05,.76,o.length-along));
+ o.facing+=clamp(aimAngle(o.facing,yaw)*(1-Math.exp(-dt*10)),-dt*5.9,dt*5.9);
+ o.x=mix(a.x,b.x,k);o.z=mix(a.z,b.z,k);
+ o.elevation=(f.at.level==='bank'?belowY:aboveY)(o.x,o.z)+.004;
+ const distance=abs(o.travel-along);
+ o.travel=along;o.speed=dt?distance/dt:0;
+ o.phase=(along/o.stride+.17)%1;
+ o.nextStep-=distance;
+ if(o.nextStep<=0){
+  o.nextStep+=.5*o.stride;
+  const side=o.phase<.5?1:-1;
+  if(pressSnow(o.x-.099*side*sin(o.facing),o.z+.099*side*cos(o.facing),o.elevation,o.facing,side,1,-1))
+   personalSound('crunch',.115*side);
+ }
+ if(!back&&u===1&&abs(aimAngle(o.facing,h.forward))<.21)h.arrived=true;
+ if(h.arrived)liftTogether(h,f.time,dt);
+ o.flow.concern.look=smooth(.0,.44,o.age)*(1-smooth(.02,.78,o.back));
+ const out=duration+.33-o.back;
+ o.pull=reduced?(o.age>.13&&out>.14?1:0):smooth(0,1.06,o.age)*smooth(0,min(1.16,duration+.25),out);
+ // The stand-in fades in only once the camera has cleared the coat.
+ const toLens=Math.hypot(mix(p.x,o.eyeX,o.pull)-o.x,mix(p.z,o.eyeZ,o.pull)-o.z);
+ o.opacity=o.coverage=smooth(.29,.76,o.pull)*smooth(.78,1.56,toLens);
+ if(back&&out<=0){
+  footing.incident=null;
+  footing.wait=max(footing.wait,4);
+ }
+}
+
+
+function startStreetFall(o){
+ const g=footing,h=o.flow.weather;
+ const at=waypoint(o.x,o.flow.z,o.kind==='bank');at.y=o.elevation;
+ const canopy=o.umbrella?.progress===1;
+ const f={actor:o,at,leg:h.foot,heading:o.facing,canopy,hand:canopy?o.umbrella.hand:1,age:0,time:.001,opacity:1,pair:0,
+  choice:null,window:0,player:null,help:null};
+ noticeFall(f,true);
+ const choice=offerAt(f);
+ if(!f.help&&!choice&&!f.witnesses.size&&!(auto&&o.distance<5.55))return;
+ if(!canopy)f.hand=-(choice?.side||f.help?.side||h.foot);
+ g.incident=f;
+ mishaps.fallWait=26;
+}
+// The offer is local to the original fall. Helpers wait for the first
+// step of the player only when there is a clear path from this bank.
+function advanceIncident(dt,show){
+ const g=footing,f=g.incident;
+ if(!f)return;
+ if(!show||g.fall||f.actor.schedule?.active===false||f.actor.escape||f.player&&(aerial||photoMode||birdLens)){
+  if(f.player)g.wait=max(g.wait,4);
+  g.incident=null;return;
+ }
+ f.age+=dt;
+ if(f.age>.49&&!f.player&&f.time<=1.56&&(f.window?f.age<f.window:f.age<1.56)){
+  const choice=offerAt(f);
+  if(choice&&!f.window)f.window=f.age+4.8;
+  // Leaving before choosing hands over to the onlooker. Never interrupt
+  // their approach a second time when the viewer turns round again.
+  if(!choice&&f.choice)f.window=f.age;
+  f.choice=choice;
+ }else f.choice=null;
+ f.asking=approachPace(f.asking||0,f.choice?.78:0,dt,1.73);
+ const aid=f.help;
+ if(f.choice&&aid)aid.waited=(aid.waited||0)+dt;
+ if(!f.player&&f.age>12&&aid?.waiting)leaveGrip(f);
+ const delay=f.choice||f.help?.waiting;
+ const before=f.time;
+ f.time=min(delay?1.56:standAgain,f.time+dt);
+ if(before<fallImpact&&f.time>=fallImpact)passerSound(f.actor,'settle');
+ if(f.player)advanceVolunteer(f,dt);
+ if(f.release){
+  f.release.take=max(0,f.release.take-dt*2.44);
+  if(!f.release.take)f.release=null;
+ }
+ f.pair=clamp(f.pair+(f.help&&!f.choice?dt*2.3:-dt*2.3),0,1);
+ if(f.time>=standAgain&&!f.player||f.age>17){
+  if(f.window)g.wait=max(4,g.wait);
+  g.incident=null;
+ }
+}
+
+
 // Notice the actual fall once, after the current frame's walkers have
 // been placed. A shared X/Z on a bridge, the other bank or another floor
 // does not count as a neighbour. Never add someone to fill the role.
 function noticeFall(fall,show){
  const seen=fall.witnesses=new Map();
  if(!show)return;
- const c=cos(fall.heading),s=sin(fall.heading),low=p.level==='bank',y=ground();
+ const at=fall.at||p,c=cos(fall.heading),s=sin(fall.heading);
+ const low=at.level==='bank',y=fall.at?.y??ground();
  const sidestep=-.51*fall.hand;
  let closest=Infinity,helper=null;
  for(const o of visibleWalkers){
-  const f=o.flow,z=o.z+o.offset,dx=o.x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);
-  if(d>6.4||low!==(o.kind==='bank')||low&&z*p.z<0||abs(y-o.elevation)>.52||
+  if(o===fall.actor)continue;
+  const f=o.flow,z=o.z+o.offset,dx=o.x-at.x,dz=z-at.z,d=Math.hypot(dx,dz);
+  if(d>6.4||low!==(o.kind==='bank')||low&&z*at.z<0||abs(y-o.elevation)>.52||
      f.routed||f.anchor||f.fresh||o.fleeing||o.returning||o.goingHome||
      (o.coverage??1)*(o.schedule?.alpha??1)<.74)continue;
   // A glance cannot pass through the wall at the foot of the stairs.
-  if(!openApproach(o,p.x,p.z,.12))continue;
+  if(!openApproach(o,at.x,at.z,.12,at))continue;
   const slip=f.weather?.slip||0;
   const delay=max(.105+.047*d+.138*(o.id*23%37)/37,slip?1.81-slip:0);
-  const r={delay,until:1.94+.69*(o.id*13%23)/23,look:0,flinch:0,brake:0};
+  const r={fall,delay,until:1.94+.69*(o.id*13%23)/23,look:0,flinch:0,brake:0};
   seen.set(o.id,r);
+  if(fall.actor){
+   if(d>4.45||d>=closest||delay>1.08||o.outing||o.phone||o.observer||o.schedule?.exit||
+      o.work?.withCup||o.work?.briefcase||!o.cruise||o.umbrella?.fight)continue;
+   const path=wayToHelp(o,fall);
+   if(path){helper=path;closest=d}
+   continue;
+  }
   // One nearby adult with both hands free and a clear route to the
   // free-hand side can help. Do not break a handhold or drop a prop.
   if(footing.aidRest>0||d>4.28||d>=closest||delay>1.08||wind.typhoon>.65||
@@ -6278,13 +6589,13 @@ function noticeFall(fall,show){
    waiting:true,arrived:false,near:0,extend:0,take:0,lower:0,speed:0};
   closest=d;
  }
- fall.help=helper;fall.pair=helper?1:0;
+ fall.help=helper;fall.pair=helper&&!fall.actor?1:0;
 }
-function openApproach(o,x,z,clearance){
+function openApproach(o,x,z,clearance,at=p){
  const start=o.z+o.offset,steps=Math.ceil(Math.hypot(o.x-x,start-z)/.25);
  for(let j=1;j<=steps;j++){
   const X=mix(o.x,x,j/steps),Z=mix(start,z,j/steps);
-  if(Math.hypot(X-p.x,Z-p.z)<clearance&&j<steps)return false;
+  if(Math.hypot(X-at.x,Z-at.z)<clearance&&j<steps)return false;
   if(!passable(o,X,Z)||o.kind==='bank'&&flightAt(X,Z>0?1:-1,.25))return false;
  }
  return true;
@@ -6292,22 +6603,33 @@ function openApproach(o,x,z,clearance){
 // React at a different instant for each witness. The normal route still
 // owns the pace, collisions and footprints, including on the way out.
 function watchFall(o,r,fall,dt){
- const a=fall.age-r.delay;
+ const a=fall.age-r.delay,at=fall.at||p,up=accidentTime(fall);
  const aid=fall.help?.id===o.id?fall.help:null;
- const focus=aid?1-smooth(3.13,3.98,footing.slip):1-smooth(r.until,r.until+.79,a);
+ const focus=aid||r.stay?1-smooth(3.13,3.98,up):1-smooth(r.until,r.until+.79,a);
  r.look=smooth(0,.31,a)*focus;
- r.brake=smooth(0,.19,a)*(aid?1-smooth(3.52,4.15,footing.slip):1-smooth(r.until,r.until+.41,a));
+ r.brake=smooth(0,.19,a)*(aid||r.stay?1-smooth(3.52,4.15,up):1-smooth(r.until,r.until+.41,a));
  r.flinch=windowPulse(a,.015,.22,.35,.84)*(reduced?.45:1);
- r.yaw=Math.atan2(p.z-o.z-o.offset,p.x-o.x);
+ r.yaw=Math.atan2(at.z-o.z-o.offset,at.x-o.x);
  r.move=false;r.help=aid;
- if(!aid||a<.52)return;
- if(footing.slip>3.48){aid.extend=aid.take=aid.lower=0;return}
- const dx=p.x+aid.dx-o.x,dz=p.z+aid.dz-o.z-o.offset,d=Math.hypot(dx,dz);
- const angle=Math.atan2(dz,dx),align=1-smooth(.09,.62,d);
+ if(r.room&&up<3.48){
+  const step=r.room,dx=step.x-o.x,dz=step.z-o.z-o.offset,d=Math.hypot(dx,dz);
+  if(d>.018){
+   const speed=step.speed;
+   step.speed=approachPace(speed,min(.76,stoppingSpeed(d,speed,dt,2.4)),dt,2.4);
+   const t=min(1,.5*(speed+step.speed)*dt/d);
+   r.move=true;r.dx=dx*t;r.dz=dz*t;
+  }else r.room=null;
+  return;
+ }
+ if(!aid||a<.52||fall.choice)return;
+ if(up>3.48){aid.extend=aid.take=aid.lower=0;return}
+ if(aid.via&&Math.hypot(aid.via.x-o.x,aid.via.z-o.z-o.offset)<.15)aid.via=null;
+ const dx=(aid.via?.x??at.x+aid.dx)-o.x,dz=(aid.via?.z??at.z+aid.dz)-o.z-o.offset,d=Math.hypot(dx,dz);
+ const angle=Math.atan2(dz,dx),align=aid.via?0:1-smooth(.09,.62,d);
  r.yaw=angle+aimAngle(angle,aid.forward)*align;
- if(d<.075&&abs(aimAngle(o.facing,aid.forward))<.32)aid.arrived=true;
+ if(!aid.via&&d<.075&&abs(aimAngle(o.facing,aid.forward))<.32)aid.arrived=true;
  // A blocked approach must never leave the player waiting on the ground.
- if((!aid.arrived&&a>4.55)||(aid.arrived&&d>.19)){
+ if((!aid.arrived&&a-(aid.waited||0)>(fall.actor?5.1:4.55))||(aid.arrived&&d>.19)){
   leaveGrip(fall);r.help=null;
   return;
  }
@@ -6316,28 +6638,33 @@ function watchFall(o,r,fall,dt){
  aid.speed=approachPace(before,speed,dt,3.2);
  const travel=min(d,dt*.5*(before+aid.speed));
  r.move=true;r.dx=travel*cos(angle);r.dz=travel*sin(angle);
- if(!aid.arrived)return;
+ if(aid.arrived)liftTogether(aid,up,dt);
+}
+function liftTogether(aid,up,dt){
  aid.near+=dt;
- const t=aid.near,up=footing.slip;
+ const t=aid.near;
  aid.lower=smooth(0,.62,t)*(1-smooth(2.05,3.27,up));
  aid.extend=smooth(.03,.54,t)*(1-smooth(3.04,3.47,up));
  aid.take=smooth(.37,.93,t)*(1-smooth(3.04,3.46,up));
- if(t>=1.08&&aid.waiting){aid.waiting=false;footing.aidRest=36}
+ if(t>=1.08&&aid.waiting){aid.waiting=false;if(!footing.incident)footing.aidRest=36}
 }
 
 function noticeFooting(dt,show){
  const m=mishaps;
- m.skidWait=max(0,m.skidWait-dt);
- if(!show||!dt||m.skidWait||snowfall.ground<.61||snowfall.deep<.23||aerial)return;
+ m.skidWait=max(0,m.skidWait-dt);m.fallWait=max(0,m.fallWait-dt);
+ if(footing.fall)m.fallWait=max(m.fallWait,4.5);
+ if(!show||!dt||footing.incident||m.skidWait&&m.fallWait||snowfall.ground<.61||snowfall.deep<.23||aerial)return;
  // Avoid staging a second skid right beside a walker losing balance.
  const atRisk=footing.fall||!footing.wait&&footing.care>.35&&footing.safeSteps<=3&&(auto||held.size||joystick.f||joystick.r);
- let best=null,score=Infinity;
+ const canFall=!m.fallWait&&!atRisk&&!photoMode&&!birdLens&&!transition&&!egretVisit?.stopped;
+ if(m.skidWait&&!canFall)return;
+ let best=null,score=Infinity,down=false;
  for(const o of visibleWalkers){
   if(atRisk&&o.distance<6.4)continue;
-  const f=o.flow,h=f.weather;
+  const f=o.flow,h=f.weather,u=o.umbrella;
   if(!h||h.rest||h.slip||f.concern||h.care<.55||f.anchor||f.routed||f.hold||o.speed<.35||
      o.outing?.child||o.outing?.group.hold>.1||o.distance>16||o.distance<1.65||
-     (o.schedule?.alpha??1)<.9||o.umbrella?.take||o.umbrella?.progress||abs(o.x-p.x)<.8||
+     (o.schedule?.alpha??1)<.9||u?.fight||u?.grab||u?.take&&u.progress!==1||
      !snowExposed(o.x,f.z,o.elevation)||o.kind==='bank'&&flightAt(o.x,o.z>0?1:-1,1))continue;
   if(!f.landed||abs(f.turn)>.2||abs(o.elevation-ground())>2.4)continue;
   // The outstretched arm needs more room than an ordinary passing gait.
@@ -6345,14 +6672,23 @@ function noticeFooting(dt,show){
     abs(a.x-o.x)<.96&&Math.hypot(a.x-o.x,a.flow.z-f.z)<.96))continue;
   const inFront=(o.x-p.x)*cos(p.yaw)+(f.z-p.z)*sin(p.yaw);
   if(inFront<.52*o.distance)continue;
-  const q=abs(o.distance-5)+o.distance-inFront+abs(o.elevation-ground())*3+.36*(o.id%7);
-  if(q<score){score=q;best=o}
+  // A distant stumble must not consume the next chance to give a hand.
+  // At least one hand has to be free and a family must stay together.
+  const eligible=canFall&&!o.outing&&!o.phone&&!o.work?.withCup&&!o.work?.briefcase&&
+   !o.observer&&o.cruise&&o.x>o.a+1.2&&o.x<o.b-1.2&&abs(o.elevation-ground())<.72&&
+   o.distance<(auto?5.6:7.5);
+  if(!eligible&&(m.skidWait||u?.progress))continue;
+  const q=abs(o.distance-4)+o.distance-inFront+abs(o.elevation-ground())*3+.36*(o.id%7)-(eligible?8:0);
+  if(q<score){score=q;best=o;down=eligible}
  }
  if(best){
   const h=best.flow.weather;
   h.slip=.001;h.scrape=0;h.rest=43+best.id%21;h.foot=best.phase<.5?1:-1;
   m.skidWait=12+(++m.skids*3.07)%7;
   passerSound(best,'skid');
+  if(down)startStreetFall(best);
+  // Leave breathing room after a near-miss without tying both cooldowns together.
+  m.fallWait=max(4.5,m.fallWait);
  }
 }
 function needsCover(o,delay){
@@ -6406,6 +6742,7 @@ function noticeUmbrellas(dt,show){
  for(const o of visibleWalkers){
   const u=o.umbrella,h=o.flow.weather;
   if(!u||u.lost||u.fight||u.rest||u.progress<.997||!h||h.wind<.58||
+     footing.incident?.actor===o||o.flow.concern?.help||
      o.kind==='seat'||o.fleeing||o.returning||o.goingHome||o.speed<.25||
      (o.schedule?.alpha??1)<.97||u.raise>.2||o.distance<1.68||o.distance>25||abs(o.elevation-ground())>2.4||
      rainShelter(o.x,o.z+o.offset,o.elevation)>.03)continue;
@@ -6452,6 +6789,12 @@ function updateUmbrella(u,o,dt,preview){
  }
  // People react to the visible snowfall at different densities and
  // after different delays, including when entering an ongoing flurry.
+ if(footing.incident?.actor===o){
+  // Keep the current grip until standing again, even if the storm ends.
+  if(u.shed&&(u.shed.age+=dt)>.74)u.shed=null;
+  settleCanopy(u,snowfall.rate>0&&snowExposed(o.x,o.z+o.offset,o.elevation),dt);
+  return;
+ }
  const ready=!o.fleeing&&(!o.visit||o.standing===1&&o.visit.progress>-.56);
  const n=snowfall;
  const exposed=n.rate>0&&!o.sheltered&&snowExposed(o.x,o.z+(o.offset||0),
@@ -6714,6 +7057,8 @@ function rainVisitor(person,dt){
  const delay=firstDrops+.42+(cue*37%31)*.075+(person.outing?.index||0)*.11;
  const leaving=needsCover(person,delay);
  const home=person.schedule?.exit;
+ const incident=footing.incident;
+ if(incident&&(incident.actor===person||incident.help?.id===person.id))return person;
  const wet=hail.requested||hail.rate>0||(!person.umbrella||person.umbrella.lost)&&(storm.requested||storm.rain>0);
  if(!person.escape&&(leaving||home)){
   const trip=person.escape=seekShelter(person,home&&!leaving);
@@ -7106,8 +7451,9 @@ function limitStride(o){
  else{o.x=f.x;f.next=f.z}
 }
 function moveCrowd(dt){
- walkerEye.flow.minX=walkerEye.flow.maxX=walkerEye.x=p.x;
- walkerEye.minZ=walkerEye.maxZ=walkerEye.flow.next=p.z;
+ const eye=footing.incident?.player||p;
+ walkerEye.flow.minX=walkerEye.flow.maxX=walkerEye.x=eye.x;
+ walkerEye.minZ=walkerEye.maxZ=walkerEye.flow.next=eye.z;
  pedestrians.sort(byWalkX);
  for(let i=0;i<pedestrians.length;i++){
   const a=pedestrians[i];
@@ -7148,9 +7494,11 @@ function moveCrowd(dt){
     const b=pedestrians[j];
     if(b.x-a.x>1.55)break;
     if(abs(a.elevation-b.elevation)>=1.2)continue;
-    if(separateWalkers(a,b))touching=true;
+    const seated=footing.incident?.actor;
+    const gap=seated&&(a===seated||b===seated)?.82:bodyGap;
+    if(separateWalkers(a,b,gap))touching=true;
    }
-   if(a.nearEye&&separateWalkers(a,walkerEye,.515+.39*(footing.fall?.pull||0)))touching=true;
+   if(a.nearEye&&separateWalkers(a,walkerEye,eye===p?.515+.39*(footing.fall?.pull||0):.655))touching=true;
   }
   if(!touching)break;
   for(const o of pedestrians)limitStride(o);
@@ -7181,24 +7529,30 @@ function animateVisitors(dt,t,show=true){
  // Only the final poses are drawn, and the weather clock advances once.
  const steps=dt>.04&&(crowdInFlight||harshWeather()||snowfall.deep>.02||wind.typhoon>.1)?Math.ceil(dt/.04):1;
  for(let n=0;n<steps;n++)moveVisitors(dt/steps,show);
- const rig=walkerRig,fall=footing.fall;
- const self=!!fall?.opacity&&!aerial&&!photoMode;
- if(self)poseOnSnow(fall);
+ const rig=walkerRig,fall=footing.fall||footing.incident;
+ const me=fall?.player;
+ const self=!!(me||!fall?.actor&&fall?.opacity)&&!aerial&&!photoMode;
+ const down=fall?.actor||self;
+ if(down)poseOnSnow(fall);
  if(rig)rig.begin(visibleWalkers,dt,undefined,self);
+ // The volunteer or the neighbour establishes the grip before the
+ // seated walker's elbows are solved, irrespective of crowd draw order.
  for(const o of visibleWalkers){
+  if(fall?.actor===o)continue;
   if(rig?!rig.selected(o):o.nearEye&&Math.hypot(p.x-o.x,p.z-o.z-o.offset)<.407)continue;
   drawPerson(o,o.elevation,t,o.distance,rig);
  }
-
- if(self)drawFallenWalker(fall,t,rig);
+ if(me?.opacity)drawPerson(me,me.elevation,t,1,rig);
+ if(down&&(!fall.actor||!rig||rig.selected(fall.actor)))drawFallenWalker(fall,t,rig);
  if(rig)rig.finish();
  if(show&&mishaps.loose&&typeof drawLooseUmbrella==='function')drawLooseUmbrella(mishaps.loose,t);
 }
 function moveVisitors(dt,show){
+ advanceIncident(dt,show);
  visibleWalkers.length=pedestrians.length=0;
  const idle=!show&&!crowdInFlight&&!storm.rain&&!hail.rate;
  crowdInFlight=false;walkingFrame++;
- const altitude=ground(),fall=footing.fall;
+ const altitude=ground(),fall=footing.fall||footing.incident;
  let responding=false;
  for(const person of actors){
   if(person.flow?.concern)person.flow.concern=null;
@@ -7237,23 +7591,27 @@ function moveVisitors(dt,show){
   if(o.cruise&&!onRoute){
    const left=o.dir>0?o.b-o.x:o.x-o.a;
    const before=o.speed,accel=f.resume>0?2.68:4.95;
-   const target=min(weatherPace(o,o.cruise)*f.rate,stoppingSpeed(left,before,dt,accel));
-   o.speed=watch?.move?watch.help.speed:approachPace(before,watch?target*(1-watch.brake):target,dt,accel);
+   const down=fall?.actor===o;
+   const target=down?0:min(weatherPace(o,o.cruise)*f.rate,stoppingSpeed(left,before,dt,accel));
+   o.speed=watch?.move?(watch.room||watch.help).speed:approachPace(before,watch?target*(1-watch.brake):target,dt,accel);
    o.shield=approachPace(o.shield||0,0,dt,2.65);
    o.x+=watch?.move?watch.dx:o.dir*dt*(before+o.speed)*.5;
    if(o.dir>0?o.x>=o.b-.00001:o.x<=o.a+.00001){
     o.x=clamp(o.x,o.a,o.b);o.dir=-o.dir;f.resume=1.05;
     if(o.outing||o.kind!=='plaza'&&!o.jogger)o.goalZ=reverseLane(o,o.z);
    }
-   if(o.goalZ!==undefined)o.z=mix(o.z,o.goalZ,1-Math.exp(-dt*2.15));
+   if(!down&&o.goalZ!==undefined)o.z=mix(o.z,o.goalZ,1-Math.exp(-dt*2.15));
    const trip=o.outing?.group;
    const angle=(o.dir===1?0:PI)+mix(f.turn,(trip?.turn||0)*(o.outing?.guide?1:.83),trip?.stop||0);
    const turn=watch?aimAngle(angle,watch.yaw)*watch.look*(watch.help?1:.82):0;
-   o.facing+=clamp(aimAngle(o.facing,angle+turn)*(1-Math.exp(-dt*6)),-5.6*dt,5.6*dt);
+   if(!down)o.facing+=clamp(aimAngle(o.facing,angle+turn)*(1-Math.exp(-dt*6)),-5.6*dt,5.6*dt);
   }
   const bank=o.kind==='bank',seat=o.kind==='seat';
   o.elevation=onRoute?o.elevation:seat?lower+(o.observer&&o.z> -8?-.139:.025):bank?bankY(o.x)+.005:aboveY(o.x,o.z)+.008;
   prepareWalker(o,altitude,onRoute,dt);
+  if(fall?.actor===o){
+   f.anchor=true;f.vx=0;o.minZ=o.maxZ=o.targetZ=f.start;
+  }
   const dist=Math.hypot(p.x-o.x,p.z-o.z);
   if(dist<=(aerial?radius+62:92)){
    o.distance=dist;visibleWalkers.push(o);
@@ -7261,8 +7619,11 @@ function moveVisitors(dt,show){
  }
  moveCrowd(dt);
  if(fall){
+  if(fall.actor){
+   fall.at.x=fall.actor.x;fall.at.z=fall.actor.flow.z;fall.at.y=fall.actor.elevation;
+  }
   if(!fall.witnesses)noticeFall(fall,show);
-  else if(fall.help&&!responding)leaveGrip(fall);
+  else if(fall.help&&!responding&&!fall.player)leaveGrip(fall);
   if(!show)fall.witnesses.clear();
  }
  noticeFooting(dt,show);
@@ -10752,6 +11113,17 @@ function sightline(dt,dir,next){
   const dy=ground(itinerary[0])-ground();
   pitch+=clamp(dy/max(.01,span2(p,itinerary[0])),-.43,.51)*.78;
  }
+ // Glance toward the person who slipped on the current lane. Manual
+ // look still takes priority and the course keeps its original heading.
+ const incident=footing.incident;
+ if(incident&&!reduced&&p.level===incident.at.level){
+  const f=incident,h=f.help,weight=.42*(h?.lower||0);
+  const dx=f.at.x+(h?.dx||0)*weight-x,dz=f.at.z+(h?.dz||0)*weight-p.z;
+  const d=Math.hypot(dx,dz);
+  const look=smooth(.05,.66,f.age)*(1-smooth(3.13,4.43,f.time))*(1-smooth(4.48,5.61,d));
+  yaw+=clamp(aimAngle(yaw,Math.atan2(dz,dx)),-1.15,1.15)*look;
+  pitch=mix(pitch,Math.atan2(f.at.y-ground()-.61-.32*(f.pose?.sink||0),d),look);
+ }
  if(reduced&&egretVisit?.stopped){p.yaw=yaw;p.pitch=pitch;return}
  const tracking=egretVisit?.stopped&&fishing.flight;
  const smoothRate=1-Math.exp(-dt*(tracking?9.7:egretVisit?.stopped?5.6:travelKind==='tap'?4.7:2.42)*Math.sqrt(pace));
@@ -10785,8 +11157,19 @@ function guided(dt){
  const goal=itinerary.at(-1),remain=span2(p,goal);
  // Ease out without a sudden stop, independently of the frame rate.
  if(itinerary.length===1)speed*=.2+.8*smooth(.04,1.78*pace,remain);
+ // Brake as the offer arrives and wait for the pair to get up. The
+ // guide will accelerate again on the same segment, even at 4× speed.
+ const scene=footing.incident;
+ let room=1;
+ if(scene&&scene.at.level===p.level){
+  const at=scene.at,r=span2(p,at),back=smooth(3.65,4.48,scene.time);
+  const closing=(at.x-p.x)*(target.x-p.x)+(at.z-p.z)*(target.z-p.z)>0;
+  if(scene.window&&r<4.6)speed*=back;
+  else if(closing)speed*=mix(smooth(2.53,3.58,r),1,back);
+  if(closing)room=mix(smooth(1.37,2.56,r),1,back);
+ }
  walkingSpeed=easeSpeed(walkingSpeed,speed,dt);
- let left=walkingSpeed*dt*stepFactor(dt,target.x-p.x,target.z-p.z),advanced=0;
+ let left=walkingSpeed*dt*room*stepFactor(dt,target.x-p.x,target.z-p.z),advanced=0;
  // Clip the final stride to the lookout even on a long frame or a diagonal
  // first segment. No new waypoint or replacement itinerary is necessary.
  if(egretVisit&&!v.stopped&&dir*(target.x-p.x)>distance){
@@ -10816,6 +11199,8 @@ function guided(dt){
 }
 function walk(dt){
  advanceFooting(dt);
+ const incident=footing.incident;
+ if(incident?.player)return 0;
  checkShoal();
  const twist=Number(held.has('KeyE'))-Number(held.has('KeyQ'));
  if(twist){
@@ -10855,7 +11240,17 @@ function walk(dt){
  }
  const x=p.x,z=p.z,s=activeSide();
  const ux=cos(a)*f-sin(a)*r,uz=sin(a)*f+cos(a)*r;
- const stride=length*stepFactor(dt,ux,uz),dx=ux*stride,dz=uz*stride;
+ // The seated figure cannot step aside. Keep room for their feet
+ // without trapping a walker who turns to go around or backs away.
+ let stride=length*stepFactor(dt,ux,uz);
+ if(incident?.at.level===p.level){
+  const at=incident.at,dx=at.x-p.x,dz=at.z-p.z,d=Math.hypot(dx,dz);
+  if(dx*ux+dz*uz>0){
+   const free=max(0,d-1.09);
+   stride=min(stride*smooth(0,.56,free),free/max(.001,Math.hypot(ux,uz)));
+  }
+ }
+ const dx=ux*stride,dz=uz*stride;
  // Remember the last real approach for free walking onto the lookout.
  if(p.x<442&&p.x+dx>=442){autoUpper=isStreet();autoSide=s}
  const n=max(1,Math.ceil(stride/.09));
@@ -10940,6 +11335,28 @@ function balanceView(){
 
 // Move the lens, not the walker. The long axis of the shot follows
 // the actual planted foot, including turns and backward steps.
+// An intentional offer reveals the same coat, cap and umbrella seen in
+// a self fall. Track the two people, then return to the unmodified view.
+function frameAssistance(f){
+ const o=f.player,k=o.pull;
+ if(!k)return;
+ // The helper steps away from the eye. Blend between two safe camera
+ // positions, never swing an extended boom through the retaining wall.
+ const at=f.at,d=Math.hypot(o.x-at.x,o.z-at.z);
+ const cx=mix(at.x,o.x,.45),cz=mix(at.z,o.z,.45);
+ const seated=1-smooth(2.17,3.34,f.time),eye=at.y+1.36+.25*(1-seated);
+ const target=at.y+1.10-.205*seated;
+ const eyePos=camera.position;
+ eyePos.set(mix(eyePos.x,o.eyeX,k),mix(eyePos.y,eye,k),mix(eyePos.z,o.eyeZ,k));
+ const dx=cx-eyePos.x,dz=cz-eyePos.z,depth=Math.hypot(dx,dz);
+ const yaw=p.yaw+aimAngle(p.yaw,Math.atan2(dz,dx))*k;
+ const aim=Math.atan2(target-eyePos.y,depth);
+ camera.rotation.set(mix(camera.rotation.x,aim,k),-PI/2-yaw,camera.rotation.z*(1-k));
+ const height=max(3.02+.19*d+.68*smooth(1.14,2.56,d),(1.55+max(.84,d))/camera.aspect);
+ const lens=2*Math.tan(camera.fov*PI/360)*Math.hypot(depth,eyePos.y-target)/height;
+ camera.zoom=mix(camera.zoom,lens,k);
+}
+
 function frameSnowFall(f){
  const k=f.pull;
  if(k<=0)return;
@@ -11025,6 +11442,7 @@ function view(dt,steps){
   if(!shot){
    balanceView();watchUmbrella(dt);
    if(footing.fall&&!photoMode&&!birdLens)frameSnowFall(footing.fall);
+   else if(footing.incident?.player&&!photoMode&&!birdLens)frameAssistance(footing.incident);
   }
  }
  if(transition){
@@ -12696,7 +13114,7 @@ function makeSnow(){
   const roof=material.uniforms.snowRoof.value,u=walkerCover;
   roof.w=0;
   if(!cam||cam!==camera||!u.open||u.pull>.14||aerial||photoMode)return;
-  const f=footing.fall,h=handCanopy,r=h.radius*u.open;
+  const f=bodyView(),h=handCanopy,r=h.radius*u.open;
   if(f?.opacity&&f.grip){
    roof.set(f.grip.x+.984*f.axis.x,f.grip.y+.984*f.axis.y,f.grip.z+.984*f.axis.z,r);
   }else if(!f?.opacity){
@@ -12876,7 +13294,7 @@ function pressSnow(x,z,y,angle,side,scale,walker){
 function landInSnow(x,z,y,heading,side,scale,id){
  if(!pressSnow(x,z,y,heading,side,scale,id)||id!==-1)return;
  const g=footing;
- if(g.wait||g.slip||g.care<.55||snowfall.ground<.61||snowfall.deep<.23||
+ if(g.wait||g.slip||g.incident||g.care<.55||snowfall.ground<.61||snowfall.deep<.23||
     aerial||photoMode||birdLens||egretVisit?.stopped||transition||walkerCover.fight||
     p.level==='bank'&&(abs(z+2)<6.44||flightAt(x,z>0?1:-1,.52))||rainShelter(x,z,y)>.06)return;
  if(--g.safeSteps>0)return;
@@ -13817,7 +14235,7 @@ function makeGustRig(rim){
   canopy.quaternion.premultiply(camera.quaternion);
  }
  function update(enabled,t){
-  const u=walkerCover,f=u.flight,fall=footing.fall;
+  const u=walkerCover,f=u.flight,fall=bodyView();
   landing(f,enabled);
   canopy.layers.set(1);
   if(enabled&&fall?.opacity){
@@ -14093,9 +14511,9 @@ function makeWalkingUmbrella(){
   advanceWalkerCover(dt,p,ground(),enabled);
   const u=walkerCover;
   rig.update(enabled,t);
-  const back=footing.fall?.pull||0;
+  const back=bodyView()?.pull||0;
   shell.visible=u.open>.001&&u.pull<.57&&back<.256;
-  if(!shell.visible&&!rig.canopy.visible&&!(enabled&&footing.fall?.opacity)){powder.cloud.visible=false;return}
+  if(!shell.visible&&!rig.canopy.visible&&!(enabled&&bodyView()?.opacity)){powder.cloud.visible=false;return}
   const stride=reduced?0:walkPulse,side=reduced?0:u.side;
   const angle=clamp(p.pitch,-.73,.59);
   const tug=reduced?0:u.shake,jerk=sin(6.1*t+.34*cos(2.35*t))+.4*sin(13.97*t);
@@ -14527,6 +14945,10 @@ function createSoundscape(ctx){
    accent(t,448,.81,2.58*gain,.245,pan,bus,[.002,.044,122]);
    accent(t+.006,2520,1.11,1.08*gain,.167,pan,bus,[.004,.034,735]);
    accent(t+.058,946,1.17,.64*gain,.212,pan,bus,[.003,.048,325]);
+  }else if(kind==='crunch'){
+   const k=gain*smooth(.08,.54,snowfall.ground);
+   accent(t,1430,1.17,.083*k,.178,pan,bus);
+   accent(t+.014,452,.79,.077*k,.114,pan,bus);
   }else if(kind==='settle'){
    // A muted thump and a short brushing sound at ground contact.
    accent(t,268,.76,.77*gain,.253,pan,bus,[.006,.063,122]);
@@ -14866,7 +15288,7 @@ function updateScenePreset(){
  if(!locationKeys.includes(key))return;
  const parts=weatherFeed.active?[key,'now']:[key,lightKeys[period],seasonKeys[season.value]];
  if(calendar.mode!=='today')parts.push(calendar.mode);
- for(const k of options)if(['empty','audience','map','course','footprints','traffic','passers','umbrellas'].includes(k))parts.push(k);
+ for(const k of options)if(['empty','audience','map','course','footprints','traffic','passers','umbrellas','rescue'].includes(k))parts.push(k);
  if(!weatherFeed.active&&selectedWeather()!=='clear')parts.push(selectedWeather());
  if(wind.mode!=='auto')parts.push(wind.mode);
  if(options.at(-1)==='walk')parts.push('walk');
@@ -15266,6 +15688,13 @@ function applyViewLink(initializeStreet){
    place(waypoint(wide?194.4:191.83,4.46,true));
    p.yaw=wide?.176:.145;p.pitch=-.081;p.zoom=wide?1.41:1.04;manualLook=true;
   }
+  else if(key==='stones'&&parts.includes('rescue')){
+   // A view along the same oncoming lane. These are scheduled walkers,
+   // and the ordinary snow, footfall and right-of-way rules still apply.
+   const wide=camera.aspect>=.85;
+   place(waypoint(245.99,7.52,true));
+   p.yaw=-1.642;p.pitch=-.253;p.zoom=wide?1.01:.87;manualLook=true;
+  }
   else if(key==='stones'&&parts.includes('passers')){
    // Face the oncoming lane. The same people pass by on a normal walk.
    const snow=snowfall.requested;
@@ -15321,7 +15750,7 @@ addEventListener('hashchange',()=>{
 // point. Keep the scenery clear through short stops between steps.
 let sceneryHidden=false,wasWalking=false,showUntil=0,walkHintSeen=false;
 const watchingCourse=()=>auto&&travelKind==='course'&&!photoMode;
-const watchingWalk=()=>watchingCourse()||walkedByHand;
+const watchingWalk=()=>watchingCourse()||walkedByHand||!!footing.incident?.player;
 function showWalkControls(now=performance.now()){
  showUntil=now+5000;
  if(!sceneryHidden)return;
@@ -15594,7 +16023,22 @@ function birdActionMode(){
  if(meal.clear)return 'closer';
  return '';
 }
+function acceptOffer(){
+ if(!sceneSheet.hidden||!lendHand())return;
+ showUntil=0;wasWalking=true;tabKey=false;
+ hideWalkControls();syncBirdAction();wakeScene();
+}
 function syncBirdAction(){
+ const f=footing.incident,lend=$('lendHand');
+ const offer=!!f?.choice&&!f.player&&streetVisibility.people&&sceneSheet.hidden&&!photoMode&&!aerial;
+ if(lend.hidden===offer){
+  lend.hidden=!offer;
+  $('birdActions').toggleAttribute('data-lend',offer);
+ }
+ if(offer){
+  const left=clamp((f.window-f.age)/4.8,0,1);
+  $('offerArc').style.strokeDashoffset=String(Math.round(100*(1-left)));
+ }
  const button=$('birdAction'),mode=birdActionMode();
  const spare=$('spare'),available=offerSpare()&&sceneSheet.hidden;
  if(spare.hidden===available)spare.hidden=!available;
@@ -15602,7 +16046,7 @@ function syncBirdAction(){
  const show=here&&!photoMode&&sceneSheet.hidden&&!birdLens?.leg&&!duckMeal;
  const feed=$('duckFeed');
  if(feed.hidden===show)feed.hidden=!show;
- $('birdActions').toggleAttribute('data-near',available||here||mode==='egret'||nearPlazaFlock());
+ $('birdActions').toggleAttribute('data-near',offer||available||here||mode==='egret'||nearPlazaFlock());
  if(button.dataset.mode===mode)return;
  button.dataset.mode=mode;button.hidden=!mode;
  if(mode){
@@ -15648,6 +16092,7 @@ function feedMandarins(){
 $('spare').onclick=takeSpare;
 $('duckFeed').onclick=feedMandarins;
 $('birdAction').onclick=birdAction;
+$('lendHand').onclick=acceptOffer;
 
 const keys=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyQ','KeyE'];
 let tabKey=false;
@@ -15677,7 +16122,11 @@ addEventListener('keydown',e=>{
   return;
  }
  if(e.code==='KeyU'&&!e.repeat){takeSpare();return}
- if(e.code==='KeyF'&&!e.repeat){birdAction();return}
+ if(e.code==='KeyF'&&!e.repeat){
+  if(!$('lendHand').hidden)acceptOffer();
+  else if(!footing.incident?.player)birdAction();
+  return;
+ }
  if(e.code==='KeyG'&&!e.repeat){feedMandarins();return}
  if(e.code==='KeyP'&&!e.repeat){togglePhoto();return}
  if(e.code==='KeyT'&&!e.repeat){sceneMenu();return}
@@ -15831,7 +16280,7 @@ function frame(now){
   nextSeoulCheck=now+minuteMs-stamp%minuteMs;
  }
  const modal=$('postcard').open||$('guide').open||$('route').open;
- const moving=auto||footing.slip>0||stickID!==null||held.size||fingers.size||transition||skyTransition||now<recentInput||
+ const moving=auto||footing.slip>0||!!footing.incident||stickID!==null||held.size||fingers.size||transition||skyTransition||now<recentInput||
    (!reduced&&(birdLens&&!manualLook||fishing.flight||fishing.glide?.time>0||plazaBirds.meal||duckMeal||duckSwim.effort>.05||storm.age>0||hail.age>0||wind.typhoon>0||snowfall.age>0||clearing.light>0||
      season.value===1&&wind.pulse>.21)&&!wholeCourse);
  const interval=1000/(modal?12:moving?60:reduced?20:30);
