@@ -191,6 +191,7 @@ button:disabled{opacity:.58;cursor:progress}
 #weatherQuick [data-weather="clear"][aria-pressed=true]{background:#fff1c9;color:#83500a}
 #weatherQuick [data-weather="clear"][aria-pressed=true][data-cloudy=true]{background:#dfeaf3;color:#2e516d}
 #weatherQuick [data-weather="snow"][aria-pressed=true]{background:#365f9a}
+#weatherQuick [data-weather="blizzard"][aria-pressed=true]{background:#28477d;color:white}
 #weatherQuick [data-weather="hail"][aria-pressed=true]{background:#525985;color:white}
 #weatherQuick [aria-disabled=true]{color:#849097}
 #weatherQuick [aria-disabled=true]:hover{background:#edf2f6;color:#506579}
@@ -198,6 +199,8 @@ button:disabled{opacity:.58;cursor:progress}
 #windQuick b{white-space:nowrap}
 #windQuick [aria-pressed=true]{color:#006358;background:#d3f2e9}
 #windQuick [data-wind="gust"][aria-pressed=true]{background:#006f62;color:#fff}
+#windQuick [data-wind="typhoon"][aria-pressed=true]{color:white;background:#08485a}
+#conditions button{white-space:nowrap}
 #emptyStreet{width:100%;margin-top:13px;text-align:left;padding:10px 11px;justify-content:space-between;background:#eff3f1;border-radius:13px}
 #emptyStreet span{display:grid;gap:3px;font-size:14px}
 #emptyStreet small{color:#51666a;font-weight:520;font-size:12px}
@@ -409,21 +412,21 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
 }
 /* Keep every choice visible. The two groups wrap around the location
    button on narrow screens and stay out of the viewfinder on capture. */
-@media(max-width:1450px){
+@media(max-width:1660px){
  #climate button{padding-inline:8px;min-width:39px}
  #windQuick b{display:none}
 }
-@media(max-width:1388px){
+@media(max-width:1540px){
  #time{width:44px;padding:0}
  #time span,#time .caret{display:none}
  #climate button{padding-inline:7px;font-size:13px}
  #weatherQuick::before,#windQuick::before{margin:0 3px}
 }
-@media(max-width:1338px){
+@media(max-width:1460px){
  #place .divider{display:none}
  #local{position:absolute;left:1px;top:59px;background:var(--paper);box-shadow:var(--shade);white-space:nowrap;border-radius:20px;padding:6px 10px}
 }
-@media(max-width:1388px){
+@media(max-width:1540px){
  #climate{left:auto;right:calc(var(--gap) + 303px);transform:none}
  .photo #climate{right:calc(var(--gap) + 55px)}
 }
@@ -439,8 +442,8 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  .photo #climate{top:var(--top);right:calc(var(--gap) + 54px)}
  .photo #weatherMenu{top:calc(var(--top) + 58px)}
 }
-@media(min-width:836px) and (max-width:903px){
- #climate button{padding-inline:5px;min-width:36px;gap:4px}
+@media(min-width:836px) and (max-width:1030px),(min-width:1155px) and (max-width:1280px){
+ #climate button{padding-inline:4px;min-width:34px;gap:3px}
  #climate svg{width:17px}
 }
 @media(max-width:835px){
@@ -474,15 +477,12 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  #status{font-size:12px}
 }
 @media(max-width:497px){
- #conditions{align-self:stretch;justify-content:space-evenly}
- #conditions [role=group],#conditions button{flex:1 0 auto}
  #climate button{padding-inline:5px}
  #climate .seasons button{padding-inline:6px;min-width:36px}
  #climate .seasons{margin-right:44px}
  #local{max-width:calc(100vw - 263px)}
  #location{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #windQuick span{margin:0 2px}
- #climate #weatherQuick [data-weather="clear"]{min-width:51px}
 }
 @media(max-width:380px){
  #time{width:32px}
@@ -491,7 +491,6 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  #local{max-width:calc(100vw - 225px);padding-inline:7px}
  #climate button{min-width:32px;padding-inline:3px;font-size:12.5px}
  #climate svg{width:16px;height:16px}
- #climate #weatherQuick [data-weather="clear"]{min-width:44px}
 }
 @media(max-width:359px){
  #local svg:first-child{display:none}
@@ -540,33 +539,41 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
 }
 @media(max-height:540px) and (min-width:1155px){#climate{top:var(--top);height:44px}}
 @media(max-width:442px){
- #climate #conditions button{padding-inline:3px;min-width:34px;gap:3px}
- #climate #conditions svg{width:16px}
  #location{font-size:12px}
  #local{padding-inline:7px}
-}
-@media(max-width:388px){
- #climate #conditions button{padding-inline:2px;min-width:31px;font-size:12.5px;gap:2px}
- #climate #conditions svg{width:15px}
-}
-@media(max-width:361px),(max-height:540px) and (min-width:530px) and (max-width:611px){
- #weatherQuick svg{display:none}
- #climate #weatherQuick [data-weather="clear"]{min-width:34px}
 }
 @media(max-width:331px){
  :root{--gap:8px}
  #place{padding-inline:7px}
- #place h1 span,#weatherQuick svg{display:none}
+ #place h1 span{display:none}
  #climate [role=group]{gap:0}
- #windQuick span{display:none}
- #climate #conditions button{min-width:30px}
- #climate #weatherQuick [data-weather="clear"]{min-width:31px}
- #windQuick::before{margin-inline:2px}
  #dock{padding-inline:4px}
  #dock button{gap:5px;padding-inline:5px}
  #dock #auto{min-width:92px;padding-inline:7px}
  #dock #restart{width:34px}
  #dock .divider{margin-inline:1px}
+}
+/* Keep both controls visible on small screens, using text for the weather. */
+@media(min-width:836px) and (max-width:929px),(max-width:529px),(max-height:540px) and (max-width:835px){
+ #weatherQuick svg{display:none}
+}
+@media(min-width:530px) and (max-width:645px) and (min-height:541px){
+ #climate #conditions button{padding-inline:5px;min-width:35px;gap:3px}
+ #conditions svg{width:16px}
+}
+@media(max-width:529px){
+ #conditions{align-self:stretch;justify-content:space-evenly}
+ #conditions [role=group],#conditions button{flex:1 0 auto}
+ #climate #conditions button{padding-inline:3px;min-width:28px}
+}
+@media(max-width:394px),(max-height:540px) and (min-width:530px) and (max-width:671px){
+ #windQuick span{display:none}
+ #climate #conditions button{padding-inline:2px;min-width:26px;font-size:12.5px}
+ #windQuick::before{margin-inline:3px}
+}
+@media(max-width:352px),(max-height:540px) and (min-width:530px) and (max-width:560px){
+ #climate #conditions [role=group]{gap:0}
+ #climate #conditions button{padding-inline:1px;min-width:24px;font-size:12px}
 }
 #birdActions{position:fixed;left:50%;translate:-50% 0;bottom:calc(var(--bottom) + 74px);
  display:flex;gap:8px;align-items:center}
@@ -621,6 +628,7 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  <symbol id="wind" viewBox="0 0 24 24"><path d="M2 8h9a3 3 0 1 0-3-3M4 12h16a2.5 2.5 0 1 0-2.5-2.5M2 16h11a3 3 0 1 1-3 3"/></symbol>
  <symbol id="fine" viewBox="0 0 24 24"><path d="M3 20h18M3.5 15h17M12 3v2M2 11h2m16 0h2M5 5l1.4 1.4m11.2 0L19 5M7 15a5.4 5.4 0 1 1 10 0"/></symbol>
  <symbol id="rain" viewBox="0 0 24 24"><path d="M6 14a4 4 0 0 1-.1-8 6.2 6.2 0 0 1 11.8 1A3.6 3.6 0 1 1 18 14ZM8 17l-1 3m6-3-1.5 4.5M18 17l-1 3"/></symbol>
+ <symbol id="blizzard" viewBox="0 0 24 24"><path d="M3 10a4 4 0 0 1 4.3-4A5.7 5.7 0 0 1 18 7a3.5 3.5 0 1 1 .6 7H17M2 14h10m-7 4h14m-9 4h5M8 12l-4 9m13-9-4 9"/></symbol>
  <symbol id="snow" viewBox="0 0 24 24"><path d="M12 1.5v21m-3-19 3 3 3-3m-6 17 3-3 3 3M3 6.8l18 10.4M3 17.2 21 6.8M3.1 10.5l4.1-1.3L6.3 5m11.4 14-.9-4.2 4.1-1.3M6.3 19l.9-4.2-4.1-1.3M20.9 10.5l-4.1-1.3.9-4.2"/></symbol>
  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.5 13A9 9 0 0 1 11 3a9.2 9.2 0 1 0 9.5 10Z"/></symbol>
  <symbol id="dawn" viewBox="0 0 24 24"><path d="M13 3a7.5 7.5 0 0 0 7 10.5A8.4 8.4 0 0 1 4.5 10 8.2 8.2 0 0 1 13 3ZM2 19h20M6 22h12M18 3v5m-2.5-2.5h5"/></symbol>
@@ -689,6 +697,7 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
    <button data-weather="clear" aria-label="맑음" aria-pressed="true" title="맑음"><svg aria-hidden="true"><use id="clearIcon" href="#fine"/></svg><span id="clearLabel">맑음</span></button>
    <button data-weather="rain" aria-label="비" aria-pressed="false" title="비 켜기"><svg aria-hidden="true"><use href="#rain"/></svg>비</button>
    <button data-weather="snow" aria-label="눈" aria-pressed="false" aria-disabled="true" title="겨울에만 눈을 켤 수 있어요"><svg aria-hidden="true"><use href="#snow"/></svg>눈</button>
+   <button data-weather="blizzard" aria-label="폭설" aria-pressed="false" aria-disabled="true" title="겨울에만 폭설을 켤 수 있어요"><svg aria-hidden="true"><use href="#blizzard"/></svg>폭설</button>
    <button data-weather="hail" aria-label="우박" aria-pressed="false" title="우박 켜기"><svg aria-hidden="true"><use href="#hail"/></svg>우박</button>
   </div>
   <div id="windQuick" role="group" aria-label="바람">
@@ -697,6 +706,7 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
    <button data-wind="calm" aria-pressed="false" title="잔잔한 바람">잔잔</button>
    <button data-wind="breeze" aria-pressed="false" aria-label="산들바람" title="산들바람">산들</button>
    <button data-wind="gust" aria-pressed="false" title="강풍">강풍</button>
+   <button data-wind="typhoon" aria-pressed="false" title="태풍급 바람">태풍급</button>
   </div>
  </div>
 </div>
@@ -778,7 +788,7 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
   <dt>사진 모드</dt><dd>카메라 · P</dd>
  </dl>
  <p>자동 산책을 시작하면 지도와 버튼이 사라져요. 화면을 누르면 메뉴가 5초간 나타나고, 드래그하면 걸으면서 주위를 둘러볼 수 있어요. 잠시 멈추려면 메뉴에서 <b>일시정지</b>를 누르세요.</p>
- <p>상단에서 계절과 날씨를 고르세요. <b>맑음</b>을 누르거나 켜진 날씨를 다시 누르면 비, 눈, 우박이 그쳐요. 눈은 겨울에만 내려요.</p>
+ <p>상단에서 계절과 날씨를 고르세요. <b>맑음</b>을 누르거나 켜진 날씨를 다시 누르면 비와 눈, 우박이 그쳐요. 겨울에는 <b>눈</b>과 <b>폭설</b>을 고를 수 있어요.</p>
  <p>처음에는 서울의 계절과 시간대, 청계천 주변 날씨가 적용돼요. 직접 바꾸면 선택한 풍경이 유지돼요. <b>풍경 설정</b>에서 <b>현재 적용</b>을 누르면 산책하던 자리에서 지금의 서울로 돌아와요.</p>
  <p>평일에는 새벽에 한산하던 길이 아침과 저녁에 출퇴근 인파로 붐벼요. 점심에는 커피를 들고 나란히 걷는 직장인들을 만나 보세요. 밤이 깊어지면 사람과 차가 하나둘 줄어요. <b>밤</b>을 직접 고르면 약 2분 동안 그 변화를 볼 수 있어요.</p>
  <p>주말과 공휴일에는 출퇴근길이 한산해지고, 낮에는 가족과 연인, 관광객이 함께 걸어요. <b>거리 분위기</b>에서 평일·주말·공휴일을 골라 보세요. <b>오늘</b>을 누르면 시간대와 날씨는 그대로 두고 서울 날짜에 맞춰요.</p>
@@ -789,6 +799,7 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  <p>비가 오면 내 우산이 펼쳐져요. <b>환경음</b>을 켜고 우산을 두드리는 빗소리가 다리 아래에서 잦아드는 걸 들어 보세요. 비가 거세지면 가끔 번개가 치고 몇 초 뒤에 천둥이 울려요.</p>
  <p>산책로에 물이 고이면 <b>물웅덩이</b>를 눌러 그쪽으로 걸어 보세요. 나와 지나가는 사람들의 발밑에서 물이 튀고 첨벙 소리가 나요. 비가 그치면 얕은 곳부터 천천히 말라요.</p>
  <p>우산을 챙긴 사람은 계속 걷고, 나머지는 비를 피해 뛰어가요. 비가 그치면 우산을 접고, 비를 피했던 사람들도 하나둘 돌아와요. 낮에는 무지개가, 밤에는 은은한 달무지개가 떠요.</p>
+ <p><b>태풍급</b>을 누르면 돌풍이 몰아치며 물결에 흰 거품이 일어요. 겨울에 <b>폭설</b>과 함께 켜면 눈보라가 산책로를 휩쓸고, 발자국도 금세 눈에 묻혀요.</p>
  <p>눈은 지붕과 나뭇가지, 산책로에 쌓여요. 눈길을 걷다 뒤를 돌아보세요. 내 발자국과 지나가는 사람들의 발자국이 새 눈에 조금씩 덮여요. 맑아지면 눈이 천천히 녹아요.</p>
  <p>맑은 낮에 모전교 앞에서 백대리를 만날 수 있어요. 누군가 너무 가까이 다가가면 물을 차고 날아올라 조금 떨어진 곳에 내려앉아요. 자동 산책 중에는 잠시 멈춰 사냥을 가까이서 보고, 물고기를 삼키면 다시 걸어요.</p>
  <p><b>계속 걷기</b>를 누르면 목적지까지 이어서 걸어요. 광교에서 <b>돌아가기</b>를 누르면 소라탑 쪽으로 걸어옵니다.</p>
@@ -930,7 +941,8 @@ const harshWeather=()=>storm.requested||hail.requested;
 const shelterTime=()=>max(storm.age,hail.age>1.32?hail.age+2.25:0);
 // Snow is a winter weather choice. The three depths are stored
 // separately from the falling flakes, so a change of weather keeps the pack.
-const snowfall={requested:false,thaw:false,age:0,cloud:0,rate:0,ground:0,trees:0,roofs:0,burial:0,clock:0};
+const snowfall={requested:false,heavy:false,thaw:false,age:0,cloud:0,rate:0,
+ buildup:0,whiteout:0,deep:0,ground:0,trees:0,roofs:0,burial:0,clock:0};
 const leafSnowCover=.07;
 function advanceSnow(dt){
  const n=snowfall;
@@ -938,8 +950,13 @@ function advanceSnow(dt){
  n.age=clamp(n.age+dt*(n.requested?1:harshWeather()?-3.1:-1.82),0,8.5);
  n.cloud=smooth(0,4.7,n.age);
  n.rate=(.29*smooth(.62,3.2,n.age)+.71*smooth(2.6,8.45,n.age))*(1-.92*max(storm.rain,hail.rate))*liveSky.snow;
+ // Both intensities share the same falling flakes. Add a denser curtain
+ // over the existing fall, keeping the old tracks and the clock intact.
+ n.buildup=n.age?clamp(n.buildup+dt*(n.heavy?.32:-.4),0,1):0;
+ n.whiteout=n.rate*smooth(0,1,n.buildup);
+ const fall=dt*n.rate*(1+2.25*n.whiteout);
  // Tree crowns catch the first flakes. Stone holds heat and covers last.
- const deposit=n.requested?n.rate*dt:0;
+ const deposit=n.requested?fall:0;
  // Clear winter days keep the snowpack. A switch to a different season
  // fades even a full layer over two seconds so the new paths are usable.
  const melt=n.requested?0:dt*(n.thaw?.5:storm.requested?.105+.18*storm.rain:.032*(1-n.rate));
@@ -947,8 +964,9 @@ function advanceSnow(dt){
  n.trees=clamp(n.trees+.052*deposit-1.48*melt,0,1);
  n.roofs=clamp(n.roofs+.065*deposit-1.23*melt,0,1);
  // Continue burying old shoe prints even after the visible snow saturates.
- n.burial+=dt*n.rate+33*melt;
- if(n.age)n.clock+=dt;
+ n.deep=clamp(n.deep+.031*n.whiteout*deposit-1.6*melt,0,n.ground);
+ n.burial+=fall+33*melt;
+ if(n.age)n.clock+=dt*(1+.39*n.whiteout);
  else n.clock=0;
 }
 // The last drops disappear well before the pavement dries and the bow
@@ -1060,14 +1078,18 @@ function advanceLightning(dt,yaw,aspect,soft,random=Math.random){
 // Wind has its own clock. A passing gust drives both the canopy movement
 // and the release of real leaves. Camera speed and the audio clock never
 // change the wind or rewind the horizontal travel of precipitation.
-const windModes=['auto','calm','breeze','gust'];
+const windModes=['auto','calm','breeze','gust','typhoon'];
 const wind={mode:'auto',season:-1,clock:0,delay:1.5,age:9,cycle:0,
- force:0,pulse:0,x:0,z:0,driftX:0,driftZ:0,snowX:0,snowZ:0};
+ force:0,pulse:0,x:0,z:0,driftX:0,driftZ:0,snowX:0,snowZ:0,
+ rise:0,typhoon:0,crest:0,sweepX:0,sweepZ:0,startX:0,startZ:0,startForce:0};
 function selectWind(mode){
  if(!windModes.includes(mode))return;
- if(wind.mode!==mode||mode==='gust'){
+ if(wind.mode!==mode||mode==='gust'||mode==='typhoon'){
+  if(mode==='typhoon'&&wind.mode!==mode){
+   wind.startX=wind.x;wind.startZ=wind.z;wind.startForce=wind.force;
+  }
   wind.mode=mode;wind.age=9;
-  wind.delay=mode==='gust'?.05:mode==='auto'?1.4:.55;
+  wind.delay=mode==='typhoon'?.92:mode==='gust'?.05:mode==='auto'?1.4:.55;
  }
 }
 function advanceWind(dt,s){
@@ -1077,12 +1099,12 @@ function advanceWind(dt,s){
   if((s===1||s===2)&&w.mode!=='calm')w.delay=min(w.delay,w.mode==='gust'?.05:1.32);
  }
  w.clock+=dt;w.age+=dt;
- const t=w.clock,strong=w.mode==='gust',automatic=w.mode==='auto';
+ const t=w.clock,violent=w.mode==='typhoon',strong=w.mode==='gust',automatic=w.mode==='auto';
  // Keep the steady wind, but save the first seasonal gust for bare stone.
  if(w.mode!=='calm'&&!((s===1||s===2)&&snowfall.ground>leafSnowCover)&&(w.delay-=dt)<=0){
   w.cycle++;w.age=-w.delay;
   const shift=.5+.5*sin(w.cycle*13.53+.62*cos(w.cycle*1.47));
-  w.delay+=(strong?5.25+2.8*shift:automatic?9.1+7.2*shift:11.1+6.5*shift);
+  w.delay+=(violent?3.45+1.47*shift:strong?5.25+2.8*shift:automatic?9.1+7.2*shift:11.1+6.5*shift);
  }
  const gust=windowPulse(w.age,.01,.72,1.31,3.86);
  const breath=.84+.094*sin(1.15*t)+.065*sin(2.51*t+.66);
@@ -1097,11 +1119,38 @@ function advanceWind(dt,s){
  // south is +z along this reach of the stream.
  if(local)power=clamp(local.breeze*breath+.55*pulse,0,1.1);
  const angle=local?local.angle+.15*sin(.26*t):-.53+.56*sin(.26*t)+.19*cos(.81*t);
- const dx=mix(7.6*power*cos(angle),storm.vx,local?0:rain);
- const dz=mix(7.6*power*sin(angle),storm.vz,local?0:rain);
+ let drift=7.6*power;
+ if(local){
+  // Above the old animation limit, preserve the measured bearing and
+  // blend up to the reported gust rather than the preset's vector.
+  const observed=min(29,mix(local.speed*(.93+.07*breath),local.peak,gust));
+  const high=smooth(7.6,11,observed);
+  drift=mix(drift,observed,high);
+  power=mix(power,min(1.87,.64+.043*observed),high);
+ }
+ const dx=mix(drift*cos(angle),storm.vx,local?0:rain);
+ const dz=mix(drift*sin(angle),storm.vz,local?0:rain);
+ // Resolve the speed in metres per second separately from the bounded
+ // animation strength. A gust can change direction without a jump in
+ // the integrated particle positions or a reset of the rain clock.
+ w.rise=clamp(w.rise+dt*(violent?.38:-.44),0,1);
+ const gale=smooth(0,1,w.rise);
+ let vx=dx,vz=dz,burst=pulse;
+ if(gale>0){
+  const squall=.82*gust+.09*(1+sin(2.48*t+.63*sin(.81*t)));
+  const heading=-.84+.49*sin(.53*t)+.19*cos(1.54*t+.57*sin(t));
+  const speed=16.9+9.8*squall+1.27*sin(t*3.37);
+  vx=mix(violent?w.startX:dx,speed*cos(heading),gale);
+  vz=mix(violent?w.startZ:dz,speed*sin(heading),gale);
+  power=mix(violent?w.startForce:power,1.32+.55*squall,gale);
+  burst=mix(pulse,squall,gale);
+ }
  const rate=1-Math.exp(-dt*5.8);
- w.force=mix(w.force,power,rate);w.pulse=mix(w.pulse,pulse,rate);
- w.x=mix(w.x,dx,rate);w.z=mix(w.z,dz,rate);
+ w.force=mix(w.force,power,rate);w.pulse=mix(w.pulse,burst,rate);
+ w.x=mix(w.x,vx,rate);w.z=mix(w.z,vz,rate);
+ w.typhoon=max(gale,smooth(10,18,Math.hypot(w.x,w.z)));
+ w.crest=w.typhoon*w.pulse;
+ w.sweepX+=w.x*dt;w.sweepZ+=w.z*dt;
  if(storm.age){w.driftX+=w.x*dt;w.driftZ+=w.z*dt}
  else w.driftX=w.driftZ=0;
  if(snowfall.age){w.snowX+=w.x*dt*.59;w.snowZ+=w.z*dt*.59}
@@ -1133,6 +1182,7 @@ const weatherUniforms={
  waterTable:{value:0},
  rainState:{value:new T.Vector4(0,0,0,0)},
  snowState:{value:new T.Vector4(0,0,0,0)},snowAir:{value:new T.Vector2()},
+ severe:{value:new T.Vector4()},windTravel:{value:new T.Vector2()},
  sunbreak:{value:new T.Vector4(1,0,0,0)},bowTop:{value:clearing.top},
  flash:{value:new T.Vector4(1,0,0,0)},
  drift:{value:new V()},velocity:{value:new V()},windState:{value:new T.Vector4()}
@@ -1145,6 +1195,8 @@ function updateWeather(dt,seasonID=0){
  weatherUniforms.rainState.value.set(max(s.cloud,liveSky.cloud,.84*n.cloud),s.rain,s.wet,s.wind);
  weatherUniforms.snowState.value.set(n.cloud,n.ground,n.trees,n.roofs);
  weatherUniforms.snowAir.value.set(n.clock,n.rate);
+ weatherUniforms.severe.value.set(n.whiteout,n.deep,wind.typhoon,wind.crest);
+ weatherUniforms.windTravel.value.set(wind.sweepX,wind.sweepZ);
  const c=clearing;
  weatherUniforms.sunbreak.value.set(cos(c.angle),sin(c.angle),c.light,c.bow);
  weatherUniforms.bowTop.value=c.top;
@@ -1273,7 +1325,8 @@ const sky=new T.Mesh(new T.SphereGeometry(805,32,20),new T.ShaderMaterial({
  vertexShader:`varying vec3 v;void main(){v=position;
  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
  fragmentShader:`varying vec3 v;uniform vec3 zenith,edge,cloud,sunDir,drift;uniform float t,twilight,evening;
- uniform vec4 rainState,flash,snowState;
+ uniform vec4 rainState,flash,snowState,severe;
+ uniform vec2 windTravel;
  uniform sampler2D grain,boltMap;
  ${shaftGLSL}
  ${spectrumGLSL}
@@ -1291,7 +1344,7 @@ const sky=new T.Mesh(new T.SphereGeometry(805,32,20),new T.ShaderMaterial({
  void main(){
    vec3 d=normalize(v);float h=max(d.y,0.);
    float l=max(0.,dot(sunDir,d));
-   vec2 p=d.xz*vec2(2.7,3.85)/(h+.076)+t*vec2(.009,.002);
+   vec2 p=d.xz*vec2(2.7,3.85)/(h+.076)+t*vec2(.009,.002)-windTravel*.0056;
    float f=cloudNoise(p),thin=cloudNoise(p*vec2(.84,2.6)+vec2(9.));
    float c=smoothstep(.50,.67,f+.13*(thin-.52))*smoothstep(.025,.21,h);
    float shift=pow(h,.58);
@@ -1316,8 +1369,8 @@ const sky=new T.Mesh(new T.SphereGeometry(805,32,20),new T.ShaderMaterial({
    }
    if(rainState.x>.001){
     // Two cloud decks slide past one another as the last gaps close.
-    vec2 low=d.xz*vec2(3.3,4.5)/(h+.17)-drift.xz*.026;
-    float folds=cloudNoise(low)+.43*(cloudNoise(low*2.13+drift.xz*.022)-.5);
+    vec2 low=d.xz*vec2(3.3,4.5)/(h+.17)-windTravel*.018;
+    float folds=cloudNoise(low)+.43*(cloudNoise(low*2.13+windTravel*.013)-.5);
     float mass=smoothstep(.23,.76,folds);
     vec3 bank=mix(zenith*.54,cloud,1.-mass);
     bank*=.86+.24*thin+.32*pow(l,3.)*(1.-rainState.y);
@@ -1344,6 +1397,9 @@ const sky=new T.Mesh(new T.SphereGeometry(805,32,20),new T.ShaderMaterial({
      }
     }
    }
+   // Near the horizon the same ice haze hides cloud gaps and the
+   // outlines of distant buildings instead of leaving a hard seam.
+   col=mix(col,edge,severe.x*(.978-.62*smoothstep(.19,.77,h)));
    if(reveal>0.){
     vec3 gold=beamColor(twilight,evening);
     float beam=shafts(xy,gap,t);
@@ -1495,7 +1551,7 @@ const wetSurface=`
 const sceneGLSL=`
  uniform sampler2D noiseMap;
  uniform float walkTime,nightMix,sunsetMix,weather;
- uniform vec4 rainState,snowState;
+ uniform vec4 rainState,snowState,severe;
  ${shaftGLSL}
  varying vec3 vWalkWorld;
  float satur(float q){return clamp(q,0.,1.);}
@@ -1564,6 +1620,7 @@ const snowSurfaceGLSL=`
   }
   float cover=(.13+.86*smoothstep(.01,.796,depth))*smoothstep(0.,.135,packDepth);
   if(road)cover*=.63;
+  if(paving)cover=mix(cover,1.,severe.y*.93);
   float light=dot(base,vec3(.23,.67,.10));
   vec3 color=mix(vec3(.48,.595,.762),vec3(.92,.963,1.),smoothstep(.012,.54,light));
   color=mix(color,color*vec3(1.09,.87,.81),sunsetMix*.78);
@@ -1572,6 +1629,11 @@ const snowSurfaceGLSL=`
   float glint=smoothstep(.84,1.,ice)*smoothstep(.4,.95,clump);
   color*=broad+.053*(clump-.5)+.075*(ice-.5)+.115*glint;
   if(roof)color*=.958+.061*driftNoise.b;
+  if(paving&&severe.y>.001){
+   // Elongated ridges stay on the ground after the airborne spray ebbs.
+   float ridge=texture2D(noiseMap,vec2(uv.x+.63*uv.y,uv.y)*vec2(.026,.004)).r;
+   color*=1.+severe.y*(.116*(ridge-.5)+.079*(powder-.5)-.052*(1.-verge));
+  }
   if(paving&&wetStamps==0.&&printWindow.z>0.&&w.y<.41){
    // The mask is projected in metres, so prints follow every sloping
    // paving slab and cannot float over the creek or paint vertical faces.
@@ -1597,7 +1659,7 @@ function paintMaterial(mat,name,frag='',uniforms={},shared='',deform=''){
   const catchSnow=paving||roof||road||['vault','outside','shoalStone','shell','parasol','bark'].includes(name);
   if(ground)Object.assign(shader.uniforms,{wetImage:wetMirror,wetProjection:{value:mirrorUV},
    wetPlane:pondHeight,wetVisible:mirrorAvailable,wetSky:skyUniforms.edge},puddles.uniforms);
-  shader.vertexShader='varying vec3 vWalkWorld;uniform float walkTime;uniform vec4 rainState,snowState,windState;uniform vec3 velocity;\n'+shader.vertexShader
+  shader.vertexShader='varying vec3 vWalkWorld;uniform float walkTime;uniform vec4 rainState,snowState,windState,severe;uniform vec3 velocity;\n'+shader.vertexShader
    .replace('#include <begin_vertex>','#include <begin_vertex>\n'+deform)
    .replace('#include <project_vertex>',`
     vec4 locus=vec4(transformed,1.);
@@ -2298,15 +2360,15 @@ function updateMirror(t,force=false){
  const prev=renderer.getRenderTarget();
  waterMeshes.forEach(m=>m.visible=false);
  // Never sample a texture while it is attached to the render target.
- const raining=rainField.visible,snowing=snowField.visible,hailing=hailField.group.visible;
+ const raining=rainField.visible,snowing=snowField.visible,hailing=hailField.group.visible,blowing=windSpray.visible;
  wetMirror.value=null;rainField.visible=false;mirrorAvailable.value=0;
- snowField.visible=hailField.group.visible=false;
+ snowField.visible=hailField.group.visible=windSpray.visible=false;
  sky.position.copy(mirrorView.position);
  renderer.setRenderTarget(mirrorTarget);
  renderer.render(scene,mirrorView);
  renderer.setRenderTarget(prev);
  wetMirror.value=mirrorTarget.texture;rainField.visible=raining;mirrorAvailable.value=1;
- snowField.visible=snowing;hailField.group.visible=hailing;
+ snowField.visible=snowing;hailField.group.visible=hailing;windSpray.visible=blowing;
  sky.position.copy(pos);
  waterMeshes.forEach(m=>m.visible=true);
 }
@@ -2837,7 +2899,9 @@ const waterMat=new T.ShaderMaterial({
   uniform sampler2D mirror,waves,bed,grain;
   uniform mat4 mirrorUV;
    uniform vec3 sunDir,edge,zenith,accent;
-   uniform vec4 windState;
+   uniform vec4 windState,severe;
+   uniform vec2 windTravel;
+   uniform vec3 velocity;
   uniform vec4 strikeWake,glideWake;
   uniform vec3 egretFeet;
   uniform vec4 mandarinWake[2],mandarinTrail[2],mandarinSip[2];
@@ -2873,6 +2937,20 @@ const waterMat=new T.ShaderMaterial({
    float access=exposed(p);
    choppy+=access*windState.x*.67;
    slope*=1.+.64*windState.x*access;
+   // Short breaking waves run across the current, damping in the
+   // lee of a bridge. Integrated travel keeps the crests continuous
+   // as the wind veers.
+   float froth=0.;
+   if(severe.z>.001&&access>0.&&nearWeight>0.){
+    vec2 heading=velocity.xz/max(.01,length(velocity.xz));
+    vec2 driven=st-windTravel*.119;
+    vec3 chop=texture2D(waves,driven*vec2(.18,.25)+.019*a.rg).rgb;
+    float lee=access*nearWeight*smoothstep(.05,1.15,edgeDist);
+    float crest=smoothstep(.56,.8,chop.b+.19*(chop.y-.5)+.17*(b.z-.5));
+    float breaking=(.55*severe.z+.45*severe.w)*lee;
+    slope+=breaking*((chop.xy-.5)*1.18+heading*(.46-1.05*crest));
+    froth=breaking*crest*(.24+.69*smoothstep(.26,.82,a.y*b.z+.48*b.x));
+   }
    if(rainState.y>.001){
     if(distanceEye<28.&&access>.01){
      vec3 hits=rainHit(st*1.04,t,rainState.y,grain)
@@ -3036,7 +3114,7 @@ const waterMat=new T.ShaderMaterial({
    col+=vec3(.9,1.,.98)*sheen*(.5+.4*smoothstep(.15,.47,facing))*(1.-evening*.92)*(1.-.87*rainState.x);
    float lip=step(95.,p.x)*exp(-abs(p.x-95.35)*1.41)+.46*exp(-abs(p.x-88.35)*2.);
    float foam=smoothstep(.41,.83,b.y*.52+a.x*.28+c.z*.2)*clamp(lip*2.7+.38*choppy,0.,1.);
-   foam+=wake*.48+strikeFoam;foam+=.46*(1.-smoothstep(.04,.25,edgeDist))*a.y;
+   foam+=wake*.48+strikeFoam+froth;foam+=.46*(1.-smoothstep(.04,.25,edgeDist))*a.y;
    col=mix(col,mix(vec3(.81,.96,1.),vec3(.12,.41,.76),evening),sat(foam));
    float bead=length(vec2(mod(p.x-2.+2.5,5.)-2.5,p.z+2.));
    float shimmer=.82+1.1*slope.x;
@@ -3672,8 +3750,11 @@ function plantMaterial(map,kind,cutoff=.42){
    if(windState.x>.001){
     float sweep=.79+.21*sin(walkTime*4.7+.33*center.x-.62*center.z);
     float whip=sin(walkTime*8.7+dot(center.xz,vec2(1.71,2.8)));
-    vec3 force=vec3(velocity.x,0.,velocity.z)*(.09*sweep+.021*whip);
-    force.y=-.12*windState.x;
+    float shiver=severe.w*sin(walkTime*14.2+.58*center.x+center.z);
+    vec3 force=vec3(velocity.x,0.,velocity.z)*(.09*sweep+.021*whip+.012*shiver);
+    // Limit the bend before it would pull a crown away from its trunk.
+    force*=min(1.,1.77/max(.01,length(force)));
+    force.y=-.12*windState.x-.21*severe.z+.079*shiver;
     vec3 local=vec3(dot(force,normalize(instanceMatrix[0].xyz)),dot(force,normalize(instanceMatrix[1].xyz)),dot(force,normalize(instanceMatrix[2].xyz)));
     transformed+=local*(${wave})*(${wave})*${kind===2?'.53':kind===1?'.52':kind===3?'.32':'.18'};
    }
@@ -4791,10 +4872,10 @@ function drawUmbrella(o,t,dist,lean,shoulder,walking,coat,rig){
   segment3(sleeves,coat?shirt:o.skin,ex,ey,ez,x,y,z,coat?.064:.05);
   ell(o.skin,x,y,z,.052,.063,.048);
  }
- // Turn gently into the wind without swivelling the grip.
+ // Limit the lean to keep the rim off the head even in a crosswind.
  const dx=cos(o.facing),dz=sin(o.facing);
- const pitch=.159-.49*arc+.023*swing+.013*sin(1.77*t+o.id)+.012*(wind.x*dx+wind.z*dz);
- const roll=-.12*(1-arc)*s+.011*(wind.x*dz-wind.z*dx)+.017*sin(2.24*t+o.id)+u.tilt;
+ const pitch=.159-.49*arc+.023*swing+.013*sin(1.77*t+o.id)+.012*clamp(wind.x*dx+wind.z*dz,-10,10);
+ const roll=-.12*(1-arc)*s+.011*clamp(wind.x*dz-wind.z*dx,-10,10)+.017*sin(2.24*t+o.id)+u.tilt;
  shaftAngles.set(mix(.11*s,s*max(-.18,s*roll),lift)+.13*s*reach,0,mix(-PI+.074+.21*swing,pitch,lift));
  placeUmbrella(o,t,dist,x,y,z);
 }
@@ -8824,7 +8905,7 @@ const snowSky=[
  [0x364665,0x132343,0x526785,0xaac9f4,0x9fa9c5,0xffdfb6,0x435e86]
 ].map(colors=>colors.map(c=>new T.Color(c)));
 const breakTone=new T.Color(),sunTone=new T.Color(0xffe29b),goldTone=new T.Color(0xffab5d),moonTone=new T.Color(0x97c6ff);
-let lastCloud=-1,lastRain=-1,lastGlow=0,lastSunbreak=0,lastSnow=-1,lastWinterRange=0,lastMist=-1;
+let lastCloud=-1,lastRain=-1,lastGlow=0,lastSunbreak=0,lastSnow=-1,lastWinterRange=0,lastMist=-1,lastVeil=-1;
 function lighting(gradual=false){
  const t=themes[period],tones=[t[0],t[1],t[2],t[3],t[4],t[6],t[10]].map(c=>new T.Color(c));
  const fog=t[8]*(wholeCourse?.126:aerial?.62:1),strength=t[7],level=t[5];
@@ -8854,9 +8935,11 @@ function updateLighting(dt){
  const glow=lightning.glow*(wholeCourse?.26:aerial?.59:1);
  const beam=clearing.light*(wholeCourse?.21:aerial?.57:1);
  const winterRange=aerial&&!wholeCourse&&season.value===3?radius:0;
+ const veil=wholeCourse?0:(aerial?.34:1)*(reduced?.68:1)*
+  (snowfall.whiteout*(.028+.009*wind.typhoon+.006*wind.crest)+.006*wind.typhoon*rain);
  if(!skyTransition&&lastCloud===cloud&&lastRain===rain&&lastGlow===glow&&lastSunbreak===beam&&
-    lastSnow===flakes&&lastWinterRange===winterRange&&lastMist===liveSky.haze)return;
- lastWinterRange=winterRange;lastMist=liveSky.haze;
+    lastSnow===flakes&&lastVeil===veil&&lastWinterRange===winterRange&&lastMist===liveSky.haze)return;
+ lastWinterRange=winterRange;lastMist=liveSky.haze;lastVeil=veil;
  if(lastGlow!==glow){
   // The reflection pass normally reuses frames at rest. Refresh it at
   // the leading and trailing edges of the flash, even for a still camera.
@@ -8889,7 +8972,7 @@ function updateLighting(dt){
   sun.color.lerp(breakTone,.46*beam);
  }
  skyUniforms.edge.value.copy(scene.fog.color);
- let haze=fog*(1+(wholeCourse?.1:aerial?.46:1)*(.36*cloud+1.64*rain+1.46*flakes+3.6*liveSky.haze));
+ let haze=fog*(1+(wholeCourse?.1:aerial?.46:1)*(.36*cloud+1.64*rain+1.46*flakes+3.6*liveSky.haze))+veil;
  // Bound the optical depth to the centre of the orbit so the route
  // remains visible against a white ground even at the widest zoom.
  if(winterRange)haze=min(haze,(.43+.13*flakes+.07*blue+.26*cloud)/winterRange);
@@ -11015,7 +11098,7 @@ function makeSpringPetals(layers){
    burst=wind.cycle;origin=p.x;previous=0;
   }
   if(wind.force<.56||wind.pulse<.14||wind.age-previous<.06)return;
-  const strength=(wind.mode==='gust'?1:.62)*(1-.9*storm.wet);
+  const strength=(wind.mode==='typhoon'?1.4:wind.mode==='gust'?1:.62)*(1-.9*storm.wet);
   for(let k=floor((origin-24)/span);k<=floor((origin+24)/span);k++){
    const b=beds.get(k);if(!b||!b.g.instanceCount)continue;
    const {leafSite:s,leafSeed:r}=b.g.attributes;
@@ -11185,7 +11268,7 @@ function autumnBed(layers,onContact){
   if(self||d<8)onContact(x,z,d,side,self,count);
  }
  function shed(){
-  const force=wind.mode==='gust'?1:wind.mode==='breeze'?.36:.67;
+  const force=wind.mode==='typhoon'?1.37:wind.mode==='gust'?1:wind.mode==='breeze'?.36:.67;
   const chance=force*(1-.56*storm.rain);
   for(const l of canopy){
    const a=l.source;
@@ -11310,8 +11393,12 @@ function rustleAt(x,z,distance,side,self,count){
 // Flakes drift in two overlapping volumes. Camera movement only changes
 // which repeating tile is drawn. A turn or a step never moves a flake.
 function makeSnow(){
- const count=reduced?3900:compactGPU?10400:14800;
- const points=new T.BufferGeometry(),values=new Float32Array(count*3);
+ // Stable prefix for light snow, then a single, progressively drawn
+ // extension. Switching intensity never resamples a flake mid-flight.
+ const base=reduced?3900:compactGPU?10400:14800;
+ const extra=reduced?5300:compactGPU?24300:45600;
+ const points=new T.BufferGeometry(),values=new Float32Array((base+extra)*3);
+ points.setDrawRange(0,base);
  withSeed(328073,()=>{for(let i=0;i<values.length;i++)values[i]=rand()});
  points.setAttribute('position',new T.BufferAttribute(values,3));
  const material=new T.ShaderMaterial({
@@ -11320,10 +11407,12 @@ function makeSnow(){
    scalePx:{value:1},motion:{value:reduced?.53:1}},
   vertexShader:`
    uniform vec2 snowAir;
-   uniform vec4 windState;
+   uniform vec4 windState,severe;
+   uniform vec3 velocity;
    uniform float evening,twilight,height,scalePx,motion;
    varying vec3 tint;
-   varying float alpha,blur,angle;
+   varying float alpha,blur,stretch;
+   varying vec2 axis;
    ${precipitationFloor}
    void main(){
     vec3 v=position;
@@ -11332,7 +11421,11 @@ function makeSnow(){
     float seed=fract(v.x*87.+v.y*31.+v.z*73.);
     float density=sqrt(snowAir.y);
     if(seed>density)return;
-    float closeLayer=step(.783,fract(v.y*194.));
+    float rank=(float(gl_VertexID)-${base}.0)/${extra}.0;
+    float added=step(0.,rank);
+    float weight=1.-added*(1.-smoothstep(0.,.09,1.09*severe.x-rank));
+    if(weight<.003)return;
+    float closeLayer=step(.783-.086*added,fract(v.y*194.));
     float area=mix(55.,15.5,closeLayer),layer=mix(25.,15.7,closeLayer);
     float clock=snowAir.x*motion;
     float size=fract(v.x*71.18+v.z*16.91);
@@ -11356,14 +11449,29 @@ function makeSnow(){
     float dist=length(eye.xyz);
     gl_Position=projectionMatrix*eye;
     blur=1.-smoothstep(.58,2.4,dist);
-    angle=turn*1.3;
+    float angle=turn*1.3;
     float diameter=mix(.013,.043,size*size)*(.88+.26*closeLayer);
-    gl_PointSize=clamp(diameter*height*projectionMatrix[1][1]*.5*(1.+.72*blur)/(-eye.z),1.46*scalePx,27.*scalePx);
+    diameter*=1.+.23*severe.x-.28*added;
+    // Project the flake's velocity onto the image plane. Crosswinds
+    // streak sideways, headwinds radiate from the vanishing point.
+    vec3 travel=mat3(viewMatrix)*vec3(velocity.x*.59,-rate*(1.+.39*severe.x),velocity.z*.59);
+    vec2 flow=(travel.xy-eye.xy*(travel.z/eye.z))*vec2(1.,-1.);
+    float speed=length(flow);
+    float streak=smoothstep(1.9,14.,speed)*(.26+.74*severe.z)*motion;
+    stretch=1.+streak*(1.98+.8*v.y);
+    axis=vec2(-sin(angle),cos(angle));
+    if(speed>.01&&streak>.01){
+     vec2 direction=flow/speed;
+     if(dot(direction,axis)<0.)direction=-direction;
+     axis=normalize(mix(axis,direction,smoothstep(0.,.24,streak)));
+    }
+    gl_PointSize=clamp(diameter*height*projectionMatrix[1][1]*.5*(1.+.72*blur)/(-eye.z),1.46*scalePx,26.*scalePx)*stretch;
+    stretch*=1.+(.17+.13*sin(angle))*(1.-blur)*(1.-streak);
     float sparkle=.86+.14*sin(angle*2.);
     alpha=(.59+.41*size)*sparkle*smoothstep(.36,1.21,dist)*(1.-.66*blur);
     alpha*=smoothstep(.0,.1,density-seed)*(1.-smoothstep(.34,.488,rad));
     alpha*=smoothstep(floorY,floorY+.09,y)*(1.-smoothstep(layer-1.7,layer,lift));
-    alpha*=1.-.69*altitude;
+    alpha*=weight*(1.-.69*altitude)*(1.-.34*streak);
     float lamp=length(vec2(mod(xz.x-3.,22.)-11.,abs(xz.y+2.)-14.));
     float nearLamp=1.-smoothstep(1.,8.,lamp);
     vec3 moon=mix(vec3(.45,.64,.93),vec3(1.,.87,.58),nearLamp);
@@ -11371,11 +11479,11 @@ function makeSnow(){
    }`,
   fragmentShader:`
    varying vec3 tint;
-   varying float alpha,blur,angle;
+   varying float alpha,blur,stretch;
+   varying vec2 axis;
    void main(){
     vec2 pt=gl_PointCoord*2.-1.;
-    vec2 q=mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*pt;
-    q.x*=1.+(.17+.13*sin(angle))*(1.-blur);
+    vec2 q=vec2(dot(pt,vec2(axis.y,-axis.x))*stretch,dot(pt,axis));
     float r=length(q);
     float coverage=mix(1.-smoothstep(.26,1.,r),exp(-3.4*r*r),blur);
     if(coverage*alpha<.011)discard;
@@ -11385,6 +11493,7 @@ function makeSnow(){
  });
  const flakes=new T.Points(points,material);
  flakes.frustumCulled=false;flakes.renderOrder=11;flakes.visible=false;
+ flakes.onBeforeRender=()=>points.setDrawRange(0,base+Math.ceil(extra*min(1,1.09*snowfall.whiteout)));
  scene.add(flakes);
  return flakes;
 }
@@ -11440,10 +11549,80 @@ const driftMaterial=paintMaterial(new T.MeshLambertMaterial({color:0xeaf3ff}),'s
  iceColor=mix(iceColor,moonlitSnow(outgoingLight*.78,snowState.y)*.88,nightMix);
  outgoingLight=iceColor*(.891+.14*driftPatch+.07*sparkle);
 `,{},'',`
- transformed.y-=uv.y*(1.-snowState.y);
+ transformed.y+=uv.y*(snowState.y+.79*severe.y-1.);
 `);
 const snowDrifts=mesh(driftGeometry(),driftMaterial);
 snowDrifts.visible=false;
+// Loose snow skims the paving while spray peels off the stream. Both
+// occupy the same moving volume and depth-test against people and stone.
+function makeSpindrift(){
+ const count=compactGPU?122:215;
+ const billows=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1));
+ const seeds=new Float32Array(count*4);
+ withSeed(628403,()=>{for(let i=0;i<seeds.length;i++)seeds[i]=rand()});
+ billows.setAttribute('plume',new T.InstancedBufferAttribute(seeds,4));
+ billows.instanceCount=count;
+ const material=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
+  uniforms:{...weatherUniforms,clock:time,evening:night,twilight:dusk,waves:{value:waveSlope}},
+  vertexShader:`
+   attribute vec4 plume;
+   uniform vec2 windTravel;
+   uniform vec3 velocity;
+   uniform vec4 severe,windState,snowState;
+   uniform float clock;
+   varying vec2 cell,grainUV;
+   varying float strength;
+   ${precipitationFloor}
+   void main(){
+    gl_Position=vec4(2.,2.,2.,1.);strength=0.;
+    vec2 travel=windTravel*(.17+.19*plume.w);
+    vec2 delta=mod(plume.xy*32.+travel-cameraPosition.xz+16.,32.)-16.;
+    vec2 center=cameraPosition.xz+delta;
+    float level=impactLevel(center);
+    if(level>.1||length(delta)>15.)return;
+    float water=1.-step(-4.5,level);
+    float powder=smoothstep(.13,.64,snowState.y)*smoothstep(.53,1.17,windState.x);
+    float loft=mix(powder,severe.z,water);
+    if(loft<.001)return;
+    vec2 dir=velocity.xz/max(.01,length(velocity.xz));
+    float phase=6.28*plume.z+clock*(2.1+1.4*plume.w);
+    float curl=.5+.5*sin(phase);
+    vec2 xz=center+(dir+vec2(-dir.y,dir.x)*.33*sin(phase*.53))*position.x*(1.4+3.*plume.z);
+    float base=impactLevel(xz);
+    if(abs(base-level)>.47)base=level;
+    float rise=(.23+.61*plume.w+.22*severe.w)*(.61+.39*curl);
+    float y=base+.01+(uv.y+.22*uv.x*uv.x)*rise*(1.-.43*water);
+    vec3 world=vec3(xz.x,y,xz.y);
+    cell=uv;grainUV=uv*vec2(.68,.43)+plume.xy-vec2(.095,.063)*clock;
+    strength=loft*(.43+.41*windState.y)*(.37+.63*curl)*mix(.99,.54,water);
+    strength*=smoothstep(1.1,2.72,length(cameraPosition-world))*(1.-smoothstep(10.,15.,length(delta)));
+    gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+   }`,
+  fragmentShader:`
+   uniform sampler2D waves;
+   uniform float evening,twilight;
+   varying vec2 cell,grainUV;
+   varying float strength;
+   void main(){
+    float cloud=texture2D(waves,grainUV).b;
+    float coarse=texture2D(waves,grainUV*vec2(1.44,3.3)).b;
+    float y=cell.y-.16*cell.x*cell.x+.56*(cloud-.5);
+    float tail=1.-smoothstep(.0,.51,abs(cell.x-.49));
+    float veil=tail*smoothstep(.0,.17,cell.y)*(1.-smoothstep(.05,.89,y));
+    float opacity=veil*strength*smoothstep(.27,.79,.55*cloud+.45*coarse);
+    if(opacity<.008)discard;
+    vec3 white=mix(mix(vec3(.99,1.,1.),vec3(1.,.77,.63),twilight),vec3(.27,.44,.67),evening);
+    gl_FragColor=vec4(white,opacity);
+    #include <colorspace_fragment>
+   }`
+ });
+ const wisps=new T.Mesh(billows,material);
+ wisps.frustumCulled=wisps.visible=false;wisps.renderOrder=10;
+ scene.add(wisps);
+ return wisps;
+}
+const windSpray=makeSpindrift();
 flush();
 let dressedSeason=-1;
 function seasonView(){
@@ -11456,6 +11635,7 @@ function seasonView(){
  rainField.material.uniforms.pixelScale.value=renderer.getPixelRatio();
  snowField.visible=snowfall.rate>.0001&&!wholeCourse;
  snowDrifts.visible=snowfall.ground>.062;
+ windSpray.visible=!aerial&&!wholeCourse&&!reduced&&(wind.typhoon>.001||snowfall.ground>.13&&wind.force>.53);
  snowField.material.uniforms.height.value=canvas.height;
  snowField.material.uniforms.scalePx.value=renderer.getPixelRatio();
  leafLitter.visible=!wholeCourse&&(!aerial||radius<63)&&snowfall.ground<.72;
@@ -12670,8 +12850,11 @@ function createSoundscape(ctx){
   set(patter,hiss*(.017+.022*force),.57+.25*gustPan,t);
   set(rush,.13*deep,-.17*gustPan,t);
   const gustLevel=force*(.16+.066*force)*(.56+.44*max(storm.cloud,hail.cloud));
-  set(gust,gustLevel*(fly?.62:1)*(1-.58*shelter),gustPan,t);
-  approach(gust.filter,153+263*force,t,.087);
+  // Reinforce the low roar between squalls, then open the filter at
+  // their peaks. Keep headroom for the close rain and the thunder.
+  const roar=wind.typhoon*(.21+.08*sin(t*3.7))+.15*wind.crest;
+  set(gust,min(.54,gustLevel+roar)*(fly?.62:1)*(1-.58*shelter),gustPan,t);
+  approach(gust.filter,153+263*force-189*wind.typhoon+252*wind.crest,t,.087);
   approach(shower.filter,2910-1550*shelter-325*rain-360*covered,t,.147);
   if(rain>.002&&t>=nextDrop){
    const pan=dice()*1.86-.93;
@@ -12908,19 +13091,21 @@ function syncTheme(){
  for(const b of document.querySelectorAll('[data-time]'))b.setAttribute('aria-pressed',String(+b.dataset.time===period));
  for(const b of document.querySelectorAll('[data-season]'))b.setAttribute('aria-pressed',String(+b.dataset.season===season.value));
  for(const b of document.querySelectorAll('[data-weather]')){
-  const on=b.dataset.weather===choice,isSnow=b.dataset.weather==='snow';
+  const on=b.dataset.weather===choice,isSnow=snowWeather(b.dataset.weather);
   b.setAttribute('aria-pressed',String(on));
   if(isSnow)b.setAttribute('aria-disabled',String(season.value!==3));
   if(b.dataset.weather==='clear'){
    b.setAttribute('aria-label',fair);
    b.setAttribute('data-cloudy',String(!!cloudy));
    b.title=cloudy?sky.summary+' · 눌러서 맑음으로 변경':'맑음';
-  }else b.title=isSnow&&season.value!==3?'겨울에만 눈을 켤 수 있어요':weatherNames[b.dataset.weather]+(on?' 끄기 · 맑음':' 켜기');
+  }else b.title=isSnow&&season.value!==3?'겨울에만 '+weatherNames[b.dataset.weather]+'을 켤 수 있어요':weatherNames[b.dataset.weather]+(on?' 끄기 · 맑음':' 켜기');
  }
 }
-const weatherNames={clear:'맑음',rain:'비',snow:'눈',hail:'우박'};
+const weatherNames={clear:'맑음',rain:'비',snow:'눈',blizzard:'폭설',hail:'우박'};
+const snowWeather=kind=>kind==='snow'||kind==='blizzard';
 function selectedWeather(){
- return hail.requested?'hail':snowfall.requested?'snow':storm.requested?'rain':'clear';
+ if(snowfall.requested)return snowfall.heavy?'blizzard':'snow';
+ return hail.requested?'hail':storm.requested?'rain':'clear';
 }
 function weatherLabel(){
  const choice=selectedWeather(),d=liveSky.data;
@@ -12928,9 +13113,10 @@ function weatherLabel(){
  return d?.kind==='clear'&&d.cloud>.1?' · '+d.summary:'';
 }
 function setWeather(kind){
- if(kind==='snow'&&season.value!==3||kind===selectedWeather())return;
+ if(snowWeather(kind)&&season.value!==3||kind===selectedWeather())return;
  storm.requested=kind==='rain';
- snowfall.requested=kind==='snow';
+ snowfall.requested=snowWeather(kind);
+ snowfall.heavy=kind==='blizzard';
  hail.requested=kind==='hail';
  if(!storm.requested){
   clearLightning();
@@ -12945,6 +13131,7 @@ function landscape(t=period,s=season.value,soft=true){
   if(snowfall.requested)setWeather('clear');
   // End winter precipitation, but let the existing snow cover thaw.
   snowfall.age=snowfall.rate=snowfall.cloud=snowfall.clock=0;
+  snowfall.buildup=snowfall.whiteout=0;
  }
  snowfall.thaw=s!==3;
  period=t;season.value=s;lighting(soft);syncTheme();lastMirror=-10;
@@ -12990,9 +13177,9 @@ for(const b of document.querySelectorAll('[data-wind]'))b.onclick=()=>{
  updateScenePreset();
 };
 function toggleWeather(kind){
- if(kind==='snow'&&season.value!==3){
+ if(snowWeather(kind)&&season.value!==3){
   sceneMenu(false);
-  toast('겨울을 고르면 눈을 켤 수 있어요');
+  toast('겨울을 고르면 '+weatherNames[kind]+'을 켤 수 있어요');
   document.querySelector('[data-season="3"]').focus({preventScroll:true});
   return;
  }
@@ -13204,13 +13391,14 @@ function seoulReport(c,now){
  if(!(hailstorm||thunder||foggy||snow||showers||[0,1,2,3].includes(code)))return null;
  const kind=hailstorm?'hail':snow||c.snowfall>0&&!showers&&!thunder?'snow':
    showers||thunder||c.precipitation>0?'rain':'clear';
- const summary=kind==='hail'?'우박':kind==='snow'?'눈':thunder?'뇌우':kind==='rain'?
+ const heavySnow=kind==='snow'&&(code===75||code===86);
+ const summary=kind==='hail'?'우박':heavySnow?'강한 눈':kind==='snow'?'눈':thunder?'뇌우':kind==='rain'?
    (code<60&&showers?'이슬비':code>=80?'소나기':'비'):foggy?'안개':['맑음','구름 조금','구름 많음','흐림'][code];
  const power=thunder||hailstorm?1:[65,67,75,82,86].includes(code)?.92:
    [63,73,81].includes(code)?.63:[51,53,56,77].includes(code)?.2:.38;
  const cloud=clamp(max([0,.12,.34,.61][code]??.55,.69*smooth(.14,.99,c.cloud_cover/100)),0,.74);
  const gust=Number.isFinite(c.wind_gusts_10m)?c.wind_gusts_10m:speed;
- return {time:c.time*1000,temp,speed,kind,summary,cloud,haze:foggy?1:0,power,
+ return {time:c.time*1000,temp,speed,peak:clamp(gust,speed,30),kind,heavySnow,summary,cloud,haze:foggy?1:0,power,
   breeze:clamp(speed/7.6,0,1),gust:clamp((max(0,gust-speed)+speed*.24)/6,0,1),
   angle:PI/2+direction*PI/180};
 }
@@ -13249,7 +13437,7 @@ function showSeoulReport(d){
  const snow=d?.kind==='snow';
  // Preserve the winter-only snow rule during a late or early flurry.
  liveSky.data=d;
- const kind=snow&&season.value!==3?'rain':d?.kind??'clear';
+ const kind=snow?(season.value!==3?'rain':d.heavySnow?'blizzard':'snow'):d?.kind??'clear';
  if(kind!==selectedWeather())setWeather(kind);
  else syncTheme();
 }
@@ -13323,7 +13511,8 @@ function applyViewLink(initializeStreet){
  else{
   stopSeoul();
   landscape(t,s,false);
-  setWeather(parts.includes('rain')||afterShower?'rain':parts.includes('hail')?'hail':s===3&&parts.includes('snow')?'snow':'clear');
+  setWeather(parts.includes('rain')||afterShower?'rain':parts.includes('hail')?'hail':
+    s===3&&parts.includes('blizzard')?'blizzard':s===3&&parts.includes('snow')?'snow':'clear');
  }
  selectWind(parts.find(k=>windModes.includes(k))||'auto');
  syncTheme();
@@ -13844,7 +14033,7 @@ function frame(now){
  }
  const modal=$('postcard').open||$('guide').open||$('route').open;
  const moving=auto||stickID!==null||held.size||fingers.size||transition||skyTransition||now<recentInput||
-   (!reduced&&(birdLens&&!manualLook||fishing.flight||fishing.glide?.time>0||plazaBirds.meal||duckMeal||duckSwim.effort>.05||storm.age>0||hail.age>0||snowfall.age>0||clearing.light>0||
+   (!reduced&&(birdLens&&!manualLook||fishing.flight||fishing.glide?.time>0||plazaBirds.meal||duckMeal||duckSwim.effort>.05||storm.age>0||hail.age>0||wind.typhoon>0||snowfall.age>0||clearing.light>0||
      season.value===1&&wind.pulse>.21)&&!wholeCourse);
  const interval=1000/(modal?12:moving?60:reduced?20:30);
  nextFrame=clamp(nextFrame,now-interval*.52,now)+interval;
