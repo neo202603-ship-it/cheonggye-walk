@@ -799,8 +799,8 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  <p>비가 오면 내 우산이 펼쳐져요. <b>환경음</b>을 켜고 우산을 두드리는 빗소리가 다리 아래에서 잦아드는 걸 들어 보세요. 비가 거세지면 가끔 번개가 치고 몇 초 뒤에 천둥이 울려요.</p>
  <p>산책로에 물이 고이면 <b>물웅덩이</b>를 눌러 그쪽으로 걸어 보세요. 나와 지나가는 사람들의 발밑에서 물이 튀고 첨벙 소리가 나요. 비가 그치면 얕은 곳부터 천천히 말라요.</p>
  <p>우산을 챙긴 사람은 계속 걷고, 나머지는 비를 피해 뛰어가요. 비가 그치면 우산을 접고, 비를 피했던 사람들도 하나둘 돌아와요. 낮에는 무지개가, 밤에는 은은한 달무지개가 떠요.</p>
- <p><b>태풍급</b>을 누르면 돌풍이 몰아치며 물결에 흰 거품이 일어요. 겨울에 <b>폭설</b>과 함께 켜면 눈보라가 산책로를 휩쓸고, 발자국도 금세 눈에 묻혀요.</p>
- <p>눈은 지붕과 나뭇가지, 산책로에 쌓여요. 눈길을 걷다 뒤를 돌아보세요. 내 발자국과 지나가는 사람들의 발자국이 새 눈에 조금씩 덮여요. 맑아지면 눈이 천천히 녹아요.</p>
+ <p><b>태풍급</b> 바람이 불면 물결에 흰 거품이 일고 사람들이 몸을 숙여 걸어요. <b>비</b>도 켜 보세요. 돌풍에 우산이 뒤집히거나 손에서 날아가기도 해요.</p>
+ <p>겨울에 <b>폭설</b>로 눈이 깊이 쌓이면 사람들이 보폭을 줄이고 가끔 미끄러져요. <b>태풍급</b> 바람까지 불면 눈보라가 산책로를 휩쓸어요. 발자국은 새 눈에 덮이고 맑아지면 눈이 천천히 녹아요.</p>
  <p>맑은 낮에 모전교 앞에서 백대리를 만날 수 있어요. 누군가 너무 가까이 다가가면 물을 차고 날아올라 조금 떨어진 곳에 내려앉아요. 자동 산책 중에는 잠시 멈춰 사냥을 가까이서 보고, 물고기를 삼키면 다시 걸어요.</p>
  <p><b>계속 걷기</b>를 누르면 목적지까지 이어서 걸어요. 광교에서 <b>돌아가기</b>를 누르면 소라탑 쪽으로 걸어옵니다.</p>
  <details>
@@ -2875,7 +2875,8 @@ function updateMandarins(t,eye,dt=0,walkers=null){
 const strikeWake=new T.Vector4(0,0,-1,0);
 const glideWake=new T.Vector4(0,0,-1,0);
 const egretFeet=new T.Vector3(0,0,-1);
-const waterUniforms={strikeWake:{value:strikeWake},glideWake:{value:glideWake},egretFeet:{value:egretFeet},
+const umbrellaWake=new T.Vector4(0,0,-1,0);
+const waterUniforms={umbrellaWake:{value:umbrellaWake},strikeWake:{value:strikeWake},glideWake:{value:glideWake},egretFeet:{value:egretFeet},
  mandarinWake:{value:mandarinWake},mandarinTrail:{value:mandarinTrail},mandarinSip:{value:mandarinSip},
  ...skyUniforms,mirror:{value:mirrorTarget.texture},mirrorUV:{value:mirrorUV},
  mirrorAvailable,pondHeight,waves:{value:waveSlope},bed:{value:pebbleMap},
@@ -2902,7 +2903,7 @@ const waterMat=new T.ShaderMaterial({
    uniform vec4 windState,severe;
    uniform vec2 windTravel;
    uniform vec3 velocity;
-  uniform vec4 strikeWake,glideWake;
+  uniform vec4 strikeWake,glideWake,umbrellaWake;
   uniform vec3 egretFeet;
   uniform vec4 mandarinWake[2],mandarinTrail[2],mandarinSip[2];
   uniform vec4 rainState,flash;
@@ -2959,6 +2960,17 @@ const waterMat=new T.ShaderMaterial({
      slope+=.79*hits.xy;
      wake+=.68*hits.z;
     }
+   }
+   // Keep the ring at the point where the falling rim struck the water.
+   if(umbrellaWake.z>0.&&distanceEye<46.){
+    float age=umbrellaWake.z;
+    vec2 from=st-umbrellaWake.xy-vec2(.16*age,0.);
+    float d=max(.001,length(from));
+    float front=d-.28-age*1.37+.036*(a.y-.5);
+    float ring=cos(32.*front)*exp(-28.*front*front)*(1.-smoothstep(.23,1.24,age));
+    slope+=ring*from/d;
+    wake+=.77*max(0.,ring);
+    froth+=.54*exp(-4.9*d*d)*(1.-smoothstep(.05,.53,age));
    }
    // The feet disturb the current continuously. The beak instead creates
    // a travelling front whose centre stays at the original point of impact.
@@ -3191,6 +3203,9 @@ const jets=new T.InstancedMesh(rounder,plain(0xd6f4ff,{transparent:true,opacity:
 jets.instanceMatrix.setUsage(T.DynamicDrawUsage);jets.frustumCulled=false;scene.add(jets);
 const dropTransform=new T.Matrix4();
 function sprayWater(t){
+ const f=mishaps.loose;
+ if(f?.wet&&f.wet<1.24)umbrellaWake.set(f.hitX,f.hitZ,f.wet,0);
+ else umbrellaWake.z=-1;
  jets.visible=spray.visible=abs(p.x-95)<120||aerial;
  if(!spray.visible)return;
  spray.material.color.setRGB(1.-.78*night.value,1.-.43*night.value,1.);
@@ -4391,12 +4406,13 @@ function createWalkerRig(capacity,getQuality=()=>1){
   link(i,1.36,z,.25,x,y,z,ex,ey,ez);
   link(i+1,1.11,z,.25,ex,ey,ez,hx,hy,hz,true);
  }
- function leg(s,hip,rise,kx,ky,ax,ay,tilt){
+ function leg(s,hip,rise,kx,ky,ax,ay,tilt,footZ=s*.086){
   const i=s<0?9:12,z=s*.086;
-  link(i,.9,z,.406,hip,rise,z,kx,ky,z);
-  link(i+1,.494,z,.406,kx,ky,z,ax,ay,z);
+  const kneeZ=mix(z,footZ,.55);
+  link(i,.9,z,.406,hip,rise,z,kx,ky,kneeZ);
+  link(i+1,.494,z,.406,kx,ky,kneeZ,ax,ay,footZ);
   const c=cos(tilt),r=sin(tilt);
-  bone(i+2,0,.088,z,ax,ay,z,c,-r,0,r,c,0,0,0,1);
+  bone(i+2,0,.088,z,ax,ay,footZ,c,-r,0,r,c,0,0,0,1);
  }
  function head(o,x,y,turn,nod,bite){
   const e=partMatrix.makeRotationFromEuler(headAngles.set(0,turn,nod)).elements;
@@ -4406,7 +4422,21 @@ function createWalkerRig(capacity,getQuality=()=>1){
    e[1]*w,e[5]*h,e[9]*breadth,e[2]*w,e[6]*h,e[10]*breadth);
   data[base+310]=bite||0;
  }
- return {layers,begin,finish,start,leg,arm,head,selected:o=>looks[o.id].frame===generation};
+ // Bend at the waist. The pelvis and both leg chains stay in their
+ // planted frames. Apply the same transform to arms, head and props.
+ function bend(m){
+  const e=m.elements;
+  for(let i=base+12;i<base+108;i+=12){
+   for(let j=0;j<4;j++){
+    const k=i+j,x=data[k],y=data[k+4],z=data[k+8],w=j===3?1:0;
+    data[k]=e[0]*x+e[4]*y+e[8]*z+e[12]*w;
+    data[k+4]=e[1]*x+e[5]*y+e[9]*z+e[13]*w;
+    data[k+8]=e[2]*x+e[6]*y+e[10]*z+e[14]*w;
+   }
+  }
+ }
+
+ return {layers,begin,finish,start,leg,arm,head,bend,selected:o=>looks[o.id].frame===generation};
 }
 
 
@@ -4467,6 +4497,18 @@ const canopyPaint=passerPaint('umbrella',{side:T.DoubleSide,vertexColors:true},
 const canopies=passerPool(umbrellaGeometry(),128,canopyPaint),
  umbrellaPoles=passerPool(new T.CylinderGeometry(1,1,1,8),1800),
  umbrellaHooks=passerPool(new T.TorusGeometry(.042,.014,6,12,PI).rotateZ(PI),128);
+// One scalar per canopy flexes the same eight wired panels. The shaft
+// stays right-side up while the hem snaps through the horizontal plane.
+const insideOut=new T.InstancedBufferAttribute(new Float32Array(canopies.instanceMatrix.count),1);
+canopies.geometry.setAttribute('insideOut',insideOut.setUsage(T.DynamicDrawUsage));
+const baseCanopy=canopyPaint.onBeforeCompile;
+canopyPaint.onBeforeCompile=shader=>{
+ baseCanopy(shader);
+ shader.vertexShader='attribute float insideOut;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+  #include <begin_vertex>
+  transformed.y*=1.-insideOut*(1.28+1.19*min(1.,length(position.xz)));
+ `);
+};
 const peopleBlocks=passerPool(cube.clone(),4200),spheres=passerPool(new T.SphereGeometry(1,9,7),5200),
  faces=passerPool(skinBall,820),sleeves=passerPool(trouser,3500),
  waists=passerPool(folded,540),
@@ -4509,6 +4551,8 @@ function limb(color,x1,y1,x2,y2,z,thickness,depth=1){
  const dx=x2-x1,dy=y1-y2;
  piece(sleeves,color,(x1+x2)/2,(y1+y2)/2,z,thickness,Math.hypot(dx,dy)+.017,thickness*depth,Math.atan2(dx,dy));
 }
+const pelvisFrame=new T.Matrix4(),upperFrame=new T.Matrix4(),upperTurn=new T.Matrix4();
+const braceAngles=new T.Euler(0,0,0,'ZXY');
 const outfits=[
  [0x214862,0xd4bca0,0x2c5154],[0xede7df,0x494e5d,0x6f523d],[0xa2bfce,0x3e4855,0x2a3547],
  [0xd66244,0x394557,0x324342],[0xecc684,0x275a71,0xb46944],[0xc59192,0xf2ebd6,0xb87e5c],
@@ -4533,7 +4577,7 @@ function giveUmbrella(o){
  const hand=o.bag||role==='drink'?-1:role==='lunch'||id%3?1:-1;
  o.umbrella={hand,color:umbrellaColors[(id*7+floor(id/4))%umbrellaColors.length],
   radius:.54+.015*(id%4),delay:.12+.029*(id*17%37),
-  progress:0,velocity:0,hold:0,raise:0,tilt:0};
+  progress:0,velocity:0,hold:0,raise:0,tilt:0,inside:0,yank:0,fight:0,rest:0,lost:false,grab:0};
 }
 withSeed(82163,()=>{
  // Walkers stay in separated lanes, with one pace per lane and staggered pairs.
@@ -4581,16 +4625,18 @@ function drawPerson(o,y,t,dist,rig=null){
  const detail=dist<24,close=dist<10,breath=.006*sin(t*2.5+o.id);
  // Limit the hip height by the reach of the planted leg. At mid-stance
  // the knee is almost straight, bending as the other foot swings through.
- const walking=o.visit||o.flow?smooth(0,.77,o.speed):1;
+ const h=seat?null:o.flow?.weather,balance=h?.balance||0,catching=h?.catching||0;
+ const walking=o.visit||o.flow?smooth(0,.77-.22*(h?.effort||0),o.speed):1;
  const strideX=o.stride*.25/o.scale*walking;
  const reach=strideX*(1-4*(o.phase%.5));
  const stance=.091+sqrt(max(.34,.812*.812-reach*reach));
  const gait=mix(min(stance,.869-.029*cos(TAU*2*o.phase)),.855-.057*cos(TAU*2*(o.phase-.14)),run);
- const rise=seat?mix(.104,.884,standing):idle?.884+breath:mix(.884+breath,gait,walking);
+ const crouch=h ? .066*h.wind+.045*h.care+.142*balance+.082*catching : 0;
+ const rise=seat?mix(.104,.884,standing):(idle?.884+breath:mix(.884+breath,gait,walking))-crouch;
  const reaction=o.observer?audiencePose(fishing.phase,o.observer):0;
  const guest=o.visit&&!o.visit.observer;
  const resting=guest&&o.visit.role==='rest';
- const hip=seat?.025*(1-standing):0;
+ const hip=seat?.025*(1-standing):-.045*balance+.043*catching;
  const lean=seat?mix(resting?-.025:.075-.047*reaction,.016,standing)+.112*sin(PI*standing):
   mix(.016,.084+.079*shelter,run*walking),shoulder=rise+.46;
  const faceX=lean+.018+(o.phone?.037:0)+.032*shelter,faceY=rise+.696+breath-.047*shelter;
@@ -4602,11 +4648,24 @@ function drawPerson(o,y,t,dist,rig=null){
  if(!seat)piece(contact,0xffffff,0,.027,0,1.2*opacity,1,.85*opacity);
  else if(dist<39)piece(contact,0xffffff,-.08,.012,0,.64*opacity,1,.79*opacity);
  if(rig)rig.start(o,t,hip,rise,lean,cold,coat,seat,opacity);
- else if(dist>53){
+ const tilted=h&&(h.effort+h.care+balance+catching)>.001;
+ if(tilted){
+  const leanBack=.61*balance-.97*catching;
+  const roll=h.roll+.132*h.foot*(catching-balance);
+  const bend=clamp(-h.bow+leanBack,-.77,.59);
+  pelvisFrame.copy(body);
+  upperTurn.makeRotationFromEuler(braceAngles.set(roll,0,bend));
+  const e=upperTurn.elements;
+  upperTurn.setPosition(hip-e[0]*hip-e[4]*rise,rise-e[1]*hip-e[5]*rise,-e[2]*hip-e[6]*rise);
+  upperFrame.copy(body.multiply(upperTurn));
+ }
+
+ if(!rig&&dist>53){
   piece(waists,shirt,0,rise+.259,0,.162,.566,.24);
   ell(o.hair,0,faceY,0,.126,.164,.127);
-  for(const s of [-1,1])limb(trousers,0,rise,seat?.455*(1-standing):0,.08,.088*s,.086);
   if(o.umbrella?.progress&&!seat)drawUmbrella(o,t,dist,lean,shoulder,walking,coat);
+  if(tilted)body.copy(pelvisFrame);
+  for(const s of [-1,1])limb(trousers,0,rise,seat?.455*(1-standing):0,.08,.088*s,.086);
   return;
  }
  const pose=guest?breakPose(o,t,rise,faceX,faceY):null;
@@ -4628,7 +4687,7 @@ function drawPerson(o,y,t,dist,rig=null){
   }
   body.copy(savedBody);
  }
- if(seat&&pose&&o.umbrella){
+ if(seat&&pose&&o.umbrella&&!o.umbrella.lost){
   // The folded umbrella rests on the stone beside the free hand.
   // Pick up the handle first so the tip clears the ground on the turn.
   const s=o.umbrella.hand;
@@ -4664,19 +4723,39 @@ function drawPerson(o,y,t,dist,rig=null){
    ankleX=mix(.47+.062*swing,.097*s,plant);
    ankleY=mix(-.185+.016*swing,.091,plant)+.112*sin(PI*plant);
   }
-  const dx=ankleX-hip,down=rise-ankleY,L=Math.hypot(dx,down);
+  // Spread the feet, then slide just the loaded heel along the stone.
+  // The other foot lifts, plants and supports the recovery.
+  let toe=0;
+  const hipZ=z;
+  if(h){
+   const t=h.slip,front=h.foot===s;
+   const skid=h.skid*(front?1:-.36);
+   const lock=windowPulse(t,0,.19,.64,1.31);
+   const catchStep=front?0:windowPulse(t,.4,.58,.63,.81);
+   ankleX=mix(ankleX,front?.17:mix(-.14,.17,h.catching),lock)+skid;
+   ankleY=mix(ankleY,.093+.104*catchStep,lock);
+   z+=s*(.028*h.care+.015*h.wind+balance*(front?.136:.066));
+   toe=front?.23*balance:0;
+   ankleY+=.008*balance;
+   lift*=1-lock;
+  }
+
+  const dx=ankleX-hip,down=rise-ankleY,L=Math.hypot(dx,down,z-hipZ);
   const k=sqrt(max(.001,.406*.406-L*L*.25))/L;
   let kneeX=hip+.5*dx+k*down,kneeY=rise-.5*down+k*dx;
   if(seat){kneeX=mix(.426,kneeX,standing);kneeY=mix(rise-.012,kneeY,standing)}
   if(idle&&!seat)kneeX*=.63;
-  const tilt=idle?0:-lift*.29*walking;
-  if(rig)rig.leg(s,hip,rise,kneeX,kneeY,ankleX,ankleY,tilt);
+  const tilt=toe-(idle?0:lift*.29*walking);
+  if(rig)rig.leg(s,hip,rise,kneeX,kneeY,ankleX,ankleY,tilt,z);
   else{
-   limb(trousers,hip,rise,kneeX,kneeY,z,.098,.95);
-   ell(trousers,kneeX,kneeY,z,.074,.08,.074);
-   limb(o.jogger&&!cold?skin:trousers,kneeX,kneeY,ankleX,ankleY,z,.076,.95);
+   if(tilted)body.copy(pelvisFrame);
+   const kneeZ=mix(hipZ,z,.55);
+   segment3(sleeves,trousers,kneeX,kneeY,kneeZ,hip,rise,hipZ,.098,.093);
+   ell(trousers,kneeX,kneeY,kneeZ,.074,.08,.074);
+   segment3(sleeves,o.jogger&&!cold?skin:trousers,ankleX,ankleY,z,kneeX,kneeY,kneeZ,.076,.072);
    ell(o.shoes,ankleX+.055,ankleY-.04,z,.144,.059,.075,tilt);
    if(detail)block(0xf1eee3,ankleX+.052,ankleY-.077,z,.224,.032,.115,tilt);
+   if(tilted)body.copy(upperFrame);
   }
   const armPhase=idle?.025:mix(.025,-s*.227*cos(o.phase*TAU),walking);
   let ax=lean+armPhase*.54-.05,ay=shoulder-.244+abs(armPhase)*.23;
@@ -4693,10 +4772,36 @@ function drawPerson(o,y,t,dist,rig=null){
   }
   if(o.phone){hx=.379;hy=shoulder+.062+s*.04}
   const az=s*.187;
-  if(!seat&&o.umbrella?.hand===s){
+  if(!seat&&o.umbrella?.hand===s&&o.umbrella.grab>0){
+   // The fingers follow the crook for a moment, then shield the head.
+   const u=o.umbrella,a=1-u.grab,b=smooth(.18,.95,a);
+   const reach=windowPulse(a,0,.19,.26,.58);
+   const x=mix(lean+(u.palmX??.34),mix(hx,faceX+.07,shelter),b)+.064*reach;
+   const y=mix(shoulder+(u.palmY??.07),mix(hy,faceY+.194,shelter),b)+.123*reach;
+   const z=mix(u.palmZ??az,mix(az,s*.074,shelter),b);
+   reachFor(s,shirt,skin,coat,lean,shoulder,x,y,z,.48,rig);
+   continue;
+  }
+  if(!seat&&o.umbrella?.hand===s&&!o.umbrella.lost){
    drawUmbrella(o,t,dist,lean,shoulder,walking,coat,rig);
    continue;
   }
+  const free=o.umbrella?-o.umbrella.hand:o.work?-o.work.hand:o.id%2?1:-1;
+  const guard=h&&s===free&&!o.phone&&s!==o.work?.hand&&h.wind>.001?
+   h.wind*(1-(o.umbrella?.progress||0))*(.893+.07*sin(2*wind.clock+o.id)):0;
+  hx=mix(hx,faceX+.16,guard);hy=mix(hy,faceY+.068,guard);
+  const wristZ=mix(az,s*.108,guard);
+  // Arms open out to balance on the slick surface. Keep a real prop
+  // in the occupied hand and let the free one make the correction.
+  if(h&&balance>.001&&o.work?.hand!==s){
+   const spread=s===h.foot?1:.79;
+   const wristX=lean+(s===h.foot?-.094:.237)+.14*catching;
+   const wristY=shoulder+.117+.096*s*h.foot-.28*catching;
+   reachFor(s,shirt,skin,coat,lean,shoulder,mix(hx,wristX,balance),
+    mix(hy,wristY,balance),mix(wristZ,s*(.18+.462*spread),balance),.55,rig);
+   continue;
+  }
+
   if(liftCamera>.001){
    reachFor(s,shirt,skin,coat,lean,shoulder,mix(hx,cameraX-.012,liftCamera),
     mix(hy,cameraY-.017,liftCamera),mix(az,s*.103,liftCamera),.84,rig);
@@ -4718,12 +4823,15 @@ function drawPerson(o,y,t,dist,rig=null){
    workingArm(o,t,s,lean,shoulder,faceX,faceY,coat,walking,detail,rig);
    continue;
   }
-  if(shelter>0&&(o.umbrella||guest||o.id%4===0||s===(o.work?-o.work.hand:o.id%2?1:-1))){
-   // One hand over the forehead, or both hands guarding a hat.
-   const ex=mix(ax,lean+.218,shelter),ey=mix(ay,shoulder+.172,shelter);
-   const handX=mix(hx,faceX+(o.cap?.073:.036),shelter);
-   const handY=mix(hy,faceY+.194+.013*sin(TAU*o.phase),shelter);
-   const handZ=mix(az,s*.074,shelter);
+  const shield=shelter>0&&(o.umbrella||guest||o.id%4===0||s===(o.work?-o.work.hand:o.id%2?1:-1))?shelter:0;
+  if(shield||guard){
+   // The windward hand flows into the overhead rain pose without
+   // dropping back to the side while a passer breaks into a run.
+   const ex=mix(mix(ax,lean+.24,guard),lean+.218,shield);
+   const ey=mix(mix(ay,shoulder+.023,guard),shoulder+.172,shield);
+   const handX=mix(hx,faceX+(o.cap?.073:.036),shield);
+   const handY=mix(hy,faceY+.194+.013*sin(TAU*o.phase),shield);
+   const handZ=mix(wristZ,s*.074,shield);
    if(rig){rig.arm(s,lean,shoulder,ex,ey,az,handX,handY,handZ);continue}
    limb(shirt,lean,shoulder,ex,ey,az,coat?.077:.067);
    ell(shirt,lean,shoulder,az,.068,.073,.067);
@@ -4794,12 +4902,14 @@ function drawPerson(o,y,t,dist,rig=null){
   }
  }
  const glance=detail&&!seat?(o.flow?.glance||0)*(1-(o.work?.sip||0))*(1-liftCamera):0;
- const nod=party?.type==='family'?(outing.child?.49:-.31)*abs(glance):pitch;
+ const nod=(party?.type==='family'?(outing.child?.49:-.31)*abs(glance):pitch)
+  -(h?.wind||0)*.129-(h?.care||0)*.214-.19*balance+.32*catching;
  if(rig){
   rig.head(o,faceX,faceY,seat&&pose?-pose.turn:-glance,seat&&pose?pose.nod:nod,pose?.bite);
+  if(tilted)rig.bend(upperTurn);
   return;
  }
- const turnHead=pose&&seat||abs(glance)>.003||outing?.child||abs(pitch)>.003;
+ const turnHead=pose&&seat||abs(glance)>.003||outing?.child||abs(nod)>.003;
  if(turnHead){
   savedBody.copy(body);
   body.multiply(partMatrix.makeTranslation(faceX,faceY-.107,0));
@@ -4861,10 +4971,16 @@ function drawUmbrella(o,t,dist,lean,shoulder,walking,coat,rig){
  // Reach forward while the cloth passes the brim, then draw it
  // overhead. Folding traces the same arc in reverse.
  const arc=smooth(.28,.51,q)*(1-smooth(.73,1,q));
- const upper=mix(.055+.37*swing,.29+.036*swing+.89*u.raise,lift)+.32*reach+.94*arc;
- const elbow=mix(.14+.28*swing,2.51+.047*swing+.65*u.raise,lift)+.03*arc;
- const ex=lean+.251*sin(upper),ey=shoulder-.251*cos(upper),ez=s*(.196+.04*reach);
- const x=ex+.262*sin(elbow),y=ey-.262*cos(elbow),z=s*(.233-.022*lift+.09*reach);
+ const counter=(o.flow?.weather?.balance||0)*(1-lift);
+ const yank=u.yank||0;
+ const upper=.79*yank+mix(.055+.37*swing,.29+.036*swing+.89*u.raise,lift)+.32*reach+.94*arc;
+ const elbow=.31*yank+mix(.14+.28*swing,2.51+.047*swing+.65*u.raise,lift)+.03*arc;
+ // Swing the folded umbrella to the side to regain balance. Its
+ // weight stays below the wrist and the tip stays clear of the knee.
+ const ex=lean+mix(.251*sin(upper),-.037,counter),ey=shoulder-mix(.251*cos(upper),.062,counter);
+ const ez=s*(.196+.04*reach+.218*counter);
+ const x=ex+mix(.262*sin(elbow),.118,counter),y=ey-mix(.262*cos(elbow),-.128,counter);
+ const z=s*(.233-.022*lift+.09*reach+.378*counter);
  if(rig)rig.arm(s,lean,shoulder,ex,ey,ez,x,y,z);
  else if(dist<=53){
   segment3(sleeves,shirt,lean,shoulder,s*.187,ex,ey,ez,coat?.077:.067);
@@ -4874,21 +4990,62 @@ function drawUmbrella(o,t,dist,lean,shoulder,walking,coat,rig){
  }
  // Limit the lean to keep the rim off the head even in a crosswind.
  const dx=cos(o.facing),dz=sin(o.facing);
- const pitch=.159-.49*arc+.023*swing+.013*sin(1.77*t+o.id)+.012*clamp(wind.x*dx+wind.z*dz,-10,10);
- const roll=-.12*(1-arc)*s+.011*clamp(wind.x*dz-wind.z*dx,-10,10)+.017*sin(2.24*t+o.id)+u.tilt;
- shaftAngles.set(mix(.11*s,s*max(-.18,s*roll),lift)+.13*s*reach,0,mix(-PI+.074+.21*swing,pitch,lift));
+ const pitch=.159-.49*arc-.27*yank+.023*swing+.013*sin(1.77*t+o.id)+.012*clamp(wind.x*dx+wind.z*dz,-10,10);
+ const roll=-.12*(1-arc)*s+.22*s*yank+.011*clamp(wind.x*dz-wind.z*dx,-10,10)+.017*sin(2.24*t+o.id)+u.tilt;
+ shaftAngles.set(mix((.11+.54*counter)*s,s*max(-.18,s*roll),lift)+.13*s*reach,0,mix(-PI+.074+.21*swing,pitch,lift));
+ if(u.fight&&u.fly){
+  u.palmX=x-lean;u.palmY=y-shoulder;u.palmZ=z;
+ }
  placeUmbrella(o,t,dist,x,y,z);
 }
 function placeUmbrella(o,t,dist,x,y,z){
- const u=o.umbrella,q=u.progress,extend=smooth(.25,.64,q),spread=smooth(.48,.985,q);
  armBase.copy(body);
  body.multiply(partMatrix.makeRotationFromEuler(shaftAngles).setPosition(x,y,z));
- const length=mix(.466,.815,extend);
+ const u=o.umbrella;
+ if(u.fight&&u.fly){
+  (u.mount??=new T.Matrix4()).copy(body);u.stamp=walkingFrame;
+ }
+ umbrellaParts(o,t,dist);
+ body.copy(armBase);
+}
+// Preserve the full frame at release, including the lean of the torso
+// and hand. Spin around the fabric's centre, not around the pedestrian.
+const tumbleAxis=new V(),tumbleMatrix=new T.Matrix4();
+function drawLooseUmbrella(f,t){
+ const dist=Math.hypot(f.x-p.x,f.z-p.z);
+ if(dist>76||canopies.count>=canopies.instanceMatrix.count)return;
+ bodyCoverage=f.alpha;
+ if(f.mount)body.copy(f.mount).setPosition(0,0,0);
+ else body.makeScale(f.scale,f.scale,f.scale);
+ tumbleAxis.set(f.dz,0,-f.dx);
+ body.premultiply(tumbleMatrix.makeRotationAxis(tumbleAxis,f.roll));
+ body.multiply(tumbleMatrix.makeRotationY(f.spin));
+ body.setPosition(f.x,f.y,f.z).multiply(tumbleMatrix.makeTranslation(0,-f.hub,0));
+ umbrellaParts(f,t,dist);
+ if(f.wet&&f.wet<.66&&dist<32){
+  bodyAt(f.hitX,streamLevel(f.hitX),f.hitZ,0);
+  for(let i=0;i<32;i++){
+   const age=f.wet-.047*(1+sin(i*8.7));
+   const high=age*(2.27+.81*cos(i*37.2)-4.905*age);
+   if(age<0||high<0)continue;
+   const a=i*2.39996,r=.277+age*(.96+.68*cos(i*82.25));
+   const size=.014+.007*sin(i*91.04);
+   ell(0xd7f4ff,r*cos(a)+age*.28,high,r*sin(a),size,size*(1.3+abs(1-4.9*age)),size);
+  }
+ }
+}
+
+function umbrellaParts(o,t,dist){
+ const u=o.umbrella,q=u.progress,extend=smooth(.25,.64,q),spread=smooth(.48,.985,q);
+ const flex=u.inside||0,length=mix(.466,.815,extend);
  // As a rib pivots out, the rim rises in an arc. The narrow bundle
  // hanging at the walker's side and the open canopy are the same mesh.
  const rib=mix(.355,Math.hypot(u.radius,.247),extend);
  const angle=mix(.112,Math.atan2(u.radius,.247),spread);
- const radius=rib*sin(angle),drop=rib*cos(angle);
+ const radius=rib*sin(angle)*(1+.073*sin(PI*flex)-.129*flex),drop=rib*cos(angle);
+ if(insideOut.getX(canopies.count)!==flex){
+  insideOut.setX(canopies.count,flex);insideOut.needsUpdate=true;
+ }
  const metal=0x354551,handle=0x543929;
  piece(canopies,u.color,0,length,0,radius,drop,radius);
  piece(umbrellaPoles,metal,0,length*.5,0,.011,length,.011);
@@ -4896,7 +5053,7 @@ function placeUmbrella(o,t,dist,x,y,z){
   piece(umbrellaPoles,handle,0,-.014,0,.024,.166,.024);
   piece(umbrellaHooks,handle,.042,-.096,0,1,1,1);
   piece(umbrellaPoles,metal,0,length+.014,0,.016,.048,.016);
-  const collar=length-drop*.78-.16*spread;
+  const collar=length-drop*.78-.16*spread+.18*flex;
   piece(umbrellaPoles,metal,0,collar,0,.021,.05,.021);
   if(spread<.31){
    const band=.03*(1-smooth(.04,.31,spread));
@@ -4904,21 +5061,20 @@ function placeUmbrella(o,t,dist,x,y,z){
   }
   if(dist<16&&spread>.015)for(let i=0;i<8;i++){
    const a=i*TAU/8,X=cos(a)*radius,Z=sin(a)*radius;
-   segment3(umbrellaPoles,metal,0,collar,0,.5*X,length-ribDrop(.5)*drop-.006,.5*Z,.004);
+   segment3(umbrellaPoles,metal,0,collar,0,.5*X,length-ribDrop(.5)*drop*(1-flex*(1.28+1.19*.5))-.006,.5*Z,.004);
    for(let j=1;j<=4;j++){
     const p=(j-1)*.25,r=j*.25;
-    segment3(umbrellaPoles,metal,p*X,length-ribDrop(p)*drop-.006,p*Z,
-     r*X,length-ribDrop(r)*drop-.006,r*Z,.0047);
+    segment3(umbrellaPoles,metal,p*X,length-ribDrop(p)*drop*(1-flex*(1.28+1.19*p))-.006,p*Z,
+     r*X,length-ribDrop(r)*drop*(1-flex*(1.28+1.19*r))-.006,r*Z,.0047);
    }
    // Runoff leaves the lowest tips instead of falling through the hand.
    const bead=(t*2.65+i*.381+o.id*.16)%1;
-   if(spread>.98&&storm.rain>.08&&bead<.32){
+   if(spread>.98&&storm.rain>.08&&bead<.32&&flex<.18&&!o.hub){
     const k=(1-bead/.32)*.012*storm.rain;
     ell(0xc1e4ef,X*(1+.18*bead),length-drop-1.82*bead*bead,Z*(1+.18*bead),k,1.9*k,k);
    }
   }
  }
- body.copy(armBase);
 }
 // Synchronise a hand, its prop and the head using the same local clock.
 // The person keeps their own tempo, including through a change of light.
@@ -4980,11 +5136,12 @@ function workingArm(o,t,s,lean,shoulder,faceX,faceY,coat,walking,detail,rig){
  const swing=cos(o.phase*TAU)*walking;
  if(w.withCup){
   const beat=(t+o.id*5.7)%15.4;
-  const sip=w.sip=windowPulse(beat,1.2,2.18,2.92,3.81)*(1-(o.run||0))*(1-(o.shield||0));
+  const h=o.flow?.weather,steady=1-(h?.effort||0);
+  const sip=w.sip=windowPulse(beat,1.2,2.18,2.92,3.81)*(1-(o.run||0))*(1-(o.shield||0))*steady*(1-(h?.balance||0));
   const x=mix(lean+.315+.025*swing,faceX+.183,sip);
   const y=mix(shoulder-.164+.016*swing,faceY-.144,sip),z=s*mix(.178,.014,sip);
   reachFor(s,shirt,o.skin,coat,lean,shoulder,x-.017,y-.014,z+s*.056,.85,rig);
-  if(detail)paperCup(o.id,x,y,z,.66*sip,1);
+  if(detail)paperCup(o.id,x,y,z,.66*sip+(h?clamp(h.bow-.61*h.balance+.97*h.catching,-.59,.77):0),1);
  }else{
   const x=lean+.045-.125*swing*s,y=shoulder-.51+.042*swing*swing,z=s*.296;
   reachFor(s,shirt,o.skin,coat,lean,shoulder,x,y,z,.6,rig);
@@ -5021,7 +5178,7 @@ function breakArm(o,s,g,shirt,skin,coat,lean,shoulder,rise,faceX,faceY,detail,ri
   y=mix(y,back?.059:rise+.117+gesture*(.21+.042*sin(beat*4.4)),relax);
   z=mix(z,back?-.224:s*(.108+.082*gesture),relax);
  }
- if(o.umbrella?.hand===s){
+ if(o.umbrella?.hand===s&&!o.umbrella.lost){
   const grasp=1-smooth(0,.36,v.open);
   x=mix(x,g.gripX,grasp);y=mix(y,g.gripY,grasp);z=mix(z,g.gripZ,grasp);
  }
@@ -5326,7 +5483,7 @@ function bankVisitor(o,dt){
  if(o.umbrella){
   // Finish packing and stand before opening. Leave on foot at the
   // usual pace, and finish folding before turning back to the seat.
-  if(hail.requested||!wet&&!o.umbrella.progress)v.rainWalk=false;
+  if(o.umbrella.lost||hail.requested||!wet&&!o.umbrella.progress)v.rainWalk=false;
   else if(leave&&storm.requested)v.rainWalk=true;
  }
  if(rush&&!v.urgent){
@@ -5360,7 +5517,7 @@ function bankVisitor(o,dt){
  }else{
   let pace=v.urgent?3.36+.49*v.start:v.pace;
   if(v.stair)pace=min(pace,stairPace(u-v.toStep));
-  const target=homePace(v,pace)*(v.out?1:-smooth(-.28,.74,u))*(o.flow?.rate??1);
+  const target=homePace(v,weatherPace(o,pace))*(v.out?1:-smooth(-.28,.74,u))*(o.flow?.rate??1);
   const before=v.velocity;
   const accel=v.urgent?3.15:3.45;
   const limit=target<0?stoppingSpeed(u,-before,dt,accel):0;
@@ -5390,16 +5547,227 @@ function bankVisitor(o,dt){
 const visibleWalkers=[],pedestrians=[];
 let walkerRig=null;
 let walkingFrame=0;
+// The flow follows the same person on a promenade and on a shelter path.
+// Leave the fair-weather path alone. Exposure, unlike a menu press, takes
+// time to reach the shoulders, stance and feet.
+const mishaps={skidWait:0,gripWait:0,skids:0,grips:0,flights:0,loose:null};
+function weatherGait(o,dt){
+ const f=o.flow;
+ if(wind.typhoon<.002&&snowfall.deep<.001){
+  const prev=f.weather;
+  if(!prev)return;
+  if(!prev.slip&&!prev.rest&&prev.wind+prev.care<.001){f.weather=null;return}
+ }
+ const h=f.weather??={wind:0,care:0,bow:0,roll:0,pace:1,shorten:0,slip:0,rest:0,
+  skid:0,foot:1,balance:0,catching:0,effort:0,head:0};
+ const z=o.z+(o.offset||0),y=o.elevation??(o.kind==='bank'?bankY(o.x):0);
+ const outside=1-rainShelter(o.x,z,y);
+ const exposed=o.kind!=='seat'&&!o.sheltered&&!o.visit?.away;
+ const c=cos(o.facing),s=sin(o.facing),mag=max(1,Math.hypot(wind.x,wind.z));
+ const facing=-(wind.x*c+wind.z*s)/mag,across=(wind.x*s-wind.z*c)/mag;
+ const gale=exposed?outside*(.77*wind.typhoon+.23*wind.crest):0;
+ const depth=exposed&&snowExposed(o.x,z,y)?smooth(.19,.84,snowfall.ground):0;
+ const k=1-Math.exp(-dt*(3.7+(o.id%5||0)*.26));
+ h.wind=mix(h.wind,gale,k);
+ h.head=mix(h.head,facing*gale,k);
+ h.care=mix(h.care,depth*smooth(0,.45,snowfall.deep),k);
+ h.roll=mix(h.roll,.209*across*gale,k);
+ h.rest=max(0,h.rest-dt);
+ // The heel slides out, then the trailing foot takes the weight.
+ // The hips brake along the existing lane — no positional impulse.
+ if(h.slip){
+  h.slip+=dt;
+  if(h.slip>=1.79)h.slip=0;
+  const a=h.slip;
+  h.skid=.315*windowPulse(a,0,.34,.41,1.05);
+  h.balance=windowPulse(a,.04,.35,.59,1.49);
+  h.catching=windowPulse(a,.41,.74,.82,1.58);
+ }
+ const gust=h.wind*(.92+.082*sin(3.84*wind.clock+o.id*1.89));
+ const strain=clamp(gust+.33*h.care,0,1);
+ const breath=sin(TAU*2*f.beats+.27*o.id);
+ h.effort=strain;
+ h.bow=.374*gust+.128*h.head+.117*h.care+.036*strain*breath;
+ h.shorten=clamp(.22*h.wind+.062*h.head+.31*h.care,0,.426);
+ const difficulty=max(.46*h.wind+.13*h.head,.405*h.care)+.117*min(h.wind,h.care);
+ const steady=clamp(1-difficulty+.032*strain*breath,.34,1);
+ h.pace=steady*(1-.89*windowPulse(h.slip,.02,.32,.64,1.34));
+}
+function weatherPace(o,v){
+ const h=o.flow?.weather;
+ if(!h)return v;
+ // A runner on ice shortens to a walk, including on the way to shelter.
+ const safe=mix(4.4,1.02,h.care);
+ return min(safe,v*h.pace);
+}
+function passerSound(o,kind){
+ if(!audio||muted||audio.state!=='running'||!soundscape||aerial||photoMode||!streetVisibility.people)return;
+ const x=o.x-p.x,z=o.z+o.offset-p.z,d=Math.hypot(x,z,o.elevation-ground());
+ if(d>=12)return;
+ const pan=(z*cos(p.yaw)-x*sin(p.yaw))/max(.5,d);
+ soundscape.gesture(audio.currentTime,pan,(1-smooth(7,12,d))/(1+.052*d*d),kind);
+}
+function noticeFooting(dt,show){
+ const m=mishaps;
+ m.skidWait=max(0,m.skidWait-dt);
+ if(!show||!dt||m.skidWait||snowfall.ground<.61||snowfall.deep<.23||aerial)return;
+ let best=null,score=Infinity;
+ for(const o of visibleWalkers){
+  const f=o.flow,h=f.weather;
+  if(!h||h.rest||h.slip||h.care<.55||f.anchor||f.routed||f.hold||o.speed<.35||
+     o.outing?.child||o.outing?.group.hold>.1||o.distance>16||o.distance<1.65||
+     (o.schedule?.alpha??1)<.9||o.umbrella?.progress||abs(o.x-p.x)<.8||
+     !snowExposed(o.x,f.z,o.elevation)||o.kind==='bank'&&flightAt(o.x,o.z>0?1:-1,1))continue;
+  if(!f.landed||abs(f.turn)>.2||abs(o.elevation-ground())>2.4)continue;
+  // The outstretched arm needs more room than an ordinary passing gait.
+  if(pedestrians.some(a=>a!==o&&abs(a.elevation-o.elevation)<1.1&&
+    abs(a.x-o.x)<.96&&Math.hypot(a.x-o.x,a.flow.z-f.z)<.96))continue;
+  const inFront=(o.x-p.x)*cos(p.yaw)+(f.z-p.z)*sin(p.yaw);
+  if(inFront<.52*o.distance)continue;
+  const q=abs(o.distance-5)+o.distance-inFront+abs(o.elevation-ground())*3+.36*(o.id%7);
+  if(q<score){score=q;best=o}
+ }
+ if(best){
+  const h=best.flow.weather;
+  h.slip=.001;h.scrape=0;h.rest=43+best.id%21;h.foot=best.phase<.5?1:-1;
+  m.skidWait=12+(++m.skids*3.07)%7;
+  passerSound(best,'skid');
+ }
+}
 function needsCover(o,delay){
  // Hail still sends everyone to shelter. Ignore the old rain clock
  // when switching to hail so the canopy has time to fold first.
- return o.umbrella?hail.requested&&hail.age+2.25>delay:
+ return o.umbrella&&!o.umbrella.lost?hail.requested&&hail.age+2.25>delay:
   harshWeather()&&shelterTime()>delay;
 }
+// One umbrella can leave a hand at a time. Keep its release transform
+// independent of the owner, who may turn around or reach shelter first.
+function loseUmbrella(o,u){
+ const m=mishaps,grip=u.mount;
+ const k=grip&&walkingFrame-u.stamp<=3?grip.elements:null;
+ const scale=o.scale,hub=.636;
+ const x=k?k[12]+hub*k[4]:o.x;
+ const y=k?k[13]+hub*k[5]:o.elevation+1.97*scale;
+ const z=k?k[14]+hub*k[6]:o.z+o.offset;
+ const speed=max(1,Math.hypot(wind.x,wind.z));
+ m.loose={id:o.id,scale,hub,mount:k?grip:null,age:0,x,y,z,
+  dx:wind.x/speed,dz:wind.z/speed,vx:wind.x*.095,vy:3.52,vz:wind.z*(o.kind==='bank'?.18:.095),
+  spin:0,roll:0,wet:0,alpha:1,bank:o.kind==='bank',
+  umbrella:{radius:u.radius,color:u.color,progress:1,inside:u.inside}};
+ m.flights++;
+ u.grab=1;u.lost=true;u.fly=false;u.mount=null;u.fight=u.inside=u.yank=0;
+ u.hold=u.progress=u.velocity=u.tilt=u.raise=0;
+ if(o.visit)o.visit.rainWalk=false;
+}
+function flyUmbrella(dt,show){
+ const m=mishaps,f=m.loose;
+ if(!f)return;
+ if(!show){m.loose=null;return}
+ if(!dt)return;
+ f.age+=dt;
+ const t=f.age;
+ if(f.wet){
+  f.wet+=dt;
+  // Let the current carry the fabric, but catch the broad rim upstream
+  // of a stepping stone. The handle cannot fit in the gaps like a petal.
+  const damp=Math.exp(-dt*6.1);
+  f.vx=mix(.56,f.vx,damp);f.vz*=damp;
+  f.x+=dt*max(0,f.vx)*smooth(.62,1.14,stoneDistance(f.x+.46));
+  f.z=clamp(f.z+dt*(f.vz+.11*sin(3*t)),-7.86,3.86);
+  f.y=streamLevel(f.x)+.074+.035*cos(5*f.wet)+.079*sin(14*f.wet)*damp;
+  f.spin+=dt*.74;f.roll=mix(f.roll,1.39+.09*sin(5*t),1-Math.exp(-dt*3.9));
+  f.alpha=1-smooth(1.44,3.65,f.wet);
+ }else{
+  const k=1-Math.exp(-dt*2.1);
+  const drag=f.bank ? .29-.115*smooth(.31,.84,t) : .37;
+  f.vx+=k*(wind.x*drag-f.vx);f.vz+=k*(wind.z*drag-f.vz);
+  f.x+=dt*f.vx;f.z+=dt*f.vz;
+  // The cup catches air, tumbles and spills it. A canopy torn off
+  // above the plaza rides the updraft over the rail.
+  const g=f.bank?5.68:1.13;
+  f.y+=dt*(f.vy-.5*g*dt);f.vy-=g*dt;
+  f.spin+=dt*(3.63+.93*sin(t*5.2));
+  f.roll=1.51*smooth(0,.75,t)+.62*sin(t*5.05)*smooth(.13,.63,t);
+  f.umbrella.inside=1-.86*smooth(.44,.76,t);
+  if(f.bank){
+   const open=abs(f.z+2)<5.86&&stoneDistance(f.x)>.82&&waterAt(f.x,f.z);
+   const floorY=open?streamLevel(f.x)+.108:bankY(f.x)+.42;
+   if(f.y<=floorY){
+    f.y=floorY;
+    if(open){
+     f.hitX=f.x;f.hitZ=f.z;f.wet=.001;
+     if(typeof splashAt==='function')splashAt({x:f.x,z:f.z,power:.8},Math.hypot(f.x-p.x,f.z-p.z));
+    }else{
+     // Bounce off a dry bank or a stone instead of phasing through it.
+     f.vy=max(0,-.29*f.vy);f.vx*=.68;f.vz*=.79;
+    }
+   }
+   if(!f.wet)f.alpha=1-smooth(2.17,3.18,t);
+  }else f.alpha=1-smooth(1.95,3.32,t);
+ }
+ if(f.alpha<=.001)m.loose=null;
+}
+function canSail(o){
+ if(o.kind==='plaza')return o.x>3&&o.x<46;
+ if(o.kind!=='bank'||o.x<103||o.x>396||wind.z*Math.sign(o.z)>-8.6)return false;
+ // No lofting through a bridge or a flight of stairs.
+ const end=o.x+wind.x*.64;
+ return ![151,307].some(x=>x>=min(o.x,end)-10&&x<=max(o.x,end)+10)&&
+  !flightAt(o.x,o.z>0?1:-1,2)&&abs(o.z+o.offset+2)<9.45;
+}
+function noticeUmbrellas(dt,show){
+ const m=mishaps;
+ flyUmbrella(dt,show);
+ m.gripWait=max(0,m.gripWait-dt);
+ if(!dt||!show||aerial||m.gripWait||m.loose||wind.typhoon<.78||
+    wind.crest<.38||!storm.requested||storm.rain<.135)return;
+ let best=null,bestScore=Infinity;
+ for(const o of visibleWalkers){
+  const u=o.umbrella,h=o.flow.weather;
+  if(!u||u.lost||u.fight||u.rest||u.progress<.997||!h||h.wind<.58||
+     o.kind==='seat'||o.fleeing||o.returning||o.goingHome||o.speed<.25||
+     (o.schedule?.alpha??1)<.97||u.raise>.2||o.distance<1.68||o.distance>25||abs(o.elevation-ground())>2.4||
+     rainShelter(o.x,o.z+o.offset,o.elevation)>.03)continue;
+  const depth=(o.x-p.x)*cos(p.yaw)+(o.z+o.offset-p.z)*sin(p.yaw);
+  if(depth<.46*o.distance)continue;
+  const score=abs(o.distance-5.7)+1.06*(o.distance-depth)+abs(o.elevation-ground())*2+
+   .41*((o.id+wind.cycle*3)%7)-(m.grips>3*m.flights&&canSail(o)?3.2:0);
+  if(score<bestScore){best=o;bestScore=score}
+ }
+ if(!best)return;
+ const u=best.umbrella;
+ u.fly=canSail(best)&&(m.grips>3*m.flights||(best.id+wind.cycle*7)%9===2);
+ u.fight=.001;u.rest=29+best.id%19;
+ m.grips++;
+ // Let a displaced canopy clear the scene before the next squall.
+ m.gripWait=5.62+(m.grips*1.61)%3.66+(m.grips>1?3.6:0);
+}
+
 function updateUmbrella(u,o,dt,preview){
- if(!o){
-  u.hold=u.progress=u.velocity=u.raise=u.tilt=0;
+ u.rest=max(0,(u.rest||0)-dt);
+ if(!o||u.lost&&!storm.requested&&!storm.rain&&(o.visit?.away||abs(o.x-p.x)>100)){
+  u.hold=u.progress=u.velocity=u.raise=u.tilt=u.fight=u.grab=u.yank=u.inside=0;
+  u.mount=null;u.fly=false;
+  // Lost umbrellas can only be replaced out of sight, after the rain.
+  if(!storm.requested&&!storm.rain)u.lost=false;
   return;
+ }
+ if(u.lost){
+  u.grab=max(0,u.grab-dt/1.16);
+  return;
+ }
+ if(u.fight){
+  const a=u.fight+=dt;
+  if(!storm.requested||wind.typhoon<.42||o.fleeing||rainShelter(o.x,o.z+o.offset,o.elevation)>.36)u.fly=false;
+  // The wrist yields first. Ribs snap past horizontal, spring back
+  // and settle as the owner pulls the crook close to their chest.
+  const snap=windowPulse(a,.14,.41,1.55,1.91);
+  if(a>=.314&&a-dt<.314&&u.progress>.91)passerSound(o,'snap');
+  const spring=sin((a-.41)*21)*Math.exp(-max(0,a-.41)*4.8);
+  u.inside=snap*(1+.107*spring*smooth(.37,.45,a))*smooth(.62,.97,u.progress);
+  u.yank=windowPulse(a,0,.49,1.53,2.11)*(.89+.11*cos(a*9.8));
+  if(u.fly&&a>=.64){loseUmbrella(o,u);return}
+  if(a>=2.12){u.fight=u.inside=u.yank=0;u.mount=null}
  }
  // One reversible movement follows the drops on the ground, not the
  // selected weather button. A short dry pause avoids fluttering at zero.
@@ -5441,11 +5809,12 @@ function advanceStride(o,dt){
  f.run=approachPace(f.run,blend,dt,2.45);
  o.run=f.run;
  o.runner=o.run>.5;
- o.stride=mix(walk,sprint,o.run);
+ o.stride=mix(walk,sprint,o.run)*(1-(f.weather?.shorten||0));
  // A step cut short by somebody ahead also shortens the foot cycle.
  o.stepSpeed=f.routed?min(o.speed,f.travel):o.speed;
+ const previous=floor(f.beats*2);
  f.beats+=dt*o.stepSpeed/o.stride;
- o.phase=f.beats%1;o.footfall=floor(f.beats*2);
+ o.phase=f.beats%1;o.footfall=floor(f.beats*2);f.landed=o.footfall>previous;
 }
 function setVisitorLane(o,onRoute){
  const bank=o.kind==='bank',z=o.z,s=z>0?1:-1;
@@ -5635,7 +6004,7 @@ function rainVisitor(person,dt){
  const delay=firstDrops+.42+(cue*37%31)*.075+(person.outing?.index||0)*.11;
  const leaving=needsCover(person,delay);
  const home=person.schedule?.exit;
- const wet=hail.requested||hail.rate>0||!person.umbrella&&(storm.requested||storm.rain>0);
+ const wet=hail.requested||hail.rate>0||(!person.umbrella||person.umbrella.lost)&&(storm.requested||storm.rain>0);
  if(!person.escape&&(leaving||home)){
   const trip=person.escape=seekShelter(person,home&&!leaving);
   trip.goingHome=home&&!leaving;
@@ -5687,6 +6056,7 @@ function rainVisitor(person,dt){
  if(o.atSeat)o.standing=approachPace(o.standing,sitting?0:1,dt,1/.65);
  let pace=back||o.goingHome?1.11+.057*(cue%6):o.outing?2.72+.095*(cue%4):3.05+.14*(o.id%7);
  if(o.path.flight)pace=min(pace,stairPace(o.travelled-o.path.entry));
+ pace=weatherPace(o,pace);
  const brake=3.65;
  const target=back?-min(pace,stoppingSpeed(o.travelled,-previous,dt,brake)):o.standing<1?0:pace;
  o.velocity=approachPace(previous,target*o.flow.rate,dt,back?brake:3.15);
@@ -5811,7 +6181,10 @@ function prepareWalker(o,altitude,routed,dt){
  if(!routed&&peer?.schedule.active&&!peer.escape&&peer.dir===o.dir&&abs(peer.x-o.x)<2.4){
   // Chat while abreast. Yielding to oncoming walkers still takes priority.
   const talk=windowPulse((f.beats*.88+o.id*2.1)%8.5,.2,1.05,2.39,3.24);
-  f.look=clamp((peer.z+peer.offset-z-o.offset)*o.dir,-1,1)*talk*.66*(1-(outing?.group.stop||0));
+  // A companion looks over and slows until the slipping walker is steady.
+  const concern=windowPulse(peer.flow?.weather?.slip||0,.11,.38,.94,1.68);
+  f.look=clamp((peer.z+peer.offset-z-o.offset)*o.dir,-1,1)*max(talk*.66,concern*.87)*(1-(outing?.group.stop||0));
+  if(concern)f.limit=min(f.limit,1-.74*concern);
  }
  if(f.fresh){f.give=null;f.turn=f.glance=0;f.shift=0;f.rate=1;f.pause=f.clear=0}
  if(!routed||f.anchor)f.shift=0;
@@ -6091,7 +6464,7 @@ let crowdInFlight=false;
 function animateVisitors(dt,t,show=true){
  // Resolve tight turns and passing in small steps on slower displays.
  // Only the final poses are drawn, and the weather clock advances once.
- const steps=dt>.04&&(crowdInFlight||harshWeather())?Math.ceil(dt/.04):1;
+ const steps=dt>.04&&(crowdInFlight||harshWeather()||snowfall.deep>.02||wind.typhoon>.1)?Math.ceil(dt/.04):1;
  for(let n=0;n<steps;n++)moveVisitors(dt/steps,show);
  const rig=walkerRig;
  if(rig)rig.begin(visibleWalkers,dt);
@@ -6100,6 +6473,7 @@ function animateVisitors(dt,t,show=true){
   drawPerson(o,o.elevation,t,o.distance,rig);
  }
  if(rig)rig.finish();
+ if(show&&mishaps.loose&&typeof drawLooseUmbrella==='function')drawLooseUmbrella(mishaps.loose,t);
 }
 function moveVisitors(dt,show){
  visibleWalkers.length=pedestrians.length=0;
@@ -6124,15 +6498,19 @@ function moveVisitors(dt,show){
   const f=person.flow;
   if(f.frame!==walkingFrame-1)f.rate=1;
   if(!person.visit)person.cruise??=person.speed;
+  weatherGait(person.escape||person,dt);
   const o=person.visit?bankVisitor(person,dt):rainVisitor(person,dt);
-  if(person.umbrella)updateUmbrella(person.umbrella,o,dt,!show&&!dt&&storm.age===stormDuration);
+  if(person.umbrella){
+   if(!show)person.umbrella.fly=false;
+   updateUmbrella(person.umbrella,o,dt,!show&&!dt&&storm.age===stormDuration);
+  }
   if(person.escape)crowdInFlight=true;
   if(!show||!o||o.coverage===0)continue;
   const onRoute=o.visit||o.fleeing||o.returning||o.goingHome;
   if(o.cruise&&!onRoute){
    const left=o.dir>0?o.b-o.x:o.x-o.a;
    const before=o.speed,accel=f.resume>0?2.68:4.95;
-   const target=min(o.cruise*f.rate,stoppingSpeed(left,before,dt,accel));
+   const target=min(weatherPace(o,o.cruise)*f.rate,stoppingSpeed(left,before,dt,accel));
    o.speed=approachPace(before,target,dt,accel);
    o.shield=approachPace(o.shield||0,0,dt,2.65);
    o.x+=o.dir*dt*(before+o.speed)*.5;
@@ -6154,6 +6532,8 @@ function moveVisitors(dt,show){
   }
  }
  moveCrowd(dt);
+ noticeFooting(dt,show);
+ noticeUmbrellas(dt,show);
  // Use the final, collision-corrected positions of both shoulders.
  for(const o of pedestrians){
   const h=o.outing;
@@ -6187,7 +6567,7 @@ function joinHands(g,dt){
  const reach=sqrt(max(0,.529*.529-d*d));
  // A common wrist target lets a child reach up and an adult reach
  // down. Release before turning, squeezing through a gap or taking cover.
- const near=cos(a.facing-b.facing)>.79&&a.dir*(A.z-B.z)>.12&&
+ const near=wind.typhoon<.18&&!a.flow?.weather?.slip&&!b.flow?.weather?.slip&&cos(a.facing-b.facing)>.79&&a.dir*(A.z-B.z)>.12&&
   !(a.umbrella?.progress>.1||b.umbrella?.progress>.1);
  const separation=Math.hypot(dx,B.y-A.y,dz)/sum;
  g.hx=A.x+dx*a.scale/sum;
@@ -6732,6 +7112,7 @@ function enterStreet(o,s,first){
    return Math.hypot(x-b.x,z-b.z-b.offset)<(b.umbrella?.progress>.6?1.22:close?.72:.85);
   });
   if(blocked)continue;
+  if(o.umbrella?.lost)updateUmbrella(o.umbrella,null,0,false);
   o.x=x;o.z=z;o.offset=0;o.dir=dir;o.goalZ=undefined;
   if(s.base)o.facing=o.dir>0?0:PI;
   o.speed=o.cruise;o.shield=0;o.coverage=1;o.flow=null;o.passSide=0;
@@ -6757,7 +7138,7 @@ function groupPace(o,dt){
  if(!index){
   // A tourist occasionally stops to frame the tower or a bridge.
   // Give way to oncoming people and never stop on a landing.
-  const clear=o.schedule.active&&!o.escape&&!storm.requested&&!hail.requested&&!storm.rain&&!hail.rate;
+  const clear=o.schedule.active&&!o.escape&&!storm.requested&&!hail.requested&&!storm.rain&&!hail.rate&&wind.typhoon<.12&&snowfall.ground<.5;
   if(clear)g.clock+=dt;
   if(g.type==='tour'&&clear&&!g.shot&&g.clock>=g.nextPhoto){
    const focus=o.kind==='plaza'?springPhoto:photoStops.find(([x])=>abs(o.x-x)<9);
@@ -6813,7 +7194,7 @@ function scheduleWalker(o,dt,light,late,first,show,levels){
  if(wanted){
   s.exit=false;
   if(!s.active&&s.wait<=0){
-   if(!first&&(hail.requested||hail.rate>0||!o.umbrella&&(storm.requested||storm.rain>0)))return;
+   if(!first&&(hail.requested||hail.rate>0||(!o.umbrella||o.umbrella.lost)&&(storm.requested||storm.rain>0)))return;
    if(!enterStreet(o,s,first||!show))s.wait=.74;
   }
   if(s.active)s.alpha=min(1,s.alpha+dt*.74);
@@ -10367,7 +10748,7 @@ function makeRain(){
   let count=0;
   for(let i=0;i<canopies.count;i++){
    const k=i*16;
-   if(m[k+5]<=0||canopies.userData.coverage.array[i]<.5)continue;
+   if(m[k+5]<=0||canopies.userData.coverage.array[i]<.5||insideOut.getX(i)>.26)continue;
    const r2=m[k]**2+m[k+1]**2+m[k+2]**2;
    if(r2<.04)continue;
    const d2=(eye.x-m[k+12])**2+(eye.y-m[k+13])**2+(eye.z-m[k+14])**2;
@@ -11671,6 +12052,20 @@ function snowSteps(dt,fromX,fromZ,steps,people){
   trail.gap=.34;return;
  }
  walkContacts(dt,fromX,fromZ,steps,people,trail,pressSnow);
+ if(!people||snowfall.ground<.4)return;
+ // Sample by distance, not by frame. A sliding sole presses a short
+ // continuous scuff into the existing snow mask, without extra footfalls.
+ for(const o of visibleWalkers){
+  const h=o.flow?.weather;
+  if(!h?.slip||h.slip>.41||h.skid<h.scrape+.06)continue;
+  const dx=cos(o.facing),dz=sin(o.facing);
+  while(h.scrape+.06<=h.skid){
+   h.scrape+=.06;
+   const front=(.222+h.scrape)*o.scale;
+   const side=h.foot*(.086+.028*h.care+.015*h.wind+.136*h.scrape/.315)*o.scale;
+   pressSnow(o.x+front*dx-side*dz,o.z+o.offset+front*dz+side*dx,o.elevation,o.facing,h.foot,o.scale,o.id);
+  }
+ }
 }
 // Footprints, puddles, leaves and petals take their contact from the actual
 // stride. The callback is called once at the instant each shoe lands.
@@ -11703,7 +12098,7 @@ function walkContacts(dt,fromX,fromZ,steps,people,gait,land){
   if(since>=(o.stepSpeed??o.speed)*dt)continue;
   const side=o.phase<.5?1:-1,a=o.facing,dx=cos(a),dz=sin(a);
   const front=mix(.25,.145,o.run??(o.runner?1:0))*o.stride-since+.052*o.scale;
-  const across=side*.086*o.scale;
+  const across=side*(.086+.028*(o.flow?.weather?.care||0)+.015*(o.flow?.weather?.wind||0))*o.scale;
   const stamped=land(o.x+front*dx-across*dz,o.z+o.offset+front*dz+across*dx,
    o.elevation,a,side,o.scale,o.id,o.speed,o,since/(o.stepSpeed??o.speed));
   if(land===pressSnow&&stamped)o.snowBeat=snowfall.burial;
@@ -12821,6 +13216,19 @@ function createSoundscape(ctx){
   accent(t+.001,pitch*2.1,1.45,.14*amount,water?.058:.024,pan,bus);
   if(!water&&dice()<.42)accent(t+.04+.035*dice(),1.24*pitch,3.6,.11*amount,.034,pan,bus);
  }
+ // The same short noise source gives the fabric a hollow snap and a
+ // sliding sole a softer brushing sound. Only nearby gestures call this.
+ function gesture(t,pan,gain,kind){
+  if(kind==='snap'){
+   accent(t,304,.91,.82*gain,.216,pan,bus);
+   accent(t+.009,1680,1.1,.36*gain,.106,pan,bus);
+   accent(t+.042,814,1.2,.21*gain,.17,pan,bus);
+  }else{
+   accent(t,1340,.74,.24*gain,.246,pan,bus);
+   accent(t+.057,2230,.76,.21*gain,.394,pan,bus);
+   accent(t+.139,816,.92,.25*gain,.43,pan,bus);
+  }
+ }
  // Wide diffuse rain, close individual drops and a moving low gust.
  // The high frequencies recede first as the listener steps under a vault.
  const shower=band('bandpass',2600,.65,.874),patter=band('bandpass',4930,1.1,.987);
@@ -13011,7 +13419,7 @@ function createSoundscape(ctx){
  }
  function crowd(on,t){approach(listeners.gain,on?1:0,t,.022);waterSteps.crowd(on,t)}
  function sighting(on,t){approach(huntBus.gain,on?1:0,t,.018)}
- return {update,fade,hunt,crowd,sighting,thunder,stopThunder,chirp,flutter,rustle,ice,splash:waterSteps.splash};
+ return {update,fade,hunt,crowd,sighting,thunder,stopThunder,chirp,flutter,rustle,ice,gesture,splash:waterSteps.splash};
 }
 async function sound(){
  try{
@@ -13148,7 +13556,7 @@ function updateScenePreset(){
  if(!locationKeys.includes(key))return;
  const parts=weatherFeed.active?[key,'now']:[key,lightKeys[period],seasonKeys[season.value]];
  if(calendar.mode!=='today')parts.push(calendar.mode);
- for(const k of options)if(['empty','audience','map','course','footprints','traffic'].includes(k))parts.push(k);
+ for(const k of options)if(['empty','audience','map','course','footprints','traffic','passers'].includes(k))parts.push(k);
  if(!weatherFeed.active&&selectedWeather()!=='clear')parts.push(selectedWeather());
  if(wind.mode!=='auto')parts.push(wind.mode);
  if(options.at(-1)==='walk')parts.push('walk');
@@ -13520,6 +13928,14 @@ function applyViewLink(initializeStreet){
  if(!parts.includes('traffic')&&!parts.includes('footprints')){
   if(key==='egret'&&parts.includes('approach')&&fishingWeather()&&egretsHere())watchEgret();
   else if(key==='egret'&&parts.includes('glide')&&fishingWeather()&&egretsHere())fishing.glide=approachPose(0);
+  else if(key==='stones'&&parts.includes('passers')){
+   // Face the oncoming lane. The same people pass by on a normal walk.
+   const snow=snowfall.requested;
+   const x=snow?(wind.mode==='typhoon'?218.12:214):219.25;
+   place(waypoint(x,7.49,true));
+   p.yaw=snow&&wind.mode!=='typhoon'?-.674:-.49;
+   p.pitch=snow?-.204:-.026;p.zoom=snow&&camera.aspect>=.85?1.29:1.03;manualLook=true;
+  }
   else if(key==='stones'&&parts.includes('ducks'))watchMandarins();
   else if(key==='stones'&&parts.includes('sparrows'))watchSparrows();
   else if(key==='plaza'&&parts.includes('pigeons'))watchPigeons();
