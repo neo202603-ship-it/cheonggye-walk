@@ -6442,7 +6442,7 @@ function scatterBird(b,home,end,rank,small,side,divert){
  const speed=(small?4.93:5.26)+.21*sin(2.43*id);
  const f=b.escape={x:home.x,y:0,z:home.z,home,ux,uz,rank,small,sign:side,
   cx:home.x+distance*ux,cz:home.z+distance*uz,rad:(small?1.91:2.55)+.123*cos(3.63*id),height,speed,
-  clear:0,blend:0,space:0,fold:0,wings:0,bank:0,heading:null,pitch:0};
+  shiftX:0,shiftY:0,shiftZ:0,clear:0,blend:0,fold:0,wings:0,bank:0,heading:null,pitch:0};
  if(divert){
   Object.assign(f,divert);
   f.wings=f.fold=f.blend=1;
@@ -6560,30 +6560,39 @@ function advanceEscape(b,group,dt,yaw){
 // ever shifting a bird's landing point or moving its planted feet.
 function spaceBirds(group,dt){
  const birds=group.birds;
- for(const b of birds)if(b.escape)b.escape.avoid=0;
+ for(const b of birds)if(b.escape)b.escape.ax=b.escape.ay=b.escape.az=0;
  for(let i=0;i<birds.length;i++){
   const a=birds[i].escape;
-  if(!a||a.y<.28)continue;
+  if(!a||a.y<.19)continue;
   for(let j=0;j<i;j++){
    const b=birds[j].escape;
-   if(!b||b.y<.28)continue;
-   const x=a.x-b.x,z=a.z-b.z,vx=a.dx-b.dx,vz=a.dz-b.dz;
-   const lead=clamp(-(x*vx+z*vz)/(.1+vx*vx+vz*vz),0,.27);
-   const room=a.small?.365:.74;
-   const gap=Math.hypot(x+lead*vx,z+lead*vz);
-   if(gap>=room*1.42)continue;
-   const y=a.y-b.y+lead*(a.dy-b.dy);
-   const lift=.5*max(0,room-abs(y))*(1-smooth(.62,1.42,gap/room));
-   const sign=y>=0?1:-1;
-   a.avoid+=sign*lift;b.avoid-=sign*lift;
+   if(!b||b.y<.19)continue;
+   const x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;
+   const vx=a.dx-b.dx,vy=a.dy-b.dy,vz=a.dz-b.dz;
+   const lead=clamp(-(x*vx+y*vy+z*vz)/(.1+vx*vx+vy*vy+vz*vz),0,.23);
+   const room=a.small?.356:.71;
+   const dx=x+lead*vx,dy=y+lead*vy,dz=z+lead*vz;
+   const gap=Math.hypot(dx,dy,dz);
+   if(gap>=room*1.52)continue;
+   // Keep the side already chosen as they pass. If one is descending
+   // the other can also slip sideways instead of swapping heights.
+   const u=dx+a.shiftX-b.shiftX,v=dy+a.shiftY-b.shiftY,w=dz+a.shiftZ-b.shiftZ;
+   const d=max(.0001,Math.hypot(u,v,w));
+   const push=max(0,room-(dx*u+dy*v+dz*w)/d);
+   const shift=.5*push*(1-smooth(.62,1.52,gap/room))/d;
+   a.ax+=u*shift;b.ax-=u*shift;
+   a.ay+=v*shift;b.ay-=v*shift;
+   a.az+=w*shift;b.az-=w*shift;
   }
  }
  for(const b of birds){
   const f=b.escape;
   if(!f)continue;
-  const reach=smooth(.28,1.43,f.y)*(f.small?.28:.54);
-  const delta=clamp(f.avoid,-reach,reach)-f.space;
-  f.space+=clamp(delta,-dt*2.31,dt*2.31);
+  const reach=smooth(.19,1.23,f.y)*(f.small?.29:.56);
+  const ratio=min(1,reach/max(.0001,Math.hypot(f.ax,f.ay,f.az)));
+  const x=f.ax*ratio-f.shiftX,y=f.ay*ratio-f.shiftY,z=f.az*ratio-f.shiftZ;
+  const step=min(1,dt*2.72/max(.001,Math.hypot(x,y,z)));
+  f.shiftX+=step*x;f.shiftY+=step*y;f.shiftZ+=step*z;
  }
 }
 
@@ -6706,8 +6715,8 @@ function sparrowPose(b,g,t,restOnly=false){
   const flap=TAU*(b.beats*t+.057*sin(9*t+b.seed));
   const stroke=1.02*cos(flap)*(1-.93*f.glide)+.16;
   const hop=q.hop*(1-f.blend),peck=q.peck*(1-f.blend);
-  const y=base+f.y+f.space+hop+b.size*(.056-.012*peck-.008*cos(flap)*f.fold);
-  return {x:f.x,z:f.z,y,base,hop,peck,yaw:f.heading,flight:f.y>.001,
+  const y=base+f.y+f.shiftY+hop+b.size*(.056-.012*peck-.008*cos(flap)*f.fold);
+  return {x:f.x+f.shiftX,z:f.z+f.shiftZ,y,base,hop,peck,yaw:f.heading,flight:f.y>.001,
    wings:f.wings,tuck:f.fold,pitch:mix(q.pitch,f.pitch,f.blend),bank:f.bank,stroke,glide:f.glide,
    tail:mix(q.tail,.17,f.blend)};
  }
@@ -6847,7 +6856,8 @@ function pigeonPose(b,t){
  const headPitch=-.042-.856*dip+.024*(1-walking)*(1-dip)*cos(3*t+i);
  const bob=.0042*pace*cos(TAU*(u-.46));
  const y=.124+bob-.012*dip;
- const x=f?.x??X,z=f?.z??Z,lift=f?f.y+f.space-.03*shy*cos(t*28+i):0;
+ const x=f?f.x+f.shiftX:X,z=f?f.z+f.shiftZ:Z;
+ const lift=f?max(0,f.y+f.shiftY-.03*shy*cos(t*28+i)):0;
  const d=Math.hypot(x-p.x,z-p.z,y+lift-ground());
  return {x,y:y+lift,z,yaw:f?.heading??yaw,d,steps,pace,shy,dip,
   wings:f?.wings||0,flightBank:f?.bank||0,flightPitch:f?.pitch||0,glide:f?.glide||0,
