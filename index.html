@@ -658,7 +658,7 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
 .scenery:not(.photo):not(.birdview) #iceBadge.warming:not([hidden]){
  display:flex;inset:calc(var(--top) + 12px) auto auto calc(var(--gap) + 9px);transform:none;
  background:rgba(20,51,61,.78);color:#fff;animation:temperatureIn .33s ease-out}
-#iceBadge.warming #iceDegrees{color:#ffe1aa;min-width:43px;text-align:center}
+.scenery #iceBadge.warming #iceDegrees{color:#ffe1aa;min-width:43px;text-align:center}
 .scenery #iceBadge.warming i{background:#ffffff6b}
 @keyframes temperatureIn{from{opacity:0;translate:0 -4px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){#iceBadge.warming{animation:none!important}}
@@ -899,6 +899,7 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  <p>겨울에 <b>눈</b>이나 <b>폭설</b>을 고르면 눈발이 굵어질 때 나도 우산을 펴요. 우산 위에 쌓인 눈이 가끔 가장자리로 흘러내려요.</p>
  <p><b>폭설</b>로 눈이 깊이 쌓이면 보폭이 줄어들어요. 미끄러져 넘어지면 시점이 뒤로 빠져 내 전신이 보여요. 주변 사람들이 놀라 잠시 멈춰 바라보고, 가까운 사람이 다가와 손을 내밀어 일으켜 주기도 해요. 일어나면 다시 내 시점으로 산책을 이어가요.</p>
  <p><b>기온과 얼음</b> · 풍경 설정에서 기온을 영하로 낮추면 물가부터 얼어요. 스케이트를 타는 사람이 보이면 기온을 올려 보세요. <b>스케이트 공연 보기</b>는 기온이 자동으로 바뀌는 겨울 체험이에요. 실제 하천의 결빙과는 다른 가상 연출입니다.</p>
+ <p>공연을 보던 사람이 물에 빠진 스케이터를 도와줘요. 같은 쪽 물가에 있다면 <b>손 내밀기</b>를 누르거나 <b>F</b> 키로 직접 도울 수 있어요.</p>
  <p>행인도 눈길에 넘어질 수 있어요. 가까이에서 <b>손 내밀기</b>를 누르거나 <b>F</b> 키를 누르면 다가가 일으켜 줘요. 원이 줄어드는 동안 선택할 수 있어요. 다가갈 길이 열려 있으면 다른 행인이 대신 돕기도 해요.</p>
  <p><b>태풍급</b> 바람까지 불면 눈보라가 산책로를 휩쓸어요. 발자국은 새 눈에 덮이고 맑아지면 눈이 천천히 녹아요.</p>
  <p>맑은 낮에 모전교 앞에서 백대리를 만날 수 있어요. 누군가 너무 가까이 다가가면 물을 차고 날아올라 조금 떨어진 곳에 내려앉아요. 자동 산책 중에는 잠시 멈춰 사냥을 가까이서 보고, 물고기를 삼키면 다시 걸어요.</p>
@@ -1063,6 +1064,8 @@ function clearLanding(x){
 function finishSkating(cancel=false){
  const r=riverIce,k=r.skater;
  if(k){
+  for(const w of k.crowd.values())releaseSpectator(k,w);
+  k.player=k.choice=k.help=null;
   const o=k.actor,f=o.flow;
   o.x=cancel?k.entry:k.gate;
   o.z=k.lane;o.offset=cancel?k.originalZ-o.z:k.side*.89+k.edge-o.z;
@@ -1436,7 +1439,7 @@ const walkerCover={progress:0,hold:0,open:0,exposure:0,side:0,tilt:0,
  snowLoad:0,snowWait:0,releaseIn:0,slides:0,spill:null,
  shake:0,load:0,wait:0,fight:0,pull:0,inside:0,wrung:false,fly:false,lost:false,flight:null};
 const handCanopy={radius:.627,height:.748,forward:.32,depth:.27};
-function bodyView(){return footing.fall||footing.incident?.player}
+function bodyView(){return footing.fall||footing.incident?.player||riverIce.skater?.player}
 function coverForRain(){
  return bodyView()?.opacity>.1?0:walkerCover.open*(1-walkerCover.pull);
 }
@@ -4900,12 +4903,13 @@ function createWalkerRig(capacity,getQuality=()=>1){
    const a=looks[o.id],dx=o.x-p.x,dz=o.z+o.offset-p.z;
    const depth=dx*fx+dz*fz+back,side=abs(dx*fz-dz*fx);
    const dy=eye-o.elevation-.95*o.scale;
-   if(o.nearEye&&dx*dx+dz*dz<.407*.407)continue;
+    const ice=riverIce.skater,spectator=ice?.crowd.has(o.id),responder=ice?.help?.actor===o;
+   if(!spectator&&o.nearEye&&dx*dx+dz*dz<.407*.407)continue;
    // Keep the simulation and tracks around the player even when the people
    // themselves are offscreen. Include room for the reflected silhouette.
    const performer=o===riverIce.skater?.actor;
-   if(!performer&&crop&&(depth< -2.4||side>max(0,depth)*spread+3.3+abs(dy)*.84))continue;
-   const range=wholeCourse?570:farView?max(radius*.84,o.distance):performer&&o.distance<21?5:sqrt(dx*dx+dz*dz+dy*dy)/zoomScale;
+   if(!performer&&!spectator&&crop&&(depth< -2.4||side>max(0,depth)*spread+3.3+abs(dy)*.84))continue;
+   const range=wholeCourse?570:farView?max(radius*.84,o.distance):(performer||responder)&&o.distance<23?5:spectator&&riverIce.watch>.15?7.5:sqrt(dx*dx+dz*dz+dy*dy)/zoomScale;
    a.continuing=a.frame===generation-1&&(transition||abs(range-a.range)<12);
    a.frame=generation;a.range=range;
    a.reserved=a.continuing&&a.lod<1;
@@ -4915,7 +4919,10 @@ function createWalkerRig(capacity,getQuality=()=>1){
    if(range<10.8){
     // Favour an existing portrait at a tie to avoid rapid swaps in groups.
     const focus=fall||footing.incident;
-    a.score=performer?-2:focus&&(focus.actor===o||focus.help?.id===o.id)?-1:range+(depth<0?7:0)+max(0,side-depth*spread)*.76-(a.reserved?.87:0);
+    if(performer||responder)a.score=performer?-3:-2;
+    else if(spectator&&riverIce.watch>.15)a.score=abs(o.x-ice.gate)+(o.z*ice.side<0?7:0);
+    else if(focus&&(focus.actor===o||focus.help?.id===o.id))a.score=-1;
+    else a.score=range+(depth<0?7:0)+max(0,side-depth*spread)*.76-(a.reserved?.87:0);
     nearest.push(a);
    }
   }
@@ -5291,7 +5298,7 @@ function simpleWalkerFace(o,faceX,faceY,shoulder,near,detail,bite,close=true){
 }
 function skaterInShot(o,k){
  const focus=smooth(0,1,riverIce.watch)*k.fade;
- if(!focus||!k.lens||k.actor===o||aerial||abs(o.elevation-lower)>.7)return 1;
+ if(!focus||!k.lens||k.actor===o||k.help?.actor===o||o.self||aerial||abs(o.elevation-lower)>.7)return 1;
  const x=mix(p.x,k.lens.x,focus),z=mix(p.z,k.lens.z,focus);
  const dx=k.x-x,dz=k.z-z,d=max(.12,Math.hypot(dx,dz));
  const X=o.x-x,Z=o.z+o.offset-z,along=(X*dx+Z*dz)/d,side=abs(X*dz-Z*dx)/d;
@@ -5320,12 +5327,13 @@ function drawPerson(o,y,t,dist,rig=null){
  const h=seat?null:o.flow?.weather,balance=h?.balance||0,catching=h?.catching||0;
  const witness=o.flow?.concern,help=witness?.help;
  const watch=witness?.look||0,startle=witness?.flinch||0,kneel=help?.lower||0;
+ const rink=witness?.rink,clap=witness?.clap||0;
  const walking=o.visit||o.flow?smooth(0,.77-.22*(h?.effort||0),o.speed):1;
  const strideX=o.stride*.25/o.scale*walking;
  const reach=strideX*(1-4*(o.phase%.5));
  const stance=.091+sqrt(max(.34,.812*.812-reach*reach));
  const gait=mix(min(stance,.869-.029*cos(TAU*2*o.phase)),.855-.057*cos(TAU*2*(o.phase-.14)),run);
- const crouch=(h?.wind||0)*.066+.045*(h?.care||0)+.142*balance+.082*catching+.239*kneel+.025*startle;
+ const crouch=(h?.wind||0)*.066+.045*(h?.care||0)+.142*balance+.082*catching+(help?.water?.391:.239)*kneel+.025*startle;
  const rise=seat?mix(.104,.884,standing):(idle?.884+breath:mix(.884+breath,gait,walking))-crouch;
  const reaction=o.observer?audiencePose(fishing.phase,o.observer):0;
  const guest=o.visit&&!o.visit.observer;
@@ -5346,8 +5354,8 @@ function drawPerson(o,y,t,dist,rig=null){
  if(tilted){
   const leanBack=.61*balance-.97*catching;
   const roll=(h?.roll||0)+.132*(h?.foot||0)*(catching-balance);
-  const attention=.171*startle-.073*watch-.537*kneel;
-  const bend=clamp(-(h?.bow||0)+leanBack+attention,-.78,.59);
+  const attention=.213*startle-.073*watch-(help?.water?1.068-.38*(help.haul||0):.537)*kneel-.043*clap;
+  const bend=clamp(-(h?.bow||0)+leanBack+attention,help?.water?-1.23:-.78,.59);
   pelvisFrame.copy(body);
   upperTurn.makeRotationFromEuler(braceAngles.set(roll,0,bend));
   const e=upperTurn.elements;
@@ -5502,6 +5510,12 @@ function drawPerson(o,y,t,dist,rig=null){
    continue;
   }
   const free=o.umbrella?-o.umbrella.hand:o.work?-o.work.hand:o.id%2?1:-1;
+  if(help?.water&&help.extend&&s===help.side){
+   const hand=offerIceGrip(rink,help,o,lean,shoulder),u=help.extend;
+   reachFor(s,shirt,skin,coat,lean,shoulder,mix(hx,hand.x,u),
+    mix(hy,hand.y,u),mix(handZ,hand.z,u),.58,rig);
+   continue;
+  }
   if(help?.extend&&s===help.side){
    const palm=help.point??=new V(),local=help.local??=new V();
    const a=accidentTime(witness.fall),w=help.extend,size=witness.fall.actor?.scale||1;
@@ -5523,6 +5537,18 @@ function drawPerson(o,y,t,dist,rig=null){
     .applyMatrix4(pelvisFrame).applyMatrix4(partMatrix.copy(body).invert());
    reachFor(s,shirt,skin,coat,lean,shoulder,mix(hx,palm.x,kneel),
     mix(hy,palm.y,kneel),mix(handZ,palm.z,kneel),.69,rig);
+   continue;
+  }
+  if(clap){
+   const beat=.5+.5*cos(TAU*witness.beat),swing=.032*sin(witness.beat*PI+o.id);
+   reachFor(s,shirt,skin,coat,lean,shoulder,mix(hx,lean+.328+.043*beat,clap),
+    mix(hy,shoulder+.026+.042*beat+swing,clap),mix(handZ,s*(.042+.166*beat),clap),1,rig);
+   continue;
+  }
+  if(rink&&startle&&!o.work?.withCup&&!o.work?.briefcase){
+   const near=s===free;
+   reachFor(s,shirt,skin,coat,lean,shoulder,mix(hx,near?.208:.307,startle),
+    mix(hy,shoulder+(near?.147:-.026),startle),mix(handZ,s*(near?.061:.307),startle),.88,rig);
    continue;
   }
   if(startle&&s===free&&!o.phone&&!o.outing&&s!==o.work?.hand){
@@ -5656,7 +5682,8 @@ function drawPerson(o,y,t,dist,rig=null){
   // Aim in the tilted torso's frame. Both faces follow the shared
   // hand briefly, then look up at one another as the walker stands.
   const f=witness.fall,look=gazePoint;
-  if(f.pose)look.copy(f.pose.face);
+  if(rink)look.set(rink.x,max(streamLevel(rink.x),rink.y+1.47*rink.actor.scale),rink.z);
+  else if(f.pose)look.copy(f.pose.face);
   else look.set(p.x,ground()+1.55,p.z);
   if(help){
    (help.face??=new V()).set(faceX,faceY,0).applyMatrix4(body);
@@ -5666,7 +5693,7 @@ function drawPerson(o,y,t,dist,rig=null){
   const dx=look.x-faceX,tilt=Math.atan2(look.y-faceY,Math.hypot(dx,look.z));
   glance=mix(glance,clamp(Math.atan2(look.z,dx),-1.07,1.07),watch);
   nod=mix(nod,clamp(tilt,-.61,.49)+.039*startle,watch);
-  if(help&&f.actor)nod-=.148*windowPulse(f.time,3.27,3.53,3.58,3.92);
+  if(help&&f?.actor)nod-=.148*windowPulse(f.time,3.27,3.53,3.58,3.92);
  }
  if(rig){
   rig.head(o,faceX,faceY,seat&&pose?-pose.turn:-glance,seat&&pose?pose.nod:nod,pose?.bite);
@@ -6134,7 +6161,9 @@ function workingArm(o,t,s,lean,shoulder,faceX,faceY,coat,walking,detail,rig){
  if(w.withCup){
   const beat=(t+o.id*5.7)%15.4;
   const h=o.flow?.weather,steady=1-(h?.effort||0);
-  const sip=w.sip=windowPulse(beat,1.2,2.18,2.92,3.81)*(1-(o.run||0))*(1-(o.shield||0))*steady*(1-(h?.balance||0));
+  const alert=o.flow?.concern?.rink;
+  const drink=alert?.wet?smooth(0,.29,alert.wetTime)*(1-smooth(5.96,7.42,alert.wetTime)):0;
+  const sip=w.sip=(1-drink)*windowPulse(beat,1.2,2.18,2.92,3.81)*(1-(o.run||0))*(1-(o.shield||0))*steady*(1-(h?.balance||0));
   const x=mix(lean+.315+.025*swing,faceX+.183,sip);
   const y=mix(shoulder-.164+.016*swing,faceY-.144,sip),z=s*mix(.178,.014,sip);
   reachFor(s,shirt,o.skin,coat,lean,shoulder,x-.017,y-.014,z+s*.056,.85,rig);
@@ -6602,12 +6631,18 @@ function weatherPace(o,v){
 }
 function passerSound(o,kind){
  if(!audio||muted||audio.state!=='running'||!soundscape||aerial||photoMode||!streetVisibility.people)return;
- const focus=riverIce.skater?.actor===o?riverIce.watch:0;
+ const focus=(riverIce.skater?.actor===o||o.flow?.concern?.rink)?riverIce.watch:0;
  const listener=focus?camera.position:p;
  const x=o.x-listener.x,z=o.z+o.offset-listener.z,d=Math.hypot(x,z,o.elevation-ground());
- if(d>=12)return;
- const pan=(z*cos(p.yaw)-x*sin(p.yaw))/max(.5,d)*(1-.83*focus);
- soundscape.gesture(audio.currentTime,pan,(1-smooth(7,12,d))/(1+.052*d*d),kind);
+ const clap=kind==='clap';
+ const range=clap?15:12;
+ if(d>=range)return;
+ // As the tracking camera crosses the stream, a spectator on screen
+ // left should clap on the left, even when the walk faces the other way.
+ const yaw=clap&&focus&&camera.rotation?-PI/2-camera.rotation.y:p.yaw;
+ const pan=(z*cos(yaw)-x*sin(yaw))/max(.5,d)*(1-(clap?.13:.83)*focus);
+ const level=(1-smooth(range-5,range,d))/(1+.052*d*d);
+ soundscape.gesture(audio.currentTime,pan,level,kind);
 }
 
 // A fall belongs to its original walker. The anchor is a point on the
@@ -6666,6 +6701,7 @@ function offerAt(f){
 // Joining a rescue temporarily borrows the walker's skin. The itinerary,
 // controls and saved viewpoint stay at the entrance to this short detour.
 function lendHand(){
+ if(riverIce.skater)return joinIceRescue(riverIce.skater);
  const f=footing.incident;
  if(!f?.choice||f.player||!streetVisibility.people||f.age>=f.window)return false;
  const aid=offerAt(f);
@@ -7075,7 +7111,7 @@ function updateUmbrella(u,o,dt,preview){
  }
  // People react to the visible snowfall at different densities and
  // after different delays, including when entering an ongoing flurry.
- if(footing.incident?.actor===o){
+ if(footing.incident?.actor===o||riverIce.skater?.help?.actor===o){
   // Keep the current grip until standing again, even if the storm ends.
   if(u.shed&&(u.shed.age+=dt)>.74)u.shed=null;
   settleCanopy(u,snowfall.rate>0&&snowExposed(o.x,o.z+o.offset,o.elevation),dt);
@@ -7345,6 +7381,7 @@ function rainVisitor(person,dt){
  const home=person.schedule?.exit;
  const incident=footing.incident;
  if(incident&&(incident.actor===person||incident.help?.id===person.id))return person;
+ if(riverIce.skater?.help?.actor===person)return person;
  const wet=hail.requested||hail.rate>0||(!person.umbrella||person.umbrella.lost)&&(storm.requested||storm.rain>0);
  if(!person.escape&&(leaving||home)){
   const trip=person.escape=seekShelter(person,home&&!leaving);
@@ -7737,7 +7774,7 @@ function limitStride(o){
  else{o.x=f.x;f.next=f.z}
 }
 function moveCrowd(dt){
- const eye=footing.incident?.player||p;
+ const eye=footing.incident?.player||riverIce.skater?.player||p;
  walkerEye.flow.minX=walkerEye.flow.maxX=walkerEye.x=eye.x;
  walkerEye.minZ=walkerEye.maxZ=walkerEye.flow.next=eye.z;
  pedestrians.sort(byWalkX);
@@ -7880,6 +7917,48 @@ const simpleSkateRig={
  bend(){body.copy(pelvisFrame)}
 };
 
+// The two rigs have different scales and face different directions.
+// Transform the skater's shoulder before solving either set of elbows.
+function climbStance(k){
+ const a=k.time,b=windowPulse(a,.05,.62,1.24,2.06);
+ const q=k.stance??={};
+ q.hip=-.06*k.brace;q.rise=.884-.16*b;
+ q.fold=.24*k.brace+.624*b;
+ q.roll=.17*b*sin(a*3);
+ return q;
+}
+function offerIceGrip(k,h,o,lean,shoulder){
+ const palm=h.point??=new V(),goal=h.shoulder??=new V();
+ const a=k.actor.scale,b=o.scale,s=k.side;
+ palm.set(lean,shoulder,h.side*.187).applyMatrix4(body);
+ goal.set(k.gate+h.wing*.347,lower+.32,k.edge+s*.035);
+ if(k.stage==='climb'){
+  const q=climbStance(k);
+  goal.set(0,.46,-h.side*.187);
+  goal.applyEuler(braceAngles.set(q.roll,0,-q.fold));
+  goal.x+=q.hip;goal.y+=q.rise;
+  goal.multiplyScalar(a).applyAxisAngle(gazePoint.set(0,1,0),-k.yaw);
+  goal.x+=k.x;goal.y+=k.y;goal.z+=k.z;
+  const root=h.from??=new V();
+  root.copy(goal);
+  const portion=b/(a+b),dist=palm.distanceTo(goal);
+  goal.lerp(palm,1-portion);
+  // Flex the elbows as the two shoulders come closer together.
+  goal.y-=.14*smooth(.32,.68,k.time)*(1-smooth(1.01,1.54,k.time));
+  goal.x-=h.wing*min(.066,max(0,.83-dist)*.19);
+  const ready=smooth(0,.36,k.time);
+  goal.lerp(gazePoint.set(k.gate+h.wing*.347,lower+.32,k.edge+s*.035),1-ready);
+  // Respect both reaches for a short skater paired with a tall spectator.
+  const gap=root.distanceTo(goal);
+  if(gap>.487*a)goal.lerp(root,(1-.487*a/gap)*ready);
+ }
+ const d=palm.distanceTo(goal);
+ palm.lerp(goal,min(1,.54*b/max(.001,d)));
+ h.offered=true;
+ return (h.local??=new V()).copy(palm).applyMatrix4(partMatrix.copy(body).invert());
+}
+
+
 function drawSkater(k,t,rig){
  const o=k.actor,a=k.time,phase=k.stage;
  if(phase==='notice'||phase==='approach')return drawPerson(o,k.y,t,o.distance,rig);
@@ -7888,7 +7967,7 @@ function drawSkater(k,t,rig){
   climb=phase==='climb',dry=phase==='dry',launch=phase==='launch';
  const stroke=k.stroke,drive=k.bend,lean=k.edgeLean,spiral=k.spiral,spin=k.spin;
  const dip=ready?k.brace:0,flail=breaking?windowPulse(a,.025,.37,1.18,1.81):0;
- const plunge=breaking?smooth(.63,1.04,a):0,pulling=climb?windowPulse(a,.05,.62,1.24,2.06):0;
+ const plunge=breaking?smooth(.63,1.04,a):0;
  const shake=dry&&k.wet?windowPulse(a,.04,.28,2.36,2.97):0;
  const wipe=dry&&k.wet?windowPulse(a,1.44,1.8,2.88,3.46):0;
  const lace=dry&&!k.wet?windowPulse(a,0,.72,.91,1.54):0;
@@ -7904,15 +7983,18 @@ function drawSkater(k,t,rig){
  let turn=lean*.86-.25*k.joy,nod=.56*fold-.083-.22*dress-.42*flail*(1-plunge)-.31*shake;
  if(swim){fold=.354+.46*drive;roll=.16*drive*sin(stroke);twist=.14*drive*cos(stroke);nod=.75*fold}
  if(climb){
-  hip=-.06*k.brace;rise-=.16*pulling;
-  fold=.24*k.brace+.624*pulling;
-  roll=.17*pulling*sin(a*3);nod=.42*fold;
+  const q=climbStance(k);
+  hip=q.hip;rise=q.rise;fold=q.fold;roll=q.roll;nod=.42*fold;
  }
  if(dry){
   fold+=.45*shake+.13*wipe;
   twist+=.2*wipe*sin(6*a);
   nod+=.3*wipe;
   turn+=.97*k.side*k.dir*windowPulse(a,2.66,3.32,3.68,4.12);
+  if(k.assisted){
+   turn+=1.03*k.side*(k.help?.wing||1)*windowPulse(a,.02,.36,.88,1.36);
+   nod-=.27*windowPulse(a,.43,.62,.68,.94);
+  }
  }
  const opacity=o.schedule?.alpha??1;
  bodyAt(k.x,k.y,k.z,k.yaw,o.scale,opacity);
@@ -8002,9 +8084,16 @@ function drawSkater(k,t,rig){
    const cycle=stroke+s*PI/2;
    palm.set(.474*cos(cycle),-.163+.351*sin(cycle),s*(.11+.071*sin(stroke))).add(sh);
   }else if(climb){
-   // Hands stay on the actual coping while the torso rises through them.
+   // One palm presses onto the coping. If nobody reached the bank, use both.
    const plant=windowPulse(a,0,.24,.98,1.58);
    palm.lerp(gazePoint.set((k.u+.109)/o.scale,groundY+.055,s*.245),plant);
+   const h=k.help;
+   if(h?.offered&&s===-h.side&&h.take){
+    const target=gazePoint.copy(h.point);
+    target.x-=k.x;target.y-=k.y;target.z-=k.z;
+    target.applyAxisAngle(segmentDir.set(0,1,0),k.yaw).multiplyScalar(1/o.scale);
+    palm.lerp(target,h.take);
+   }
   }else if(shake||wipe){
    const twitch=sin(17*a+s);
    palm.lerp(gazePoint.set(.13+.146*twitch,-.36+.136*twitch,s*(.187+.096*sin(19*a))).add(sh),shake);
@@ -8150,12 +8239,14 @@ function noticeIce(dt,show){
  let best=null,gate,score=Infinity;
  for(const o of visibleWalkers){
   if(!skaterAvailable(o)||o.speed<.31||o.schedule.alpha<.93)continue;
-  const side=o.z>0?1:-1,stop=o.x+o.dir*.53*o.speed,X=closestLanding(stop);
+  const side=o.z>0?1:-1,stop=o.x+o.dir*.53*o.speed;
+  const X=r.showcase&&r.preferred===o?r.landing:closestLanding(stop);
   const detour=abs(X-stop),dx=X-p.x,edge=side*6-2;
-  if(X<o.a+.95||X>o.b-.95||flightAt(X,side,.76)||detour>4.1||
+  if(X<o.a+.95||X>o.b-.95||flightAt(X,side,.76)||detour>(r.preferred===o?5.6:4.1)||
      abs(dx)>20||Math.hypot(dx,edge-p.z)<1.24||bridgeAt(o.x))continue;
   if(r.preferred!==o){
    if(r.preferred&&r.cold<2.4)continue;
+   if(r.showcase&&r.cold<7&&(side*p.z<0||Math.hypot(dx,edge-p.z)>6.25))continue;
    const depth=cos(p.yaw)*dx+sin(p.yaw)*(edge-p.z);
    if(!r.showcase&&(depth<.6&&abs(dx)>8||Math.hypot(dx,edge-p.z)>21))continue;
   }
@@ -8166,13 +8257,254 @@ function noticeIce(dt,show){
  const o=best,side=o.z>0?1:-1,edge=side*6-2,f=o.flow;
  r.preferred=null;r.done=false;
  r.follow=(r.showcase||auto||r.manual!==null)&&!manualLook&&!reduced;
- r.skater={actor:o,gate,side,edge,entry:o.x,lane:o.z,originalZ:f.z,forward:o.dir>0?0:PI,
+ r.skater={actor:o,gate,side,edge,crowd:new Map(),invite:0,player:null,help:null,choice:null,entry:o.x,lane:o.z,originalZ:f.z,forward:o.dir>0?0:PI,
   heading:o.facing,dir:o.dir,speed:o.speed,stage:'notice',time:0,age:0,lap:0,
   x:o.x,z:f.z,y:o.elevation,yaw:o.facing,u:(edge-f.z)*side,vx:0,vu:0,
   blades:0,brace:0,bend:0,edgeLean:0,stroke:0,spin:0,spiral:0,joy:0,hop:0,
   wet:false,wetTime:0,trace:[null,null],soundAt:0,fade:1};
  f.give=null;f.resume=0;
 }
+// Watch from a real place on the path. Leave a channel in front of the
+// landing and keep the back of the promenade open to through traffic.
+function canWatchIce(o,k){
+ return o!==k.actor&&o.kind==='bank'&&o.cruise&&o.dir&&!o.visit&&!o.escape&&
+  !o.observer&&!o.outing&&!o.phone&&!o.umbrella?.progress&&!o.umbrella?.fight&&
+  !o.flow.weather?.slip&&o.schedule?.active&&!o.schedule.exit&&o.schedule.alpha>.94&&
+  !o.flow.routed&&(!o.flow.anchor||k.crowd.has(o.id))&&abs(o.elevation-lower)<.12;
+}
+function clearBank(x,z,X,Z,s){
+ if((z+2)*s<6.4||(Z+2)*s<6.4)return false;
+ const count=max(1,Math.ceil(Math.hypot(x-X,z-Z)/.29));
+ for(let i=0;i<=count;i++){
+  const u=i/count,a=mix(x,X,u),b=mix(z,Z,u);
+  if(!walkable(a,b,true)||abs(belowY(a,b)-lower)>.09||flightAt(a,s,.3))return false;
+ }
+ return true;
+}
+function watchPlace(k,o,side){
+ const offset=o.x-k.gate,near=side===k.side;
+ const wing=abs(offset)<.9?-o.dir:Math.sign(offset);
+ const edge=side*6-2;
+ // The spectator closest to the opening has a short, clear run to it.
+ for(let i=0;i<(near?3:2);i++){
+  const x=k.gate+wing*((near?2.45:1.04)+1.04*i),z=edge+side*(.8+.14*((o.id+i)%3));
+  if(x<o.a+.22||x>o.b-.22||bridgeAt(x)||Math.hypot(x-p.x,z-p.z)<.9)continue;
+  let free=true;
+  for(const w of k.crowd.values())if(w.side===side&&abs(w.x-x)<.95){free=false;break}
+  if(!free||!clearBank(o.x,o.flow.z,x,z,side))continue;
+  return {x,z,wing};
+ }
+}
+function joinAudience(k,dt){
+ if(k.stage!=='ready'&&k.stage!=='launch'&&k.stage!=='glide'&&k.stage!=='reprise')return;
+ if((k.invite-=dt)>0||k.crowd.size>=8||harshWeather())return;
+ k.invite=.46;
+ let near=0,across=0,choice,spot,score=Infinity;
+ for(const w of k.crowd.values())if(w.side===k.side)near++;else across++;
+ for(const o of visibleWalkers){
+  if(k.crowd.has(o.id)||abs(o.x-k.gate)>16.75||!canWatchIce(o,k))continue;
+  const side=Math.sign(o.z),same=side===k.side;
+  if(same?near>=5:across>=3||abs(o.x-k.gate)>7.8)continue;
+  // Someone who already passed will occasionally turn back. Give the
+  // approaching walkers and the bank nearest the skater first choice.
+  const dx=o.x-k.gate;
+  const rank=abs(dx)+(dx*o.dir>0?1.73:0)+(same?0:near<3?19:3.7)+
+   (o.work?.withCup||o.work?.briefcase?8:0);
+  if(rank>=score)continue;
+  const goal=watchPlace(k,o,side);
+  if(goal){choice=o;spot=goal;score=rank}
+ }
+ if(choice){
+  enlistSpectator(k,choice,spot);
+  k.invite=.59+.109*(choice.id%5);
+ }
+}
+function enlistSpectator(k,o,spot){
+ const w={...spot,actor:o,rink:k,side:Math.sign(o.z),age:0,look:0,brake:0,flinch:0,clap:0,
+  room:{speed:o.speed},beat:0,delay:.058+.047*(o.id%6),help:null,move:false,yaw:o.facing};
+ k.crowd.set(o.id,w);
+ return w;
+}
+function releaseSpectator(k,w){
+ const f=w.actor.flow;
+ if(f.concern===w)f.concern=null;
+ f.anchor=false;f.rate=.56;f.resume=1.05;f.give=null;
+ k.crowd.delete(w.actor.id);
+}
+function rinkApplause(k,w,dt){
+ const o=w.actor,t=k.time,a=t-w.delay;
+ // Three short rounds for the spiral, the landing and the final spin.
+ const cue=k.stage==='glide'&&!o.work?.withCup&&!o.work?.briefcase&&
+  !o.umbrella?.take&&o.speed<.37&&w.settled?
+  max(windowPulse(a,2.83,3.22,4.26,4.81),windowPulse(a,7.08,7.43,8.75,9.25),
+      windowPulse(a,10.67,11.09,13.14,13.62)):0;
+ w.clap=approachPace(w.clap,cue,dt,5.7);
+ const old=w.beat;
+ if(w.clap>0){
+  w.beat+=dt*(2.74+.117*(o.id%6));
+  if(cue>.68&&floor(old+.5)!==floor(w.beat+.5))passerSound(o,'clap');
+ }else w.beat=0;
+}
+function watchSkater(o,w,dt){
+ const k=w.rink,age=w.age+=dt,bank=w.side===k.side;
+ if(w.support&&w.help){
+  const h=w.help;
+  h.extend=max(0,h.extend-dt*3.61);
+  h.lower=max(0,h.lower-dt*2.53);
+  if(!h.lower&&!h.extend)w.help=null;
+ }
+ const assist=w.support?null:w.help;
+ const alarm=k.wet?k.wetTime-w.delay:-1;
+ const rushing=bank&&alarm>.39;
+ const returning=k.stage==='dry',finish=returning?k.time-(k.wet?1.92:.1)-w.delay*3.6:-1;
+ const release=smooth(0,.77,finish);
+ w.look=smooth(0,.43,age)*(1-release);
+ w.brake=smooth(.06,.42,age)*(1-release);
+ w.flinch=windowPulse(alarm,0,.19,.33,.71)*(reduced?.48:1);
+ const response=rushing?smooth(.39,.76,alarm):0;
+ const aimX=assist?assist.x:mix(w.x,k.gate+w.wing*max(1.78,abs(w.x-k.gate)-1.17),response);
+ // Leave a full shoulder between the helper's lane and bystanders.
+ // This applies to a passing volunteer and the player in the same way.
+ const room=k.help?.wing===w.wing?1.94:.97;
+ const aimZ=assist?assist.z:mix(w.z,w.side*6-2+w.side*(room+(o.id%3)*.23),response);
+ const z=o.z+o.offset,dx=aimX-o.x,dz=aimZ-z,d=Math.hypot(dx,dz);
+ const angle=Math.atan2(dz,dx);
+ const gaze=assist?assist.forward:Math.atan2(k.z-z,k.x-o.x);
+ const stopped=d<.033||w.settled&&d<.068;
+ w.settled=stopped;
+ w.yaw=angle+aimAngle(angle,gaze)*(1-smooth(.1,.89,d));
+ w.move=false;
+ if(age>.41&&finish<=0){
+  const speed=w.room.speed,accel=rushing?5.8:3.38;
+  const top=rushing?2.89:min(1.69,max(1.31,o.cruise+.19));
+  const forward=smooth(-.27,.71,cos(o.facing-angle));
+  const target=stopped?0:min(top,stoppingSpeed(d,speed,dt,accel))*forward;
+  w.room.speed=approachPace(speed,target,dt,accel);
+  const travel=min(d,.5*(speed+w.room.speed)*dt);
+  w.move=true;w.dx=travel*cos(angle);w.dz=travel*sin(angle);
+ }else w.room.speed=o.speed;
+ rinkApplause(k,w,dt);
+}
+
+function landingHand(k,o,wing){
+ const side=k.side,x=k.gate+.861*wing,z=k.edge+.706*side;
+ const from=o===p?p.z:o.flow.z;
+ if(!clearBank(o.x,from,x,z,side))return;
+ if(o!==p&&(x<o.a+.08||x>o.b-.08||Math.hypot(x-p.x,z-p.z)<.78))return;
+ const reach=Math.hypot(x-o.x,z-from);
+ if(reach>6.7)return;
+ return {water:true,actor:o,wing,x,z,side:side*wing,reach,
+  forward:Math.atan2(-side,-.78*wing),near:0,lower:0,extend:0,take:0,arrived:false};
+}
+function iceOffer(k){
+ if(!k?.wet||k.player||k.stage!=='break'&&k.stage!=='swim'||k.wetTime>=k.window||
+    p.level!=='bank'||p.z*k.side<0||abs(ground()-lower)>.14||
+    aerial||photoMode||birdLens||transition||walkerCover.fight||!streetVisibility.people)return;
+ const dx=k.gate-p.x,dz=k.edge-p.z;
+ if(Math.hypot(dx,dz)>6.25||!riverIce.follow&&dx*cos(p.yaw)+dz*sin(p.yaw)<-.64)return;
+ const wing=dx>0?-1:1;
+ return landingHand(k,p,wing)||landingHand(k,p,-wing);
+}
+function rushToBank(k){
+ let best,witness,score=Infinity;
+ for(const o of visibleWalkers){
+  if(o.z*k.side<0||abs(o.x-k.gate)>7.2||!canWatchIce(o,k)||o.work?.withCup||o.work?.briefcase)continue;
+  const wing=o.x<k.gate?-1:1,hand=landingHand(k,o,wing);
+  if(!hand)continue;
+  const watching=k.crowd.get(o.id),rank=hand.reach+(watching?0:1.8)+(wing===k.dir?0:.31);
+  if(rank<score){best=hand;witness=watching;score=rank}
+ }
+ if(!best)return;
+ if(!witness)witness=enlistSpectator(k,best.actor,{x:best.actor.x,z:best.actor.flow.z,wing:best.wing});
+ witness.support=false;
+ k.help=witness.help=best;
+}
+// Use the same player model and action as a snow rescue. Reserve the route
+// position until the short detour is over, including during automatic walks.
+function joinIceRescue(k){
+ if(!k.choice)return false;
+ const hand=iceOffer(k);
+ if(!hand)return false;
+ const prev=k.help;
+ if(prev){
+  const w=k.crowd.get(prev.actor.id);
+  if(w){
+   w.support=true;
+   // A neighbour still rushes in but leaves the last step to the player.
+   w.x=k.gate+w.wing*2.85;w.z=k.edge+k.side*1.36;
+  }
+ }
+ const me=k.player={...winterWalker,id:-1,umbrella:null,kind:'bank',x:p.x,z:p.z,offset:0,
+  startX:p.x,startZ:p.z,age:0,back:0,travel:0,duration:.44+hand.reach/2.64,
+  facing:p.yaw,elevation:lower+.005,coverage:0,opacity:0,pull:0,phase:0,stride:1.31,speed:0,run:0,
+  flow:{concern:{rink:k,look:0,flinch:0,help:hand}}};
+ hand.actor=me;
+ k.choice=null;k.help=hand;manualLook=false;
+ riverIce.follow=true;
+ return true;
+}
+function advanceIceVolunteer(k,dt){
+ const me=k.player,h=me.flow.concern.help;
+ me.age+=dt;
+ if(k.stage==='dry'&&k.time>.59)me.back+=dt;
+ const time=me.back?me.duration-me.back:me.age;
+ const u=clamp(time/me.duration,0,1),r=min(.4,.38/me.duration);
+ const progress=(u<r?.5*u*u/r:u>1-r?1-r-.5*(1-u)*(1-u)/r:u-.5*r)/(1-r);
+ const along=h.reach*progress;
+ me.x=mix(me.startX,h.x,progress);me.z=mix(me.startZ,h.z,progress);
+ const path=Math.atan2(h.z-me.startZ,h.x-me.startX)+(me.back?PI:0);
+ const face=path+aimAngle(path,h.forward)*(1-smooth(.01,.75,h.reach-along));
+ me.facing+=clamp(aimAngle(me.facing,face)*(1-Math.exp(-11*dt)),-6.4*dt,6.4*dt);
+ me.speed=abs(along-me.travel)/dt;
+ me.run=approachPace(me.run,smooth(1.33,2.4,me.speed),dt,3.08);
+ me.stride=mix(1.24,1.81,me.run);
+ me.phase=(me.phase+abs(along-me.travel)/me.stride)%1;
+ me.travel=along;
+ me.flow.concern.look=smooth(0,.53,me.age)*(1-smooth(.04,.56,me.back));
+ const left=me.duration+.24-me.back;
+ me.pull=smooth(0,.54,me.age)*smooth(0,.65,left);
+ me.coverage=me.opacity=smooth(.08,.85,me.pull);
+ if(left<=0){k.player=null;k.help=null}
+}
+function advanceIceRescue(k,dt){
+ if(!k.wet)return;
+ if(!k.window)k.window=3.46;
+ if(k.player&&(aerial||photoMode||birdLens)){
+  k.player=null;k.help=null;k.window=k.wetTime;k.retry=0;
+ }
+ if(!k.player&&!k.help&&k.wetTime>.46&&(k.stage==='break'||k.stage==='swim')){
+  if((k.retry=(k.retry||0)-dt)<=0){rushToBank(k);k.retry=.34}
+ }
+ if(k.player)advanceIceVolunteer(k,dt);
+ k.choice=iceOffer(k);
+ const h=k.help;
+ if(!h)return;
+ const o=h.actor,d=Math.hypot(h.x-o.x,h.z-o.z-o.offset);
+ if(o!==k.player&&(!o.schedule?.active||o.escape||!k.crowd.has(o.id))){
+  k.help=null;return;
+ }
+ const ready=d<.17&&abs(aimAngle(o.facing,h.forward))<.32;
+ h.arrived=ready;
+ h.near=clamp(h.near+(ready?dt:-dt*2),0,1);
+ const climbing=k.stage==='climb',a=climbing?k.time:k.stage==='dry'?4:0;
+ h.lower=smooth(.01,.57,h.near)*(1-smooth(.48,1.69,a));
+ h.haul=windowPulse(a,.2,.84,1.16,1.76);
+ h.extend=smooth(.16,.61,h.near)*(1-smooth(1.16,1.64,a));
+ h.take=smooth(.075,.43,a)*(1-smooth(1.19,1.54,a))*h.extend;
+ if(h.take>.9)k.assisted=true;
+}
+function directAudience(k,dt){
+ if(!dt)return;
+ for(const w of k.crowd.values()){
+  const o=w.actor;
+  if(o.escape||!o.schedule.active||o.schedule.exit||o.umbrella?.take||
+     k.stage==='dry'&&k.time>(k.wet?2.7:.91)+w.delay*3.6)releaseSpectator(k,w);
+ }
+ joinAudience(k,dt);
+ advanceIceRescue(k,dt);
+}
+
+
 function rinkStage(k,name){
  k.stage=name;k.time=0;k.fromX=k.x;k.fromU=k.u;k.fromY=k.y;k.fromYaw=k.yaw;
  k.soundAt=0;
@@ -8231,7 +8563,13 @@ function advanceSkater(dt,show){
  if(!dt)return;
  const x=k.x,u=k.u,bank=lower+.005,sheet=streamLevel(k.gate)+.019;
  const s=k.side,inward=-s*PI/2,out=s*PI/2,away=r.air>0;
- const t=k.time+=dt;
+ // If someone has already committed to a short approach, hold the
+ // coping briefly. A blocked route must never strand the swimmer.
+ const aid=k.help;
+ const wait=k.stage==='climb'&&k.time>=.21&&aid&&aid.near<.59&&
+  (k.wait||0)<(k.player?3.25:1.28);
+ if(wait)k.wait=(k.wait||0)+dt;
+ const t=k.time+=wait?0:dt;
  k.age+=dt;
  if(k.wet)k.wetTime+=dt;
  o.speed=0;
@@ -8335,6 +8673,7 @@ function advanceSkater(dt,show){
   k.fade=1-smooth(length-1.34,length,t);
   if(t>=length){finishSkating();return}
  }
+ directAudience(k,dt);
  if(k.wet)o.soaked=smooth(0,.35,k.wetTime);
  k.z=k.edge-s*k.u;
  k.vx=(k.x-x)/dt;k.vu=(k.u-u)/dt;
@@ -8362,20 +8701,21 @@ function animateVisitors(dt,t,show=true){
  const steps=dt>.04&&(crowdInFlight||riverIce.skater||harshWeather()||snowfall.deep>.02||wind.typhoon>.1)?Math.ceil(dt/.04):1;
  for(let n=0;n<steps;n++)moveVisitors(dt/steps,show);
  const rig=walkerRig,fall=footing.fall||footing.incident;
- const me=fall?.player;
+ const skater=riverIce.skater,me=fall?.player||skater?.player;
  const self=!!(me||!fall?.actor&&fall?.opacity)&&!aerial&&!photoMode;
- const down=fall?.actor||self;
+ const down=fall?.actor||self&&!!fall;
+ if(skater?.help)skater.help.offered=false;
  if(down)poseOnSnow(fall);
  if(rig)rig.begin(visibleWalkers,dt,undefined,self);
  // The volunteer or the neighbour establishes the grip before the
  // seated walker's elbows are solved, irrespective of crowd draw order.
  for(const o of visibleWalkers){
-  if(fall?.actor===o)continue;
-  if(rig?!rig.selected(o):o.nearEye&&Math.hypot(p.x-o.x,p.z-o.z-o.offset)<.407)continue;
-  if(o===riverIce.skater?.actor)drawSkater(riverIce.skater,t,rig);
-  else drawPerson(o,o.elevation,t,o.distance,rig);
+  if(fall?.actor===o||skater?.actor===o)continue;
+  if(rig?!rig.selected(o):o.nearEye&&!o.flow.concern&&Math.hypot(p.x-o.x,p.z-o.z-o.offset)<.407)continue;
+  drawPerson(o,o.elevation,t,o.distance,rig);
  }
  if(me?.opacity)drawPerson(me,me.elevation,t,1,rig);
+ if(skater&&(!rig?visibleWalkers.includes(skater.actor):rig.selected(skater.actor)))drawSkater(skater,t,rig);
  if(down&&(!fall.actor||!rig||rig.selected(fall.actor)))drawFallenWalker(fall,t,rig);
  if(rig)rig.finish();
  if(show)drawIceSpray();
@@ -8421,11 +8761,14 @@ function moveVisitors(dt,show){
   if(person.escape)crowdInFlight=true;
   if(!show||!o||o.coverage===0)continue;
   const onRoute=o.visit||o.fleeing||o.returning||o.goingHome;
-  const watch=!onRoute&&fall?.witnesses?.get(o.id);
+  const watch=!onRoute&&(fall?.witnesses?.get(o.id)||riverIce.skater?.crowd.get(o.id));
   if(watch){
    f.concern=watch;
-   watchFall(o,watch,fall,dt);
-   if(watch.help)responding=true;
+   if(watch.rink)watchSkater(o,watch,dt);
+   else{
+    watchFall(o,watch,fall,dt);
+    if(watch.help)responding=true;
+   }
   }
   if(o.cruise&&!onRoute){
    const left=o.dir>0?o.b-o.x:o.x-o.a;
@@ -8443,11 +8786,24 @@ function moveVisitors(dt,show){
    const trip=o.outing?.group;
    const angle=(o.dir===1?0:PI)+mix(f.turn,(trip?.turn||0)*(o.outing?.guide?1:.83),trip?.stop||0);
    const turn=watch?aimAngle(angle,watch.yaw)*watch.look*(watch.help?1:.82):0;
-   if(!down)o.facing+=clamp(aimAngle(o.facing,angle+turn)*(1-Math.exp(-dt*6)),-5.6*dt,5.6*dt);
+   const heading=watch?.rink&&watch.look>.93?watch.yaw:angle+turn;
+   if(!down)o.facing+=clamp(aimAngle(o.facing,heading)*(1-Math.exp(-dt*6)),-5.6*dt,5.6*dt);
   }
   const bank=o.kind==='bank',seat=o.kind==='seat';
   o.elevation=onRoute?o.elevation:seat?lower+(o.observer&&o.z> -8?-.139:.025):bank?bankY(o.x)+.005:aboveY(o.x,o.z)+.008;
   prepareWalker(o,altitude,onRoute,dt);
+  if(watch?.rink){
+   f.vx=watch.move&&dt?watch.dx/dt:0;
+   const eye=riverIce.skater.player||p;
+   if(watch.settled&&watch.move&&Math.hypot(o.x-eye.x,f.start-eye.z)>1.02){
+    o.targetZ=f.start;
+    f.minX=f.maxX=o.x;
+    o.minZ=o.maxZ=f.start;
+    f.anchor=true;
+   }
+  }
+  const volunteer=riverIce.skater?.player;
+  if(volunteer&&bank&&Math.hypot(o.x-volunteer.x,f.start-volunteer.z)<2.45)o.nearEye=!f.anchor;
   if(fall?.actor===o){
    f.anchor=true;f.vx=0;o.minZ=o.maxZ=o.targetZ=f.start;
   }
@@ -9109,7 +9465,7 @@ function groupPace(o,dt){
  return max(.01,speed*(1-g.stop));
 }
 function scheduleWalker(o,dt,light,late,first,show,levels){
- if(show&&o===riverIce.skater?.actor)return;
+ if(show&&(o===riverIce.skater?.actor||riverIce.skater?.crowd.has(o.id)))return;
  const s=o.schedule;
  const wanted=s.rank<streetShare(levels[s.key],light,late);
  if(s.wanted!==wanted){
@@ -12042,7 +12398,7 @@ function guided(dt){
 function walk(dt){
  advanceFooting(dt);
  const incident=footing.incident;
- if(incident?.player)return 0;
+ if(incident?.player||riverIce.skater?.player)return 0;
  checkShoal();
  const twist=Number(held.has('KeyE'))-Number(held.has('KeyQ'));
  if(twist){
@@ -12248,23 +12604,55 @@ function frameSkater(dt){
  const reach=1-Math.exp(-dt*3.1),lock=1-Math.exp(-dt*(down?10:7.9));
  look.wide=mix(look.wide,out?1:0,reach);look.close=mix(look.close,down?1:0,reach);
  const slide=1-Math.exp(-dt*1.87);
- // Track from the spectator's side, keeping the path and the bridge in
- // view. Once the ice cracks, keep the waterline and landing in frame.
+ // Round the near end of the eight so the second half of the routine
+ // plays against the listeners. Swing back to a profile of the hand-off.
  const side=k.side,sign=k.dir;
- const flank=k.wet?windowPulse(k.wetTime,.86,2.98,5.28,6.39):0;
  const across=(p.z+2)*side<0;
- const track=k.gate-sign*mix(mix(3.48,1.35,arc),3.57,flank)+.24*(k.x-k.gate);
- look.x=mix(look.x,track,slide);
- const bankOffset=across?-mix(3.63,8.29,arc):mix(mix(1.42,.76,arc),-.69,flank);
- look.z=mix(look.z,k.edge+side*bankOffset,slide);
- look.y=mix(look.y,lower+1.72+.34*arc+.51*look.close-.99*flank,slide);
+ const playing=out||k.stage==='break';
+ if(playing){
+  const lap=k.lap?1:k.stage==='glide'?smooth(.72,5.77,k.time):0;
+  if(out)look.circle=k.crowd.size?lap:0;
+ }
+ const baseX=k.gate-sign*mix(3.48,1.35,arc)+.24*(k.x-k.gate);
+ const baseZ=across?-mix(3.63,8.29,arc):mix(1.42,.76,arc);
+ const circle=look.circle||0;
+ const leaving=k.stage==='dry'?smooth(k.wet?1.11:0,k.wet?2.86:1.04,k.time):0;
+ const stage=k.wet?smooth(.23,2.93,k.wetTime):0;
+ const show=across?0:smooth(0,.18,circle);
+ const orbit=mix(.38,PI-.085,circle);
+ const dolly=4.53-.57*circle;
+ const wing=k.help?.wing||look.wing||sign;
+ look.wing=wing;
+ const action=k.player||k.assisted||k.help;
+ const pair=stage*(action?1:0)*(1-leaving);
+ const distance=mix(3.53,3.96,pair);
+ const angleOut=action?.786:1.23;
+ const profile=action?wing:-sign;
+ const X=mix(baseX,k.x-sign*dolly*sin(orbit),show);
+ const Z=mix(k.edge+side*baseZ,k.z+side*dolly*cos(orbit),show);
+ const alarm=smooth(.12,.68,circle)*(k.stage==='break'?smooth(.39,1.14,k.time):k.stage==='swim'?1-smooth(0,1.18,k.time):0);
+ const handover=1-Math.exp(-dt*(k.player?2.63:2.27));
+ const cross=stage?handover:show?1-Math.exp(-dt*3.55):slide;
+ const end=mix(profile*angleOut,-sign*1.41,leaving);
+ const onWater=max(leaving,stage);
+ look.x=mix(look.x,mix(X,k.gate+distance*sin(end),onWater),leaving?reach:cross);
+ look.z=mix(look.z,mix(Z,k.edge-side*distance*cos(end),onWater),leaving?reach:cross);
+ look.y=mix(look.y,mix(lower+1.72+.34*arc+.51*look.close-.65*circle,
+  lower+1.13+.31*pair,stage)-.46*alarm,slide);
  const dip=smooth(.22,1.01,lower-k.y);
- const lift=.827*k.actor.scale+.08*look.wide;
- look.tx=mix(look.tx,k.x+.099*k.vx,lock);
- look.ty=mix(look.ty,mix(k.y+lift,streamLevel(k.x)+.28,dip)-.157*k.brace*(1-dip),lock);
- look.tz=mix(look.tz,k.z-side*.099*k.vu,lock);
+ const lift=.827*k.actor.scale+.08*look.wide+.148*show;
+ const flank=smooth(.2,1,pair),middle=.27*flank;
+ look.tx=mix(look.tx,k.x+.099*k.vx+wing*middle,lock);
+ const center=mix(k.y+lift,streamLevel(k.x)+.28,dip)-.157*k.brace*(1-dip)+.68*alarm*dip;
+ look.ty=mix(look.ty,mix(center,lower+.72,middle*2.18),lock);
+ look.tz=mix(look.tz,mix(k.z-side*.099*k.vu,k.edge+.64*side,middle*1.39),lock);
  const dx=look.tx-look.x,dy=look.ty-look.y,dz=look.tz-look.z;
- const height=max(2.87+.69*look.wide-.44*look.close,(2.39+.48*look.wide-.25*look.close)/camera.aspect);
+ // A portrait screen needs a little more river in the foreground for
+ // the recoil and first steps on both sides of the opening to be visible.
+ const width=2.39+.48*look.wide-.25*look.close+.54*flank+.15*show+
+  1.03*flank*smooth(.21,1.31,k.u)+alarm*1.09;
+ const height=max(2.91+.69*look.wide-.44*look.close+.44*flank+.14*show+.44*alarm,
+   width/camera.aspect);
  const zoom=2*Math.tan(camera.fov*PI/360)*Math.hypot(dx,dy,dz)/height;
  const eye=camera.position;
  eye.set(mix(eye.x,look.x,focus),mix(eye.y,look.y,focus),mix(eye.z,look.z,focus));
@@ -15843,7 +16231,14 @@ function createSoundscape(ctx){
  // The same short noise source gives the fabric a hollow snap and a
  // sliding sole a softer brushing sound. Only nearby gestures call this.
  function gesture(t,pan,gain,kind){
-  if(kind==='blade'){
+  if(kind==='clap'){
+   const tone=1+.112*sin(73*t+pan),pressure=gain*(.82+.11*cos(59*t-pan));
+   accent(t,1045*tone,1.44,.72*pressure,.124,pan,bus,[.002,.021,650]);
+   accent(t+.002,3660*tone,.71,.68*pressure,.092,pan,bus,[.001,.016,1730]);
+   accent(t+.011,595*tone,1.23,.56*pressure,.13,pan,bus,[.003,.023,374]);
+   // A faint, delayed return off the opposite stone wall.
+   accent(t+.048+.009*tone,1710*tone,.58,.157*pressure,.22,-pan*.57,bus,[.014,.052,715]);
+  }else if(kind==='blade'){
    accent(t,3210,1.91,.48*gain,.375,pan,bus,[.055,.152,1230]);
    accent(t+.03,738,2.03,.265*gain,.286,pan,bus,[.033,.092,1637]);
   }else if(kind==='crack'){
@@ -16272,7 +16667,8 @@ function iceTitle(){
  const r=riverIce,k=r.skater;
  if(k){
   if(k.stage==='break')return k.wet?'풍덩!':'얼음에 금이 가요';
-  if(k.stage==='swim'||k.stage==='climb')return '물가로 탈출';
+  if(k.stage==='climb'&&k.help?.take>.36)return k.player?'함께 끌어올리는 중':'손잡고 올라오는 중';
+  if(k.stage==='swim'||k.stage==='climb')return k.player?'손을 내미는 중':k.help?'구조하러 가는 중':'물가로 탈출';
   if(k.stage==='dry')return k.wet?'물기 털기':'공연을 마치고';
   if(k.stage==='glide'||k.stage==='reprise')return r.air>0?'얼음이 녹아요':'스케이팅';
   if(k.stage==='return')return '물가로 돌아오는 중';
@@ -16289,7 +16685,7 @@ function syncThermometer(force=false){
  const r=riverIce,k=r.skater,deg=riverTemperature();
  const inReach=k&&k.actor.distance<26&&!aerial&&!photoMode;
  const watching=inReach&&(r.showcase||r.follow||k.stage==='glide'||k.stage==='reprise'||k.wet);
- const visible=!!(watching||r.showcase&&!k&&!r.done)&&!footing.incident&&!footing.fall&&!birdLens&&
+ const visible=!!(watching||r.showcase&&!k&&!r.done)&&!k?.choice&&!footing.incident&&!footing.fall&&!birdLens&&
   sceneSheet.hidden&&streetVisibility.people&&!$('guide').open;
  const cue=!!(r.preview&&k&&((k.stage==='glide'&&k.time>11.57&&deg>-8)||k.stage==='break'&&k.time<1.1));
  const title=iceTitle(),temp=formatAir(deg);
@@ -16656,6 +17052,14 @@ function useSeoul(soft=true){
 
 // Frame an existing pedestrian near a clear landing. A replay begun
 // later in a walk follows today's crowd rather than resetting their paths.
+function performanceStart(o,gate){
+ const s=Math.sign(o.z),z=7.07*s-2;
+ for(const offset of [-5.48,4.7]){
+  const x=gate+offset*o.dir;
+  if(abs(x-o.x)<1.38||bridgeAt(x)||flightAt(x,s,1)||!clearBank(x,z,gate,z,s))continue;
+  return x;
+ }
+}
 function watchSkating(){
  const r=riverIce;
  r.preview=r.showcase=r.follow=true;r.manual=r.air=-8;
@@ -16666,7 +17070,8 @@ function watchSkating(){
   if(!skaterAvailable(o))continue;
   const X=o.x+o.dir*o.cruise*1.25,gate=closestLanding(X);
   const s=o.z>0?1:-1;
-  if(abs(X-gate)>3.2||flightAt(X,s,1)||bridgeAt(X))continue;
+  if(abs(X-gate)>3.2||flightAt(X,s,1)||flightAt(gate,s,.8)||bridgeAt(X)||
+     performanceStart(o,gate)===undefined)continue;
   const score=abs(X-gate)+abs(X-295.8)*.022-(o.runner?7:0);
   if(score<least){least=score;r.preferred=o}
  }
@@ -16674,8 +17079,8 @@ function watchSkating(){
  const side=o?.z<0?-1:1,dir=o?.dir||1;
  const X=o?closestLanding(o.x+dir*o.cruise*1.25):295.8;
  const z=side>0?5.07:-9.07;
- let x=X-5.48*dir;
- if(flightAt(x,side,1)||bridgeAt(x)||!walkable(x,z,true))x=X+4.7*dir;
+ const x=o?performanceStart(o,X):X-5.48;
+ r.landing=X;
  place(waypoint(x,z,true));
  p.yaw=Math.atan2((o?.z??6)-z,(o?.x??293)+dir*.54-x);
  // Centre the calm end of the shot as well as the moving arrival.
@@ -17068,14 +17473,16 @@ function acceptOffer(){
  hideWalkControls();syncBirdAction();wakeScene();
 }
 function syncBirdAction(){
- const f=footing.incident,lend=$('lendHand');
+ const k=riverIce.skater;
+ const f=footing.incident||k,lend=$('lendHand');
  const offer=!!f?.choice&&!f.player&&streetVisibility.people&&sceneSheet.hidden&&!photoMode&&!aerial;
  if(lend.hidden===offer){
   lend.hidden=!offer;
   $('birdActions').toggleAttribute('data-lend',offer);
  }
  if(offer){
-  const left=clamp((f.window-f.age)/4.8,0,1);
+  const left=k?clamp(1-k.wetTime/k.window,0,1):clamp((f.window-f.age)/4.8,0,1);
+  lend.title=k?'물에 빠진 사람에게 손 내밀기 (F)':'넘어진 사람에게 손 내밀기 (F)';
   $('offerArc').style.strokeDashoffset=String(Math.round(100*(1-left)));
  }
  const button=$('birdAction'),mode=birdActionMode();
@@ -17163,7 +17570,7 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyU'&&!e.repeat){takeSpare();return}
  if(e.code==='KeyF'&&!e.repeat){
   if(!$('lendHand').hidden)acceptOffer();
-  else if(!footing.incident?.player)birdAction();
+  else if(!footing.incident?.player&&!riverIce.skater?.player)birdAction();
   return;
  }
  if(e.code==='KeyG'&&!e.repeat){feedMandarins();return}
