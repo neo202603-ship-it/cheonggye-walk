@@ -626,6 +626,61 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
 }
 @media(max-height:540px) and (max-width:540px){#birdActions{bottom:calc(var(--bottom) + 151px)}}
 
+#riverClimate{border-block:1px solid #2549551c;margin:12px 0 9px;padding:9px 0 11px}
+.airLabel,#thermostat{display:flex;align-items:center;gap:8px}
+.airLabel{padding-inline:3px 0;color:#29444b;font-weight:710;font-size:14px}
+#airReading{margin-left:3px;color:var(--mint);font-variant-numeric:tabular-nums}
+#surfaceLabel{font-size:12px;font-weight:580;color:#527078;margin-left:auto}
+#riverClimate button{border-radius:13px;font-size:13px;font-weight:690;height:31px;min-width:43px}
+#riverClimate #airReset{background:#edf3f3;color:#425b64;font-size:12px;height:27px;min-width:39px}
+#riverClimate #airReset[aria-pressed=true]{color:#006758;background:#d5f4ea}
+#thermostat{margin:4px 0 8px}
+#airTemp{flex:1;min-width:38px;height:31px;margin:0;appearance:none;cursor:pointer;background:transparent;touch-action:pan-y}
+#airTemp::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,#479fca,#b0d7df 32%,#7296a0 33.33%,#bedbd9 35%,#fab579)}
+#airTemp::-webkit-slider-thumb{appearance:none;width:17px;height:17px;background:#006f61;border:2px solid #fff;border-radius:50%;margin-top:-6px;box-shadow:0 1px 4px #12484b52}
+#airTemp::-moz-range-track{height:5px;border-radius:5px;background:linear-gradient(90deg,#479fca,#b0d7df 33%,#fab579)}
+#airTemp::-moz-range-thumb{width:15px;height:15px;background:#006f61;border:2px solid #fff;border-radius:50%}
+#airCold{background:#e2f2fb;color:#215879}
+#airWarm{background:#fff0da;color:#8b4d18}
+#riverClimate #skatePreview{height:38px;width:100%;padding:0 12px 0 10px;background:#e5f5f3;color:#006c61;gap:7px}
+#skatePreview svg{width:14px;height:14px}
+#skatePreview small{margin-left:auto;font-size:12px;font-weight:580;font-variant-numeric:tabular-nums}
+#riverClimate button:hover{filter:brightness(.95)}
+#iceBadge{position:fixed;left:50%;bottom:calc(var(--bottom) + 81px);transform:translateX(-50%);display:flex;align-items:center;gap:9px;
+ padding:6px 11px;height:39px;color:#295466;pointer-events:none;border-radius:21px;font-size:13px;font-weight:670;white-space:nowrap}
+#iceDegrees{font-size:14px;font-variant-numeric:tabular-nums;color:#155f80}
+#iceBadge i{height:15px;width:1px;background:#12465336}
+#iceBadge button{height:30px;padding:0 10px;color:white;background:#006f61;font-size:13px;font-weight:700;border-radius:16px;margin-right:-6px;pointer-events:auto}
+#iceBadge.tracking:not([hidden])~#birdActions:not([data-lend]){display:none}
+@media(min-width:721px) and (min-height:581px){#iceBadge:not(.tracking){bottom:calc(var(--bottom) + 137px)}}
+#iceBadge #trackSkater{background:#e2f2fb;color:#215879}
+/* The automatic short has one brief, non-interactive cue for the thaw. */
+.scenery:not(.photo):not(.birdview) #iceBadge.warming:not([hidden]){
+ display:flex;inset:calc(var(--top) + 12px) auto auto calc(var(--gap) + 9px);transform:none;
+ background:rgba(20,51,61,.78);color:#fff;animation:temperatureIn .33s ease-out}
+#iceBadge.warming #iceDegrees{color:#ffe1aa;min-width:43px;text-align:center}
+.scenery #iceBadge.warming i{background:#ffffff6b}
+@keyframes temperatureIn{from{opacity:0;translate:0 -4px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){#iceBadge.warming{animation:none!important}}
+#iceBadge:not([hidden])~#tips,.photo #iceBadge,.scenery #iceBadge,.birdview #iceBadge{display:none}
+@media(max-width:720px),(max-height:560px){#iceBadge{bottom:calc(var(--bottom) + 222px)}}
+@media(min-width:620px) and (max-height:560px){
+ #weatherMenu:not([hidden]){display:grid;top:calc(var(--top) + 47px);width:min(676px,calc(100vw - var(--gap)*2));
+  max-height:calc(100dvh - var(--top) - 54px);grid-template-columns:1fr 1fr;column-gap:17px;
+  grid-template-areas:"title title" "live river" "source river" "hour river" "quiet street" "quiet date";
+  align-items:center;padding:7px 14px 10px;overflow:auto}
+ #weatherMenu .rowTitle{grid-area:title;margin-bottom:4px}
+ #seoulNow{grid-area:live;margin:0;padding:7px 10px}
+ #seoulSource{grid-area:source;margin-block:3px}
+ #weatherMenu .moments{grid-area:hour;margin-block:6px}
+ #riverClimate{grid-area:river;align-self:center;border:0;padding:0;margin:0}
+ #weatherMenu .dayHeading{grid-area:street;margin:5px 1px}
+ #dayQuick{grid-area:date}
+ #emptyStreet{grid-area:quiet;margin:5px 0 0}
+}
+@media(max-height:580px){#iceBadge{bottom:calc(var(--bottom) + 66px)}}
+@media(max-width:600px){#riverClimate{margin:7px 0;padding:6px 0 8px}#thermostat{margin:2px 0 5px}}
+
 </style>
 </head>
 <body>
@@ -695,6 +750,11 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  <button class="round" id="photoTool" title="사진 모드 (P)" aria-label="사진 모드"><svg><use href="#photo"/></svg></button>
  <button class="round" id="fullscreen" title="전체 화면" aria-label="전체 화면"><svg><use href="#expand"/></svg></button>
 </div>
+<div class="glass" id="iceBadge" role="group" aria-label="빙판 위의 공연" hidden>
+ <strong id="iceDegrees"></strong><i></i><span id="iceAct" role="status"></span>
+ <button id="trackSkater" hidden title="스케이트 타는 사람을 가까이 보기">가까이 보기</button>
+ <button id="thawNow" hidden title="기온을 영상 6도로 올리기">녹이기</button>
+</div>
 <div id="birdActions" role="group" aria-label="산책 중 동작">
  <button id="lendHand" class="glass" hidden aria-keyshortcuts="F" title="넘어진 사람에게 손 내밀기 (F)">
   <svg class="offerTime" viewBox="0 0 28 28" aria-hidden="true">
@@ -758,6 +818,17 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
   <button data-time="0" aria-pressed="true"><i><svg><use href="#sun"/></svg></i>점심</button>
   <button data-time="1" aria-pressed="false"><i><svg><use href="#sunset"/></svg></i>저녁</button>
   <button data-time="2" aria-pressed="false"><i><svg><use href="#moon"/></svg></i>밤</button>
+ </div>
+ <div id="riverClimate" role="group" aria-label="기온과 하천">
+  <div class="airLabel"><label for="airTemp">기온 <output id="airReading" for="airTemp"></output></label>
+   <span id="surfaceLabel"></span><button id="airReset" title="기온을 계절과 날씨에 맞추기" aria-label="기온 자동 설정">자동</button>
+  </div>
+  <div id="thermostat">
+   <button id="airCold" title="영하 8도로 낮추기">−8°</button>
+   <input id="airTemp" type="range" min="-20" max="40" step="1" value="14" aria-label="기온 조절" aria-describedby="surfaceLabel">
+   <button id="airWarm" title="영상 6도로 올리기">+6°</button>
+  </div>
+  <button id="skatePreview" aria-label="스케이트 공연 보기"><svg aria-hidden="true"><use href="#play"/></svg><span>스케이트 공연 보기</span><small>−8° → +6°</small></button>
  </div>
  <div class="dayHeading"><span id="dayHeading">거리 분위기</span><span id="todayLabel"></span></div>
  <div id="dayQuick" role="group" aria-labelledby="dayHeading" aria-describedby="todayLabel">
@@ -827,6 +898,7 @@ dialog summary{cursor:pointer;color:var(--mint);font-size:13px;font-weight:660}
  <p>눈발이 굵어지면 우산을 챙긴 사람들이 하나둘 우산을 펴요. 우산 위에 소복이 쌓인 눈은 다리 아래를 지나는 동안 그대로 남고, 우산을 접으면 흘러내려요.</p>
  <p>겨울에 <b>눈</b>이나 <b>폭설</b>을 고르면 눈발이 굵어질 때 나도 우산을 펴요. 우산 위에 쌓인 눈이 가끔 가장자리로 흘러내려요.</p>
  <p><b>폭설</b>로 눈이 깊이 쌓이면 보폭이 줄어들어요. 미끄러져 넘어지면 시점이 뒤로 빠져 내 전신이 보여요. 주변 사람들이 놀라 잠시 멈춰 바라보고, 가까운 사람이 다가와 손을 내밀어 일으켜 주기도 해요. 일어나면 다시 내 시점으로 산책을 이어가요.</p>
+ <p><b>기온과 얼음</b> · 풍경 설정에서 기온을 영하로 낮추면 물가부터 얼어요. 스케이트를 타는 사람이 보이면 기온을 올려 보세요. <b>스케이트 공연 보기</b>는 기온이 자동으로 바뀌는 겨울 체험이에요. 실제 하천의 결빙과는 다른 가상 연출입니다.</p>
  <p>행인도 눈길에 넘어질 수 있어요. 가까이에서 <b>손 내밀기</b>를 누르거나 <b>F</b> 키를 누르면 다가가 일으켜 줘요. 원이 줄어드는 동안 선택할 수 있어요. 다가갈 길이 열려 있으면 다른 행인이 대신 돕기도 해요.</p>
  <p><b>태풍급</b> 바람까지 불면 눈보라가 산책로를 휩쓸어요. 발자국은 새 눈에 덮이고 맑아지면 눈이 천천히 녹아요.</p>
  <p>맑은 낮에 모전교 앞에서 백대리를 만날 수 있어요. 누군가 너무 가까이 다가가면 물을 차고 날아올라 조금 떨어진 곳에 내려앉아요. 자동 산책 중에는 잠시 멈춰 사냥을 가까이서 보고, 물고기를 삼키면 다시 걸어요.</p>
@@ -944,6 +1016,66 @@ const stormDuration=16,firstDrops=3.2;
 // Dry cloud cover is independent of a rain front. It must never open an
 // umbrella, fill the puddles, or send a visitor to shelter.
 const liveSky={data:null,cloud:0,haze:0,rain:1,snow:1};
+// Air and water have separate clocks. These seconds are deliberately
+// compressed for the walk, never a prediction of real ice thickness.
+const riverIce={
+ season:0,manual:null,ignoreReport:false,cover:0,air:12,cold:0,cooldown:0,skater:null,
+ preview:false,showcase:false,follow:false,watch:0,warmed:false,done:false,
+ hole:null,lines:[],cut:0,trailAge:0
+};
+function riverTemperature(){
+ const r=riverIce;
+ if(r.manual!==null)return r.manual;
+ if(Number.isFinite(liveSky.data?.temp)&&!r.ignoreReport)return liveSky.data.temp;
+ if(r.season!==3)return [26,14,12][r.season]??12;
+ return storm.requested||hail.requested?5:snowfall.heavy?-10:snowfall.requested?-5:-6;
+}
+function advanceIce(dt){
+ const r=riverIce,c=r.air=riverTemperature();
+ r.cooldown=max(0,r.cooldown-dt);
+ r.cold=c<0?r.cold+dt:0;
+ // Hold the existing edge at zero. A short reversal never replaces the
+ // entire sheet, nor can refreezing undo a fracture under someone's feet.
+ const rate=c<0?.043+.0108*min(-c,12):c>0?-.067-.016*min(9,c):0;
+ r.cover=clamp(r.cover+dt*rate,0,1);
+ if(r.hole){
+  r.hole.age+=dt;
+  if(!r.skater&&(r.hole.age>12||!r.cover))r.hole=null;
+ }
+ if(r.lines.length){
+  r.trailAge+=dt;
+  if(!r.cover||r.trailAge>21){r.lines.length=0;r.cut=0}
+ }
+ if(!r.cover&&c>=0&&!r.skater)r.cooldown=0;
+}
+// A gap between groups of waterside rocks gives the skater a clear
+// landing in both directions. Stay off the weirs, pools and crossings.
+const iceLandings=[109,120,169,182,195.6,207,239,251,264,277,287,295.8,319,332,346,360,385,397];
+function closestLanding(x){
+ let best=iceLandings[0];
+ for(const v of iceLandings)if(abs(x-v)<abs(x-best))best=v;
+ return best;
+}
+function clearLanding(x){
+ const dx=x-closestLanding(x);
+ return abs(dx)<1.25?x+(dx<0?-1:1)*(1.25-abs(dx))*.94:x;
+}
+function finishSkating(cancel=false){
+ const r=riverIce,k=r.skater;
+ if(k){
+  const o=k.actor,f=o.flow;
+  o.x=cancel?k.entry:k.gate;
+  o.z=k.lane;o.offset=cancel?k.originalZ-o.z:k.side*.89+k.edge-o.z;
+  o.facing=k.forward;o.elevation=lower+.005;o.speed=0;
+  f.x=o.x;f.z=o.z+o.offset;f.y=o.elevation;f.anchor=false;
+  f.shift=f.travel=f.turn=f.glance=0;f.rate=1;f.resume=1.05;
+  r.skater=null;r.cooldown=cancel?6:48;
+ }
+ r.done=true;r.showcase=false;r.follow=false;r.watch=0;
+ r.preferred=null;
+ if(cancel){r.lines.length=r.cut=0;r.hole=null;r.preview=false}
+}
+
 function advanceSky(dt){
  const sky=liveSky,d=sky.data;
  const ease=1-Math.exp(-dt*1.65);
@@ -1038,6 +1170,7 @@ function advanceClearing(dt){
 function advanceWeather(dt){
  const s=storm;
  advanceSky(dt);
+ advanceIce(dt);
  advanceHail(dt);
  advanceSnow(dt);
  advanceClearing(dt);
@@ -2631,6 +2764,7 @@ function resizeMirror(){
  lastMirror=-10;
 }
 function updateMirror(t,force=false){
+ syncIceSurface();
  const pos=camera.position;
  const pavement=storm.wet>0||storm.pooled>0;
  const h=pavement&&p.x<50?0:p.x<86?-.12:p.x<93?-1.34:-4.61;
@@ -3178,7 +3312,70 @@ const strikeWake=new T.Vector4(0,0,-1,0);
 const glideWake=new T.Vector4(0,0,-1,0);
 const egretFeet=new T.Vector3(0,0,-1);
 const umbrellaWake=new T.Vector4(0,0,-1,0);
-const waterUniforms={umbrellaWake:{value:umbrellaWake},strikeWake:{value:strikeWake},glideWake:{value:glideWake},egretFeet:{value:egretFeet},
+// One stationary atlas for the fine veins, trapped bubbles and the
+// radial fracture. The water and ice share one depth surface.
+let frostMap;
+withSeed(804909,()=>{
+ frostMap=texture(1024,1024,(c,w,h)=>{
+  c.fillStyle='#000';c.fillRect(0,0,w,h);
+  c.globalCompositeOperation='lighter';c.lineCap='round';
+  function vein(x,y,a,length,width,branch,channel){
+   const n=max(3,Math.ceil(length/14)),step=length/n;
+   for(let i=0;i<n;i++){
+    const v=a+range(-.58,.58);
+    const X=x+step*cos(v),Y=y+step*sin(v);
+    c.lineWidth=max(.42,width*(1-i/n));
+    c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=channel;c.stroke();
+    if(branch&&i>0&&rand()<.19)vein(X,Y,v+(rand()<.5?1:-1)*range(.48,1.12),
+     length*range(.16,.35),width*.61,branch-1,channel);
+    x=X;y=Y;a+=range(-.096,.096);
+   }
+  }
+  for(let i=0;i<59;i++){
+   const x=range(60,964),y=range(50,974),a=TAU*rand();
+   for(let j=0;j<3;j++)vein(x,y,a+j*2.19,range(35,218),range(.62,2.13),1,'#980000');
+  }
+  for(let i=0;i<1160;i++){
+   const x=rand()*w,y=rand()*h;
+   for(let j=0;j<7;j++){
+    const radius=.42+2.3*pow(rand(),4);
+    c.beginPath();c.arc(x+range(-13,13),y+range(-9,9),radius,0,TAU);
+    c.lineWidth=.79;c.strokeStyle='#00af00';c.stroke();c.fillStyle='#003500';c.fill();
+   }
+  }
+  for(let i=0;i<14;i++)vein(512,512,(i+rand()*.64)*TAU/14,range(246,522),range(3.8,8.9),2,'#0000ff');
+ });
+ frostMap.colorSpace=T.NoColorSpace;
+});
+const iceField=new T.Vector2(),iceHole=new T.Vector4(),iceWake=new T.Vector4();
+function syncIceSurface(){
+ const r=riverIce,k=r.skater,h=r.hole;
+ iceField.set(r.cover,snowfall.ground);
+ if(h){
+  const opened=smooth(.69,1.02,h.age);
+  iceHole.set(h.x,h.z,h.age,opened*(1-smooth(7.8,11,h.age)));
+ }else iceHole.set(0,0,-1,0);
+ if(k?.wet)iceWake.set(k.x,k.z,k.wetTime,k.stage==='dry'?1-smooth(0,1.55,k.time):1);
+ else iceWake.set(0,0,0,0);
+}
+const iceGLSL=`
+ uniform vec2 iceField;
+ uniform vec4 iceHole,iceWake;
+ float frozenWidth(vec2 st){
+  // The waterfalls, shoal and the narrow channel used by the birds
+  // stay open. At the banks the film forms before the flowing midline.
+  float bank=abs(st.y+2.);
+  float flow=max(1.-smoothstep(0.,4.7,abs(st.x-95.)),1.-smoothstep(.3,2.1,abs(st.x-88.)));
+  vec2 ducks=(st-vec2(224.,-1.3))*vec2(.134,.217);
+  vec2 birds=(st-vec2(136.,-2.))*vec2(.11,.223);
+  flow=max(flow,1.-smoothstep(.77,1.08,min(length(ducks),length(birds))));
+  float fill=iceField.x*(1.-flow);
+  return fill*1.30-.16-(1.-clamp(bank/6.,0.,1.))*.965;
+ }
+`;
+
+const waterUniforms={iceField:{value:iceField},iceHole:{value:iceHole},iceWake:{value:iceWake},iceAtlas:{value:frostMap},
+ umbrellaWake:{value:umbrellaWake},strikeWake:{value:strikeWake},glideWake:{value:glideWake},egretFeet:{value:egretFeet},
  mandarinWake:{value:mandarinWake},mandarinTrail:{value:mandarinTrail},mandarinSip:{value:mandarinSip},
  ...skyUniforms,mirror:{value:mirrorTarget.texture},mirrorUV:{value:mirrorUV},
  mirrorAvailable,pondHeight,waves:{value:waveSlope},bed:{value:pebbleMap},
@@ -3187,17 +3384,22 @@ const waterUniforms={umbrellaWake:{value:umbrellaWake},strikeWake:{value:strikeW
 const waterMat=new T.ShaderMaterial({
  uniforms:waterUniforms,
  vertexShader:`
+  ${iceGLSL}
   uniform float t;
   varying vec3 vPos;
   void main(){
    vec3 p=(modelMatrix*vec4(position,1.)).xyz;
    float ripple=sin(p.x*4.3-p.z*1.7-t*3.1)+.6*sin(p.z*5.4+p.x*2.2-t*2.1);
-   p.y+=.013*ripple;
+   float ice=iceField.x>0.?smoothstep(-.1,.03,frozenWidth(p.xz)):0.;
+   if(iceHole.z>=0.)ice*=mix(1.,smoothstep(.18,1.22,length(p.xz-iceHole.xy)),iceHole.w);
+   p.y+=mix(.013*ripple,.019,ice);
    vPos=p;
    gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
   }`,
  fragmentShader:`
   varying vec3 vPos;
+  ${iceGLSL}
+  uniform sampler2D iceAtlas;
   uniform float t,evening,twilight,haze,pondHeight,mirrorAvailable;
   uniform sampler2D mirror,waves,bed,grain;
   uniform mat4 mirrorUV;
@@ -3395,6 +3597,52 @@ const waterMat=new T.ShaderMaterial({
      }
     }
    }
+   float solid=0.,fracture=0.,broken=0.,frostEdge=0.,cells=.5,rime=0.;
+   vec3 crystal=vec3(0.);
+   if(iceField.x>.0001||iceHole.z>=0.||iceWake.w>0.){
+    vec3 frost=texture2D(waves,st*.079).rgb;
+    cells=texture2D(waves,st*.331+frost.rg*.039).z;
+    float line=frozenWidth(st)+.20*(frost.z-.5)+.081*(cells-.5);
+    solid=smoothstep(-.075,.045,line)*smoothstep(0.,.079,iceField.x);
+    frostEdge=1.-smoothstep(.003,.083,abs(line));
+    if(iceHole.z>=0.){
+     vec2 delta=st-iceHole.xy;
+     float d=length(delta),angle=atan(delta.y,delta.x+.00001);
+     float tear=1.+.082*cos(angle*6.)+.131*sin(angle*9.+.62)+.135*(cells-.5);
+     float growth=smoothstep(.012,.71,iceHole.z);
+     float split=d*tear-iceHole.w*(.38+.79*smoothstep(.68,1.28,iceHole.z));
+     if(d<2.82){
+      fracture=texture2D(iceAtlas,clamp(delta/5.68+.5,.002,.998)).b;
+      fracture*=1.-smoothstep(2.19*growth,2.72*growth+.002,d);
+      broken=(1.-smoothstep(.016,.117,abs(split)))*iceHole.w;
+      solid*=mix(1.,smoothstep(-.015,.022,split),smoothstep(.70,.84,iceHole.z));
+     }
+     float splash=max(0.,iceHole.z-.87);
+     float pulse=smoothstep(.0,.12,splash)*(1.-smoothstep(.46,2.21,splash));
+     float ring=d-.17-splash*1.61;
+     float crest=exp(-6.7*ring*ring)*pulse;
+     slope+=delta/max(.01,d)*cos(15.*ring)*crest*.87;
+     wake+=crest*(.84+.38*b.z);
+    }
+    if(iceWake.w>.0){
+     vec2 tail=st-iceWake.xy;
+     float d=length(tail);
+     float ring=(1.-smoothstep(.18,1.39,d))*iceWake.w;
+     // A second cold snap cannot seal the channel behind the swimmer.
+     vec2 path=iceHole.xy-iceWake.xy;
+     float nearest=clamp(dot(tail,path)/max(.0001,dot(path,path)),0.,1.);
+     float corridor=length(tail-nearest*path);
+     solid*=mix(1.,smoothstep(.52,1.1,corridor),smoothstep(0.,.27,iceWake.w));
+     slope+=tail/max(.01,d)*sin(25.*d-14.*iceWake.z)*ring*.92;
+     wake+=ring*max(0.,.82*sin(26.*d-13.*iceWake.z)+.32*(b.y-.5));
+    }
+    if(solid>.0001){
+     crystal=texture2D(iceAtlas,st*.084).rgb;
+     float scuff=texture2D(waves,st*vec2(.97,.39)).z;
+     rime=clamp(.62*frost.z+.38*cells+.27*(scuff-.5)+.15*iceField.y,0.,1.);
+     slope=mix(slope,(frost.xy-.5)*.099,solid);
+    }
+   }
    vec3 n=normalize(vec3(slope.x*(.24+.15*choppy),1.,slope.y*(.23+.13*choppy)));
    vec3 R=reflect(-V,n);
    float facing=sat(dot(V,n));
@@ -3403,7 +3651,7 @@ const waterMat=new T.ShaderMaterial({
    vec2 screen=uv.xy/uv.w;
    float ripple=clamp(2./distanceEye,.08,1.);
    screen+=vec2(slope.x*.022,slope.y*.063)*(.66+ripple+.72*choppy)
-      +vec2(.004,.009)*(a.z-.5);
+      +vec2(.004,.009)*(a.z-.5)*(1.-solid);
    vec3 reflection=texture2D(mirror,clamp(screen,.002,.998)).rgb;
    vec3 sky=mix(edge,zenith,sat(R.y*.85));
    float reflected=mirrorAvailable*(1.-smoothstep(.02,.35,abs(p.y-pondHeight)));
@@ -3443,6 +3691,22 @@ const waterMat=new T.ShaderMaterial({
     vec3 beam=normalize(vec3(sunbreak.x,bowTop+.12,sunbreak.y));
     float fleck=pow(sat(dot(R,beam)),47.)*(.24+.86*shimmer);
     col+=beamColor(twilight,evening)*sunbreak.z*(.012+.35*fleck)*exposed(p);
+   }
+   if(solid>.0){
+    float rim=smoothstep(.51,.87,rime);
+    vec3 blue=mix(vec3(.102,.288,.351),vec3(.47,.756,.805),.31+.57*rime);
+    vec3 powder=vec3(.80,.931,.971);
+    vec3 ice=mix(blue,powder,min(.86,.27*rim+.56*frostEdge+.34*iceField.y));
+    ice+=powder*min(.38,(crystal.r*.64+crystal.g*.49)*nearWeight);
+    ice=mix(ice,powder,min(1.,broken*.87+fracture));
+    ice*=mix(vec3(1.),vec3(1.12,.85,.79),twilight);
+    ice*=mix(vec3(1.),vec3(.108,.17,.268),evening)*(1.-.58*tunnel)*(1.-.21*rainState.x);
+    float gloss=clamp(.352+.54*fresnel-.186*rim-.21*frostEdge,.056,.8);
+    gloss*=1.-.83*max(broken,fracture);
+    ice=mix(ice,reflection,gloss);
+    ice+=sky*.029+.086*spec*(1.-evening)*(1.-tunnel);
+    ice+=.088*vec3(.34,.62,1.)*flash.w;
+    col=mix(col,ice,solid);
    }
    col=mix(col,edge,1.-exp(-pow(distanceEye*haze,2.)));
    gl_FragColor=vec4(col,1.);
@@ -4342,7 +4606,7 @@ for(const s of [-1,1]){
   const density=1+.6*sin(x*.17+s*6);
   const color=pick([0xadbc6e,0x8ea749,0x75a449,0x63903e]);
   for(let i=0;i<14;i++){
-   const X=x+range(-2.28,2.28),Z=waterside-s*(rand()*.68*density+(nearSeating(X,s)?.83:0));
+   const X=clearLanding(x+range(-2.28,2.28)),Z=waterside-s*(rand()*.68*density+(nearSeating(X,s)?.83:0));
    put(orb,pick([0x938675,0xb5aa97,0x958e83,0x84827e]),X,-4.62,Z,range(.27,.61),range(.16,.47),.42,true,rand()*3);
    const tip=range(.39,1.04)*density;
    tuft(X,-4.49,Z,.45,tip,color);
@@ -4639,8 +4903,9 @@ function createWalkerRig(capacity,getQuality=()=>1){
    if(o.nearEye&&dx*dx+dz*dz<.407*.407)continue;
    // Keep the simulation and tracks around the player even when the people
    // themselves are offscreen. Include room for the reflected silhouette.
-   if(crop&&(depth< -2.4||side>max(0,depth)*spread+3.3+abs(dy)*.84))continue;
-   const range=wholeCourse?570:farView?max(radius*.84,o.distance):sqrt(dx*dx+dz*dz+dy*dy)/zoomScale;
+   const performer=o===riverIce.skater?.actor;
+   if(!performer&&crop&&(depth< -2.4||side>max(0,depth)*spread+3.3+abs(dy)*.84))continue;
+   const range=wholeCourse?570:farView?max(radius*.84,o.distance):performer&&o.distance<21?5:sqrt(dx*dx+dz*dz+dy*dy)/zoomScale;
    a.continuing=a.frame===generation-1&&(transition||abs(range-a.range)<12);
    a.frame=generation;a.range=range;
    a.reserved=a.continuing&&a.lod<1;
@@ -4650,7 +4915,7 @@ function createWalkerRig(capacity,getQuality=()=>1){
    if(range<10.8){
     // Favour an existing portrait at a tie to avoid rapid swaps in groups.
     const focus=fall||footing.incident;
-    a.score=focus&&(focus.actor===o||focus.help?.id===o.id)?-1:range+(depth<0?7:0)+max(0,side-depth*spread)*.76-(a.reserved?.87:0);
+    a.score=performer?-2:focus&&(focus.actor===o||focus.help?.id===o.id)?-1:range+(depth<0?7:0)+max(0,side-depth*spread)*.76-(a.reserved?.87:0);
     nearest.push(a);
    }
   }
@@ -4712,6 +4977,13 @@ function createWalkerRig(capacity,getQuality=()=>1){
   if(f)place(a+1,split,opacity);
   base=row++*width*4;
   data.set(look.dyes,base+180);
+  if(o.soaked){
+   const value=1-.49*o.soaked;
+   for(let i=8;i<=27;i++){
+    if(i>16&&i<25)continue;
+    for(let j=0;j<3;j++)data[base+180+i*4+j]*=value;
+   }
+  }
   data[base+308]=look.tags|(o.self?1<<22:0);
   const beat=(t+o.id*.947)%(3.11+o.id%9*.246);
   data[base+309]=look.lod<1.99?smooth(0,.073,beat)*(1-smooth(.073,.168,beat)):0;
@@ -4735,9 +5007,8 @@ function createWalkerRig(capacity,getQuality=()=>1){
   link(i,1.36,z,.25,x,y,z,ex,ey,ez);
   link(i+1,1.11,z,.25,ex,ey,ez,hx,hy,hz,true);
  }
- function leg(s,hip,rise,kx,ky,ax,ay,tilt,footZ=s*.086){
+ function leg(s,hip,rise,kx,ky,ax,ay,tilt,footZ=s*.086,kneeZ=mix(s*.086,footZ,.55)){
   const i=s<0?9:12,z=s*.086;
-  const kneeZ=mix(z,footZ,.55);
   link(i,.9,z,.406,hip,rise,z,kx,ky,kneeZ);
   link(i+1,.494,z,.406,kx,ky,kneeZ,ax,ay,footZ);
   const c=cos(tilt),r=sin(tilt);
@@ -4987,6 +5258,46 @@ withSeed(82163,()=>{
 for(const o of actors)if(o.speed&&!o.runner&&(o.id*9+5)%23<18)giveUmbrella(o);
 // The people between the lens and the walker can still walk past, leave
 // tracks and exchange places. Only their on-screen coverage is affected.
+function simpleWalkerFace(o,faceX,faceY,shoulder,near,detail,bite,close=true){
+ const skin=o.skin;
+ if(near){
+  piece(sleeves,skin,faceX-.021,shoulder+.092,0,.071,.161,.068);
+  piece(faces,skin,faceX,faceY,0,.119,.151,.114);
+  piece(faces,o.hair,faceX-.019,faceY+.071,0,.133,.113,.13);
+  ell(o.hair,faceX-.087,faceY+.019,0,.069,.142,.122);
+ }else ell(o.hair,faceX,faceY,0,.127,.16,.124);
+ if(o.cap){
+  ell(o.capColor,faceX,faceY+.124,0,.143,.085,.138);
+  ell(o.capColor,faceX+.121,faceY+.08,0,.114,.015,.116);
+ }else if(o.hairStyle<=1){
+  ell(o.hair,faceX-.142,faceY-.095,0,.081,.226,.153);
+ }else if(o.hairStyle===2){
+  ell(o.hair,faceX-.133,faceY+.112,0,.078,.089,.078);
+ }else if(detail){
+  for(let j=0;j<3;j++)ell(o.hair,faceX+.075,faceY+.062+j*.008,(j-1)*.063,.051,.068,.051,-.18);
+ }
+ if(detail){
+  for(const s of [-1,1]){
+   ell(skin,faceX,faceY-.026,.111*s,.028,.036,.021);
+   ell(0x352926,faceX+.109,faceY-.006,.041*s,.008,.012,.01);
+   if(o.id%7===1){
+    ell(0x283645,faceX+.114,faceY,.055*s,.018,.033,.043);
+    block(0x353435,faceX+.055,faceY+.01,.103*s,.132,.011,.011);
+   }
+  }
+  ell(0xb87560,faceX+.107,faceY-.065,0,.006,.006+(.008*bite),.021);
+  if(close)ell(skin,faceX+.114,faceY-.031,0,.016,.018,.014);
+ }
+}
+function skaterInShot(o,k){
+ const focus=smooth(0,1,riverIce.watch)*k.fade;
+ if(!focus||!k.lens||k.actor===o||aerial||abs(o.elevation-lower)>.7)return 1;
+ const x=mix(p.x,k.lens.x,focus),z=mix(p.z,k.lens.z,focus);
+ const dx=k.x-x,dz=k.z-z,d=max(.12,Math.hypot(dx,dz));
+ const X=o.x-x,Z=o.z+o.offset-z,along=(X*dx+Z*dz)/d,side=abs(X*dz-Z*dx)/d;
+ const block=smooth(-.26,.08,along)*(1-smooth(d-.37,d+.22,along));
+ return 1-block*(1-smooth(.39,.93,side))*smooth(0,.51,focus);
+}
 function passerInShot(o,f){
  if(!f?.opacity||(f.help&&f.help.id===o.id)||abs(ground()-o.elevation)>1.18)return 1;
  const dx=p.x-o.x,dz=p.z-o.z-o.offset,yaw=spillYaw(f),c=cos(yaw),s=sin(yaw);
@@ -4997,7 +5308,7 @@ function passerInShot(o,f){
 }
 function drawPerson(o,y,t,dist,rig=null){
  const seat=o.kind==='seat',idle=!o.speed,run=idle?0:o.run??(o.runner?1:0);
- const sight=dist<4.8?passerInShot(o,footing.fall):1;
+ const sight=riverIce.skater?skaterInShot(o,riverIce.skater):dist<4.8?passerInShot(o,footing.fall):1;
  const shelter=o.shield||0,standing=o.standing||0,opacity=(o.coverage??1)*(o.schedule?.alpha??1)*sight;
  if(!sight)return;
  const cold=!o.visit&&(season.value===3||snowfall.cloud>.21||snowfall.ground>.15);
@@ -5370,34 +5681,7 @@ function drawPerson(o,y,t,dist,rig=null){
   if(outing?.child)body.multiply(partMatrix.makeScale(1.16,1.13,1.15));
   body.multiply(partMatrix.makeTranslation(-faceX,.107-faceY,0));
  }
- if(dist<40){
-  piece(sleeves,skin,faceX-.021,shoulder+.092,0,.071,.161,.068);
-  piece(faces,skin,faceX,faceY,0,.119,.151,.114);
-  piece(faces,o.hair,faceX-.019,faceY+.071,0,.133,.113,.13);
-  ell(o.hair,faceX-.087,faceY+.019,0,.069,.142,.122);
- }else ell(o.hair,faceX,faceY,0,.127,.16,.124);
- if(o.cap){
-  ell(o.capColor,faceX,faceY+.124,0,.143,.085,.138);
-  ell(o.capColor,faceX+.121,faceY+.08,0,.114,.015,.116);
- }else if(o.hairStyle<=1){
-  ell(o.hair,faceX-.142,faceY-.095,0,.081,.226,.153);
- }else if(o.hairStyle===2){
-  ell(o.hair,faceX-.133,faceY+.112,0,.078,.089,.078);
- }else if(detail){
-  for(let j=0;j<3;j++)ell(o.hair,faceX+.075,faceY+.062+j*.008,(j-1)*.063,.051,.068,.051,-.18);
- }
- if(detail){
-  for(const s of [-1,1]){
-   ell(skin,faceX,faceY-.026,.111*s,.028,.036,.021);
-   ell(0x352926,faceX+.109,faceY-.006,.041*s,.008,.012,.01);
-   if(o.id%7===1){
-    ell(0x283645,faceX+.114,faceY,.055*s,.018,.033,.043);
-    block(0x353435,faceX+.055,faceY+.01,.103*s,.132,.011,.011);
-   }
-  }
-  ell(0xb87560,faceX+.107,faceY-.065,0,.006,.006+(pose?.008*pose.bite:0),.021);
-  if(close)ell(skin,faceX+.114,faceY-.031,0,.016,.018,.014);
- }
+ simpleWalkerFace(o,faceX,faceY,shoulder,dist<40,detail,pose?.bite||0,close);
  if(turnHead)body.copy(savedBody);
  if(o.pack){
   const back=lean-.205;
@@ -6318,9 +6602,11 @@ function weatherPace(o,v){
 }
 function passerSound(o,kind){
  if(!audio||muted||audio.state!=='running'||!soundscape||aerial||photoMode||!streetVisibility.people)return;
- const x=o.x-p.x,z=o.z+o.offset-p.z,d=Math.hypot(x,z,o.elevation-ground());
+ const focus=riverIce.skater?.actor===o?riverIce.watch:0;
+ const listener=focus?camera.position:p;
+ const x=o.x-listener.x,z=o.z+o.offset-listener.z,d=Math.hypot(x,z,o.elevation-ground());
  if(d>=12)return;
- const pan=(z*cos(p.yaw)-x*sin(p.yaw))/max(.5,d);
+ const pan=(z*cos(p.yaw)-x*sin(p.yaw))/max(.5,d)*(1-.83*focus);
  soundscape.gesture(audio.currentTime,pan,(1-smooth(7,12,d))/(1+.052*d*d),kind);
 }
 
@@ -6653,7 +6939,7 @@ function noticeFooting(dt,show){
  const m=mishaps;
  m.skidWait=max(0,m.skidWait-dt);m.fallWait=max(0,m.fallWait-dt);
  if(footing.fall)m.fallWait=max(m.fallWait,4.5);
- if(!show||!dt||footing.incident||m.skidWait&&m.fallWait||snowfall.ground<.61||snowfall.deep<.23||aerial)return;
+ if(!show||!dt||footing.incident||riverIce.skater||m.skidWait&&m.fallWait||snowfall.ground<.61||snowfall.deep<.23||aerial)return;
  // Avoid staging a second skid right beside a walker losing balance.
  const atRisk=footing.fall||!footing.wait&&footing.care>.35&&footing.safeSteps<=3&&(auto||held.size||joystick.f||joystick.r);
  const canFall=!m.fallWait&&!atRisk&&!photoMode&&!birdLens&&!transition&&!egretVisit?.stopped;
@@ -7524,10 +7810,556 @@ function moveCrowd(dt){
  }
 }
 let crowdInFlight=false;
+// A walker stays in the same crowd slot and keeps the same outfit. The
+// bank is u = 0. Positive u runs towards the water on either promenade.
+// The skate is attached in each boot's local frame. Carry the same blade
+// transform through the push, toe pick, turn, and lifted leg of a spiral.
+function skateBlade(k,s,ax,ay,az,toe){
+ const b=k.blades;
+ if(b<.012)return;
+ const c=cos(toe),d=sin(toe);
+ function sole(col,x,y,w,h,z,roll=0){
+  block(col,ax+x*c-y*d,ay+x*d+y*c,az,w,h*b,z,toe+roll);
+ }
+ sole(0x213043,.054,-.079,.292,.029,.101);
+ sole(0xcad8dd,-.041,-.114,.029,.051,.039);
+ sole(0xcad8dd,.143,-.114,.029,.052,.039);
+ sole(0x6d8899,.036,-.142,.329,.02,.016);
+ sole(0xf1ffff,.036,-.151,.326,.009,.019);
+ sole(0xcad8dd,.209,-.126,.051,.012,.017,.64);
+ sole(0x304256,-.008,.012,.156,.124,.144);
+ sole(0xe2ece9,.003,.064,.157,.022,.151);
+ sole(0xb7ced7,.074,-.006,.023,.064,.085,-.31);
+ if(k.stage!=='glide'&&k.stage!=='reprise'||k.hop||ay>.185){k.trace[s>0?1:0]=null;return}
+ const slot=s>0?1:0,foot=k.trace[slot];
+ const at=gazePoint.set(ax+.038,0,az).applyMatrix4(body);
+ if(!foot){k.trace[slot]={x:at.x,z:at.z};return}
+ const distance=Math.hypot(at.x-foot.x,at.z-foot.z);
+ if(distance<.086)return;
+ const r=riverIce;
+ if(distance<.51){
+  const line=r.lines[r.cut]??={};
+  line.x=foot.x;line.z=foot.z;line.X=at.x;line.Z=at.z;line.side=s;
+  r.cut=(r.cut+1)%420;r.trailAge=0;
+ }
+ foot.x=at.x;foot.z=at.z;
+}
+// WebGL 1 uses the same joint targets as the instanced Blender skins.
+const simpleSkateRig={
+ start(o,t,hip,h){
+  this.actor=o;
+  ell(o.colors[1],hip,h,0,.135,.124,.181);
+ },
+ leg(s,hip,h,kx,ky,ax,ay,toe,z,kz){
+  const o=this.actor;
+  segment3(sleeves,o.colors[1],hip,h,s*.086,kx,ky,kz,.082);
+  segment3(sleeves,o.colors[1],kx,ky,kz,ax,ay,z,.066);
+  ell(o.colors[1],kx,ky,kz,.073,.074,.073);
+  block(o.shoes,ax+.047*cos(toe)+.029*sin(toe),ay-.029*cos(toe)+.047*sin(toe),z,.269,.112,.123,toe);
+ },
+ head(o,x,y,turn,nod){
+  pelvisFrame.copy(body);body.multiply(upperTurn);
+  piece(waists,o.colors[0],x-.023,y-.473,0,.164,.565,.224);
+  ell(o.colors[0],x-.024,y-.266,0,.149,.127,.218);
+  if(o.pack)block(o.colors[2],x-.21,y-.49,0,.129,.39,.317);
+  if(o.bag)block(o.colors[2],x-.07,y-.72,.19,.153,.27,.093);
+  savedBody.copy(body);
+  body.multiply(partMatrix.makeTranslation(x,y-.107,0));
+  body.multiply(partMatrix.makeRotationFromEuler(headAngles.set(0,turn,nod)));
+  body.multiply(partMatrix.makeTranslation(-x,.107-y,0));
+  simpleWalkerFace(o,x,y,y-.237,true,true,0);
+  body.copy(savedBody);
+ },
+ arm(s,x,y,ex,ey,ez,hx,hy,hz){
+  const o=this.actor;
+  segment3(sleeves,o.colors[0],x,y,.187*s,ex,ey,ez,.074);
+  segment3(sleeves,o.colors[0],ex,ey,ez,hx,hy,hz,.064);
+  ell(o.colors[0],ex,ey,ez,.066,.066,.066);
+  ell(o.skin,hx,hy,hz,.054,.069,.055);
+ },
+ bend(){body.copy(pelvisFrame)}
+};
+
+function drawSkater(k,t,rig){
+ const o=k.actor,a=k.time,phase=k.stage;
+ if(phase==='notice'||phase==='approach')return drawPerson(o,k.y,t,o.distance,rig);
+ rig??=simpleSkateRig;
+ const ready=phase==='ready',breaking=phase==='break',swim=phase==='swim',
+  climb=phase==='climb',dry=phase==='dry',launch=phase==='launch';
+ const stroke=k.stroke,drive=k.bend,lean=k.edgeLean,spiral=k.spiral,spin=k.spin;
+ const dip=ready?k.brace:0,flail=breaking?windowPulse(a,.025,.37,1.18,1.81):0;
+ const plunge=breaking?smooth(.63,1.04,a):0,pulling=climb?windowPulse(a,.05,.62,1.24,2.06):0;
+ const shake=dry&&k.wet?windowPulse(a,.04,.28,2.36,2.97):0;
+ const wipe=dry&&k.wet?windowPulse(a,1.44,1.8,2.88,3.46):0;
+ const lace=dry&&!k.wet?windowPulse(a,0,.72,.91,1.54):0;
+ const dress=dip+lace;
+ const kick=drive*(1-max(spiral,spin,k.hop,flail,swim?1:0));
+ const trembling=shake*(1-wipe)*sin(31*a);
+ let hip=-.065*drive-.136*dress-.044*flail;
+ let rise=.884+.067*k.blades-.118*kick-.042*kick*cos(stroke*2)-.04*spin-.07*spiral
+  -.277*dress-.073*flail-.105*k.hop-.069*shake;
+ let fold=.031+.228*drive+.57*spiral-.155*spin+.93*dress+.12*shake-.31*flail+.56*plunge;
+ let roll=lean*(1-.34*spiral)+.047*kick*sin(stroke)+.234*flail*sin(11*a)+.029*trembling;
+ let twist=.144*kick*cos(stroke)+.18*dress*sin(5*a)+.17*flail*cos(10*a)+.036*trembling;
+ let turn=lean*.86-.25*k.joy,nod=.56*fold-.083-.22*dress-.42*flail*(1-plunge)-.31*shake;
+ if(swim){fold=.354+.46*drive;roll=.16*drive*sin(stroke);twist=.14*drive*cos(stroke);nod=.75*fold}
+ if(climb){
+  hip=-.06*k.brace;rise-=.16*pulling;
+  fold=.24*k.brace+.624*pulling;
+  roll=.17*pulling*sin(a*3);nod=.42*fold;
+ }
+ if(dry){
+  fold+=.45*shake+.13*wipe;
+  twist+=.2*wipe*sin(6*a);
+  nod+=.3*wipe;
+  turn+=.97*k.side*k.dir*windowPulse(a,2.66,3.32,3.68,4.12);
+ }
+ const opacity=o.schedule?.alpha??1;
+ bodyAt(k.x,k.y,k.z,k.yaw,o.scale,opacity);
+ const shadow=1-smooth(.082,.28,lower-k.y-.29);
+ if(shadow)piece(contact,0xffffff,0,.021-.221*k.hop/o.scale,0,(1.14-.4*k.hop)*shadow,1,.79*shadow);
+ const cold=season.value===3||snowfall.cloud>.21||snowfall.ground>.15;
+ rig.start(o,t,hip,rise,hip,cold,cold||season.value===2||o.long,false,opacity);
+ upperTurn.makeRotationFromEuler(braceAngles.set(roll,twist,-fold));
+ const m=upperTurn.elements;
+ upperTurn.setPosition(hip-m[0]*hip-m[4]*rise,rise-m[1]*hip-m[5]*rise,-m[2]*hip-m[6]*rise);
+ const groundY=(lower+.025-k.y)/o.scale;
+ for(let s=-1;s<=1;s+=2){
+  const push=s*sin(stroke),lift=max(0,-push);
+  let ax=.014+.112*dress+kick*(push*.18-.083),ay=.088+.067*k.blades+.137*kick*lift;
+  let az=s*(.093+.08*dress+.096*flail+.14*kick*max(0,push));
+  let toe=-.31*kick*lift;
+  if(s>0&&(spiral||spin||k.hop)){
+   ay=.088+.067*k.blades;toe=0;
+  }
+  if(s===-1){
+   ax-=.697*spiral+.286*spin+.21*k.hop;
+   ay+=.472*spiral+.435*spin+.24*k.hop;
+   az-=.118*spiral-.124*spin;
+   toe-=.87*spiral+1.28*spin+.53*k.hop;
+  }else{az-=.094*spin;ax+=.15*k.hop}
+  if(launch){
+   const step=windowPulse(a,.01,.31,.48,.88);
+   ax+=s*.211*step;ay+=(s<0?.29:.13)*step;toe-=s<0?.39*step:0;
+  }
+  if(breaking){ax+=s*.159*flail;ay+=.131*flail*(1+s*sin(a*14))*.5}
+  if(swim||climb){
+   const leg=swim?.5+.5*sin(stroke+s*PI/2):.5;
+   ax=-.56-.16*leg;ay=.45+.25*leg;toe=-.73;
+   if(climb){
+    // Tuck one knee out to the side, clear the stone with the toe, and
+    // plant in world coordinates. Step through only after the other leg
+    // is carrying weight. Blending to a relative height sinks the shoe.
+    const lead=s>0,step=smooth(lead?.54:1.04,lead?1.08:1.62,a);
+    const over=sin(step*PI),plant=lead?smooth(1.61,2.03,a):0;
+    const mark=lead?mix(.369,.89,plant):.89;
+    if(!lead){
+     // The trailing foot stays in the water until the leading sole lands.
+     const tuck=windowPulse(a,.18,.74,.98,1.27);
+     ax+=.115*tuck;ay-=.279*tuck;
+    }
+    ax=mix(ax,(k.u+mark)/o.scale+.014,step);
+    az+=s*(.182*over+.051*step*(1-smooth(1.58,2.06,a)));
+    toe=-.73*(1-smooth(.06,.76,step));
+    const deck=(lower+.008-k.y)/o.scale+.088;
+    ay=mix(ay,deck,smooth(.08,.49,step))+.116*over+.106*sin(plant*PI);
+   }
+  }
+  const dx=ax-hip,dy=ay-rise,dz=az-s*.086;
+  const length=Math.hypot(dx,dy,dz);
+  const h=sqrt(max(.00001,.406**2-.25*length*length));
+  const bend=climb?windowPulse(a,s>0?.41:.83,s>0?.66:1.08,1.46,1.94):0;
+  const axis=segmentDir.set(dx,dy,dz).normalize();
+  const knee=gazePoint.set(1,.34*bend,.68*s*bend);
+  knee.addScaledVector(axis,-knee.dot(axis)).normalize().multiplyScalar(h);
+  const kx=(hip+ax)*.5+knee.x,ky=(rise+ay)*.5+knee.y,kz=(az+s*.086)*.5+knee.z;
+  rig.leg(s,hip,rise,kx,ky,ax,ay,toe,az,kz);
+  if(k.blades)skateBlade(k,s,ax,ay,az,toe);
+ }
+ rig.head(o,hip+.019,rise+.697,turn,nod,0);
+ backToSpine.copy(upperTurn).invert();
+ for(let s=-1;s<=1;s+=2){
+  const sh=shoulderJoint.set(hip,rise+.46,s*.187).applyMatrix4(upperTurn);
+  const palm=braceHand,elbow=braceElbow;
+  const open=clamp(drive+k.joy,0,1),reach=spiral*(s===1?.42:-.32);
+  let x=.042+kick*.15*s*cos(stroke)+reach;
+  let y=-.47+.53*open+.104*kick*s*sin(stroke)+k.joy*.173;
+  let z=s*(.038+.475*open-.182*spiral);
+  if(spiral)y+=(s===1?-.023:.291)*spiral;
+  if(spin||k.hop){
+   const close=max(spin,k.hop),up=spin*smooth(10.71,11.36,a);
+   x=mix(x,.31-.23*up,close);y=mix(y,-.116+.605*up,close);z=mix(z,-s*.13,close);
+  }
+  palm.set(x,y,z).add(sh);
+  if(dress){
+   const tug=.046*sin(13*a+s);
+   palm.lerp(gazePoint.set(.162+tug,.178+.066*k.blades+.042*s*sin(a*5),s*.118),dress);
+  }else if(breaking){
+   const dash=sin(12.47*a+s*1.38);
+   palm.set(.187+.22*dash,.36+.115*sin(13*a+2*s),s*(.344-.18*plunge)).add(sh);
+   palm.lerp(gazePoint.set(.28,.12,s*.238).add(sh),smooth(1.26,1.79,a));
+  }else if(swim){
+   const cycle=stroke+s*PI/2;
+   palm.set(.474*cos(cycle),-.163+.351*sin(cycle),s*(.11+.071*sin(stroke))).add(sh);
+  }else if(climb){
+   // Hands stay on the actual coping while the torso rises through them.
+   const plant=windowPulse(a,0,.24,.98,1.58);
+   palm.lerp(gazePoint.set((k.u+.109)/o.scale,groundY+.055,s*.245),plant);
+  }else if(shake||wipe){
+   const twitch=sin(17*a+s);
+   palm.lerp(gazePoint.set(.13+.146*twitch,-.36+.136*twitch,s*(.187+.096*sin(19*a))).add(sh),shake);
+   const rub=s*cos(a*8.24);
+   palm.lerp(gazePoint.set(.217,rise+.392+.093*rub,-s*.147),wipe);
+  }
+  const axis=segmentDir.copy(palm).sub(sh);
+  const extent=clamp(axis.length(),.074,.5);
+  axis.normalize();palm.copy(sh).addScaledVector(axis,extent);
+  elbow.set(-.71,-1,.42*s);
+  elbow.addScaledVector(axis,-elbow.dot(axis)).normalize()
+   .multiplyScalar(sqrt(max(0,.251**2-.25*extent*extent))).add(sh).addScaledVector(axis,.5*extent);
+  elbow.applyMatrix4(backToSpine);palm.applyMatrix4(backToSpine);
+  rig.arm(s,hip,rise+.46,elbow.x,elbow.y,elbow.z,palm.x,palm.y,palm.z);
+ }
+ rig.bend(upperTurn);
+}
+
+// Share a single small bevelled floe. Non-uniform scales and rotations
+// give the thin layers different silhouettes without a physics mesh.
+let iceFragments;
+function fragmentPool(){
+ if(iceFragments)return iceFragments;
+ const hull=[[-.91,-.42],[-.61,.34],[.39,.76],[.84,.26],[.96,-.47],[.09,-.72]];
+ const pos=[],color=[];
+ function facet(a,b,c,l){
+  pos.push(...a,...b,...c);
+  for(let j=0;j<3;j++)color.push(l,l,l);
+ }
+ for(let i=0;i<hull.length;i++){
+  const [x,z]=hull[i],[u,v]=hull[(i+1)%hull.length];
+  const A=[x*.947,.187+.034*z,z*.947],B=[u*.947,.187+.034*v,v*.947];
+  const C=[x,.112,z],D=[u,.112,v],E=[x*.93,-.15,z*.93],F=[u*.93,-.15,v*.93];
+  facet([0,.22,0],A,B,.8+.11*(i%2));
+  facet(A,C,D,1);facet(A,D,B,1);
+  facet(C,E,F,.67);facet(C,F,D,.67);
+  facet([0,-.15,0],F,E,.42);
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ geo.setAttribute('color',new T.Float32BufferAttribute(color,3));
+ geo.computeVertexNormals();
+ const mat=paintMaterial(new T.MeshLambertMaterial({vertexColors:true,flatShading:true}),'ice-flakes');
+ iceFragments=animatedPool(geo,36,mat);pools.push(iceFragments);
+ return iceFragments;
+}
+
+// The scratches are cut by the moving feet. Only a bounded strip behind
+// the performer is retained. Shards, drops and boot hardware share the
+// existing crowd batches. No extra render pass or per-drop mesh objects.
+function drawIceSpray(){
+ const r=riverIce,k=r.skater,h=r.hole;
+ if(aerial||!k&&!r.lines.length&&!h)return;
+ bodyAt(0,0,0,0);
+ const shine=smooth(.84,.985,r.cover)*(1-smooth(11,21,r.trailAge));
+ if(shine)for(const q of r.lines){
+  if(abs(q.x-p.x)>36||h&&Math.hypot(q.x-h.x,q.z-h.z)<1.32*h.age)continue;
+  const y=streamLevel(q.x)+.023;
+  segment3(peopleBlocks,q.side>0?0xe2f7fe:0xc8e8f4,q.x,y,q.z,q.X,y,q.Z,.017*shine,.014*shine);
+ }
+ if(!k||k.actor.distance>32)return;
+ const level=streamLevel(k.x);
+ // A fan of crushed ice leaves the outside edge of the planted skate.
+ if(k.stage==='glide'&&k.hop===0){
+  const v=Math.hypot(k.vx,k.vu);
+  const strong=abs(k.edgeLean)*2.1+.32+.23*cos(2*k.stroke);
+  for(let i=0;i<15;i++){
+   const a=(k.age*3.39+i*.618)%1,s=i%2?.1:-.1;
+   const w=.021*(1-a)*strong*smooth(.07,.41,v);
+   const over=(s+a*.17*sin(2*i));
+   const x=k.x-over*sin(k.yaw)-a*k.vx*.31,z=k.z+over*cos(k.yaw)+a*k.side*k.vu*.31;
+   if(w>.001)ell(0xe0faff,x,level+.034+.49*strong*a*(1-a),z,w,w*.79,w);
+  }
+ }
+ if(h&&h.age>.62&&h.age<4.72){
+  // Flat, tumbling plates settle and list independently of the droplets.
+  for(let i=0;i<32;i++){
+   const a=i*2.4+sin(i*6)*.27,t=h.age-.693-.14*(i%7)/7;
+   if(t<=0)continue;
+   const speed=1.18+1.11*cos(i*5.14);
+   const d=.162+(.56+.47*((i*23)%17)/16)*(1-Math.exp(-3*t))+.056*t;
+   const y=max(.014,speed*t-4.85*t*t),w=(.047+.148*abs(cos(i*1.79)))*
+    (1-smooth(1.74,3.98+.53*cos(i*7.1),t))*smooth(0,.13,t);
+   if(w<.004)continue;
+   const bob=sin(5.44*t+i);
+   bodyAt(h.x+d*cos(a),level+y+bob*.022,h.z+d*sin(a),i*7+min(t,.55)*4);
+   const tilt=bob*.26+min(1.56,y*4.19)*sin(a+7.65*t);
+   piece(fragmentPool(),i%3===0?0x9ac7d9:i%3===1?0xc6edf8:0xdff6ff,0,0,0,
+    w,.051+.57*w,w*(.59+.41*cos(2.7*i)),tilt);
+  }
+  bodyAt(0,0,0,0);
+  // Outward ballistic jets, followed by finer droplets and falling foam.
+  for(let i=0;i<118;i++){
+   const t=h.age-.866-.227*((i*73)%113)/113;
+   if(t<=0||t>1.19)continue;
+   const a=i*2.39+.17*sin(i*.99);
+   const velocity=1.21+3.59*(.5+.5*sin(4.149*i)),u=velocity*t-4.89*t*t;
+   if(u<0)continue;
+   const d=.168+.22*abs(sin(i))+(1.34+.77*cos(34*i))*t;
+   const x=h.x+d*cos(a),z=h.z+d*sin(a);
+   const width=(.008+.017*(.5+.5*sin(3.08*i)))*(1-.68*t);
+   const col=i%3===0?0x90bace:i%3===1?0xeffaff:0xb0d6e1;
+   const length=.029+.15*max(0,1-4.6*t)+.016*abs(velocity-9.78*t);
+   segment3(spheres,col,x,level+u,z,x-.41*length*cos(a),level+u-length,z-.41*length*sin(a),width,width,true);
+  }
+ }
+ if(k.wet&&k.wetTime<4.54){
+  for(let i=0;i<31;i++){
+   const a=(k.wetTime*2.72+i*.617)%1,d=.165+a*(.28+.16*sin(i*21));
+   const x=k.x+cos(i*2.39)*d,z=k.z+sin(i*2.39)*d;
+   const w=(.026+.017*sin(i*3.267))*(1-a)*(1-smooth(3.53,4.53,k.wetTime));
+   if(w>.001)ell(i%4?0xbce7f0:0xedfeff,x,level+.013+.276*a*(1-a),z,w*1.3,w,w*1.3);
+  }
+ }
+ if(k.stage==='dry'||k.stage==='climb'){
+  const shore=k.stage==='dry',t=shore?k.time:k.time-2.08;
+  if(!k.wet||t< -1.68)return;
+  // A dark splash on the paving and small drops flying off each sleeve.
+  const spray=windowPulse(t,-1.65,-.71,.98,3.09);
+  const stain=windowPulse(t,-1.13,.44,2.47,4.07);
+  if(stain)piece(contact,0xffffff,k.gate,lower+.031,k.edge+.825*k.side,1.46*stain,1,1.21*stain);
+  for(let i=0;i<31&&spray>0;i++){
+   const age=((t+3)*1.85+i*.311)%1;
+   const height=k.y+.665+.48*sin(i*2.703)+age*(shore?.76:.157)-1.71*age*age;
+   const w=(.012+.008*sin(32*i))*spray;
+   const dir=i%2?1:-1;
+   const x=k.x+dir*(.216+age*(.34+.363*sin(17*i))),z=k.z+k.side*(.121+.39*age*sin(i*5.3));
+   if(height>(k.u<0?lower:level))ell(i%2?0xb5dce7:0x5e9bae,x,height,z,w,w*1.87,w);
+  }
+ }
+}
+
+function skaterAvailable(o){
+ return o.kind==='bank'&&o.cruise&&o.dir&&o.schedule?.active&&!o.schedule.exit&&
+  !o.visit&&!o.outing&&!o.work&&!o.phone&&!o.observer&&!o.escape&&!o.umbrella?.progress&&
+  !o.flow?.weather?.slip;
+}
+function noticeIce(dt,show){
+ const r=riverIce;
+ if(!show||!dt||r.skater||auto&&travelKind==='tap'||r.air>=0||r.cooldown||r.cold<.64||r.cover<(r.showcase?.076:.48)||
+    aerial||photoMode||birdLens||egretVisit?.stopped||footing.fall||footing.incident||p.level!=='bank'||
+    harshWeather()||snowfall.heavy||wind.typhoon>.37||storm.rain>.09||hail.rate>.04)return;
+ let best=null,gate,score=Infinity;
+ for(const o of visibleWalkers){
+  if(!skaterAvailable(o)||o.speed<.31||o.schedule.alpha<.93)continue;
+  const side=o.z>0?1:-1,stop=o.x+o.dir*.53*o.speed,X=closestLanding(stop);
+  const detour=abs(X-stop),dx=X-p.x,edge=side*6-2;
+  if(X<o.a+.95||X>o.b-.95||flightAt(X,side,.76)||detour>4.1||
+     abs(dx)>20||Math.hypot(dx,edge-p.z)<1.24||bridgeAt(o.x))continue;
+  if(r.preferred!==o){
+   if(r.preferred&&r.cold<2.4)continue;
+   const depth=cos(p.yaw)*dx+sin(p.yaw)*(edge-p.z);
+   if(!r.showcase&&(depth<.6&&abs(dx)>8||Math.hypot(dx,edge-p.z)>21))continue;
+  }
+  const rank=detour*.78+abs(abs(dx)-5)*.37+abs(edge-p.z)*.43+(r.preferred===o?-30:0)-(o.jogger?.83:0);
+  if(rank<score){score=rank;gate=X;best=o}
+ }
+ if(!best)return;
+ const o=best,side=o.z>0?1:-1,edge=side*6-2,f=o.flow;
+ r.preferred=null;r.done=false;
+ r.follow=(r.showcase||auto||r.manual!==null)&&!manualLook&&!reduced;
+ r.skater={actor:o,gate,side,edge,entry:o.x,lane:o.z,originalZ:f.z,forward:o.dir>0?0:PI,
+  heading:o.facing,dir:o.dir,speed:o.speed,stage:'notice',time:0,age:0,lap:0,
+  x:o.x,z:f.z,y:o.elevation,yaw:o.facing,u:(edge-f.z)*side,vx:0,vu:0,
+  blades:0,brace:0,bend:0,edgeLean:0,stroke:0,spin:0,spiral:0,joy:0,hop:0,
+  wet:false,wetTime:0,trace:[null,null],soundAt:0,fade:1};
+ f.give=null;f.resume=0;
+}
+function rinkStage(k,name){
+ k.stage=name;k.time=0;k.fromX=k.x;k.fromU=k.u;k.fromY=k.y;k.fromYaw=k.yaw;
+ k.soundAt=0;
+}
+function iceTurn(k,angle,amount){
+ k.yaw=k.fromYaw+aimAngle(k.fromYaw,angle)*amount;
+}
+// Two mirrored edges cross at the centre of the eight. Tangent, speed
+// and height agree at the joins, including the glide into the spin.
+function skateEight(k,t){
+ const beat=4.32,lead=1.18,turns=t-lead;
+ const w=TAU/beat,v=1.86*w,slant=k.dir*(k.lap%2?-1:1);
+ k.stroke=t*TAU/1.16;
+ k.bend=1;k.spin=k.spiral=k.joy=k.hop=0;
+ if(t<lead){
+  const a=t/lead;
+  k.u=1.28+3.06*a+(v*lead-3.06)*a*(a-1);
+  k.yaw=-k.side*PI/2;k.edgeLean=0;return;
+ }
+ const path=min(turns,beat*2),a=w*path,s=path<beat?-slant:slant;
+ k.x=k.gate+s*1.79*(1-cos(a));k.u=4.34+1.86*sin(a);
+ const tan=Math.atan2(-k.side*1.86*cos(a),s*1.79*sin(a));
+ k.yaw=tan;
+ k.edgeLean=.355*s*k.side*smooth(0,.46,path)*(1-smooth(beat*2-.41,beat*2,path))*
+  smooth(0,.47,abs(beat-path));
+ k.spiral=windowPulse(path,.69,1.48,2.74,3.69);
+ const jump=clamp((path-5.28)/.69,0,1);
+ k.hop=4*jump*(1-jump);
+ // Finish the second edge with a small turning jump.
+ k.yaw+=slant*TAU*smooth(0,1,jump);
+ const spin=turns-2*beat;
+ if(spin<=0)return;
+ // Decelerate, draw arms in for the rotation, then present to the bank.
+ const a0=min(.51,spin);
+ k.u=4.34+v*a0*(1-a0/1.02);
+ k.spin=windowPulse(spin,.04,.62,1.86,2.52);
+ k.joy=smooth(1.92,2.7,spin);
+ k.bend=1-k.joy;
+ k.yaw=-k.side*PI/2+slant*5*PI*smooth(.09,2.47,spin);
+}
+function crackIce(k){
+ const r=riverIce;
+ rinkStage(k,'break');
+ k.driftX=clamp(.205*k.vx,-.48,.48);
+ k.driftU=clamp(.205*k.vu,-.47,.47);
+ if(k.u<.9)k.driftU=max(k.driftU,.53);
+ r.hole={x:k.x+k.driftX,z:k.edge-k.side*(k.u+k.driftU),age:0};
+ passerSound(k.actor,'crack');
+}
+function advanceSkater(dt,show){
+ const r=riverIce,k=r.skater;
+ if(!k)return;
+ const o=k.actor;
+ if(!show||!o.schedule?.active){finishSkating(true);return}
+ if(aerial||photoMode||birdLens||reduced)r.follow=false;
+ if(!dt)return;
+ const x=k.x,u=k.u,bank=lower+.005,sheet=streamLevel(k.gate)+.019;
+ const s=k.side,inward=-s*PI/2,out=s*PI/2,away=r.air>0;
+ const t=k.time+=dt;
+ k.age+=dt;
+ if(k.wet)k.wetTime+=dt;
+ o.speed=0;
+ if(k.stage==='notice'){
+  const a=min(1,t/1.06);
+  k.x=k.entry+k.dir*k.speed*1.06*a*(1-.5*a);
+  o.speed=k.speed*(1-a);
+  k.yaw=k.heading+aimAngle(k.heading,inward)*.78*smooth(.32,.99,a);
+  if(a>=1){
+   rinkStage(k,'approach');
+   k.reach=.49+Math.hypot(k.gate-k.x,k.u+.43)/1.12;
+  }
+ }else if(k.stage==='approach'){
+  const a=t/k.reach,h=smooth(0,1,a);
+  k.x=mix(k.fromX,k.gate,h);k.u=mix(k.fromU,-.43,h);
+  const facing=Math.atan2(s*(k.fromU+.43),k.gate-k.fromX);
+  iceTurn(k,facing,smooth(0,.27,a));
+  k.yaw+=aimAngle(k.yaw,inward)*smooth(.64,.99,a);
+  o.speed=Math.hypot(x-k.x,u-k.u)/dt;
+  if(a>=1)rinkStage(k,'ready');
+ }else if(k.stage==='ready'){
+  const prepare=k.prep=r.cover>.576?(k.prep||0)+dt:0;
+  k.blades=smooth(.53,1.48,prepare);
+  k.brace=windowPulse(prepare,.08,.55,1.44,1.98);
+  k.bend=.32*smooth(1.81,2.15,prepare);
+  if(away||harshWeather()||r.air===0&&r.cover<.973||t>11&&r.cover<.973){
+   k.brace=0;rinkStage(k,'dry');
+  }else if(prepare>=2.14&&r.cover>=.973)rinkStage(k,'launch');
+ }else if(k.stage==='launch'){
+  const a=min(1,t/.99);
+  k.blades=1;
+  k.bend=.32+.68*smooth(.04,.72,a);
+  k.u=-.43+1.71*a*a*(1.46-.46*a);
+  k.y=mix(bank,sheet,smooth(.21,.66,a))+.104*sin(a*PI);
+  if(a===1)rinkStage(k,'glide');
+ }else if(k.stage==='glide'){
+  skateEight(k,t);
+  k.y=sheet+.228*k.hop;
+  if(t>k.soundAt&&t<9.85&&!k.hop){
+   k.soundAt=t+.57+(k.spiral>.3?.24:0);passerSound(o,'blade');
+  }
+  if(t>11.58&&r.preview&&!r.warmed){
+   r.manual=r.air=Math.round(mix(-8,6,smooth(11.58,13.15,t)));
+   if(r.air===6)r.warmed=true;
+  }
+  if(t>13.65&&!away){
+   if(++k.lap<2&&r.air<=0&&!harshWeather()&&wind.typhoon<.51)rinkStage(k,'reprise');
+   else rinkStage(k,'return');
+  }
+ }else if(k.stage==='reprise'){
+  const a=t/1.77;
+  k.u=mix(k.fromU,1.28,smooth(0,1,a));k.joy=1-smooth(0,.33,a);
+  k.bend=1-k.joy;
+  iceTurn(k,inward,smooth(.5,1,a));
+  if(a>=1)rinkStage(k,'glide');
+ }else if(k.stage==='return'){
+  const a=min(1,t/2.24);
+  k.u=mix(k.fromU,-.89,smooth(0,1,a));
+  iceTurn(k,out,smooth(.01,.31,a));
+  k.y=mix(sheet,bank,smooth(.56,.802,a))+.074*windowPulse(a,.47,.64,.67,.81);
+  k.joy=1-smooth(0,.28,a);k.bend=windowPulse(a,.08,.49,.6,1);
+  if(a>=1)rinkStage(k,'dry');
+ }else if(k.stage==='break'){
+  const drift=1-pow(1-min(1,t/.87),3);
+  k.x=k.fromX+drift*k.driftX;k.u=k.fromU+drift*k.driftU;
+  k.y=mix(k.fromY,sheet,smooth(0,.35,t))-1.59*smooth(.66,1.14,t)+.485*smooth(1.13,1.69,t);
+  const settle=Math.exp(-12*dt);
+  k.hop*=settle;k.joy*=settle;k.spiral*=settle;k.spin*=settle;
+  k.bend=mix(1-smooth(.44,1.21,t),k.bend,settle);
+  k.edgeLean*=Math.exp(-dt*8);
+  k.brace=smooth(0,.35,t);
+  const heading=Math.atan2(s*max(.15,k.u-.33),k.gate-k.x);
+  iceTurn(k,heading,smooth(1.08,1.81,t));
+  if(!k.wet&&t>=.89){k.wet=true;passerSound(o,'plunge')}
+  k.blades=1-smooth(1.02,1.66,t);
+  if(t>=1.82){
+   rinkStage(k,'swim');
+   k.reach=.58+Math.hypot(k.gate-k.x,k.u-.35)/2.04;
+  }
+ }else if(k.stage==='swim'){
+  const a=min(1,t/k.reach),b=a*(.58+1.26*a-.84*a*a);
+  k.x=mix(k.fromX,k.gate,b);k.u=mix(k.fromU,.35,b);
+  k.stroke=t*TAU/.76;
+  k.y=sheet-1.105+.097*smooth(0,.51,a)+.058*sin(k.stroke*2)*sin(a*PI)+.064*smooth(.67,1,a);
+  k.bend=windowPulse(a,0,.16,.78,1);
+  iceTurn(k,out,smooth(.63,1,a));
+  if(t>=k.soundAt){passerSound(o,'paddle');k.soundAt=t+.394}
+  if(a>=1)rinkStage(k,'climb');
+ }else if(k.stage==='climb'){
+  k.u=.35-.253*smooth(.13,.81,t)-.987*smooth(.969,1.961,t);
+  k.y=mix(k.fromY,bank-.478,smooth(.087,.813,t))+.478*smooth(.977,2.04,t);
+  k.brace=1-smooth(1.12,2.08,t);
+  if(t>=2.08)rinkStage(k,'dry');
+ }else if(k.stage==='dry'){
+  const length=k.wet?4.17:2.14;
+  k.u=mix(k.fromU,-.89,smooth(0,.75,t));
+  k.blades=min(k.blades,1-smooth(.31,1.1,t));
+  k.bend=0;
+  if(k.wet&&t>=k.soundAt&&t<2.35){passerSound(o,'wring');k.soundAt=t+.65}
+  iceTurn(k,k.forward,smooth(length-1.48,length-.28,t));
+  k.fade=1-smooth(length-1.34,length,t);
+  if(t>=length){finishSkating();return}
+ }
+ if(k.wet)o.soaked=smooth(0,.35,k.wetTime);
+ k.z=k.edge-s*k.u;
+ k.vx=(k.x-x)/dt;k.vu=(k.u-u)/dt;
+ const skating=k.stage==='glide'||k.stage==='reprise'||k.stage==='return'||k.stage==='launch'&&k.u>.46;
+ // Once warm, first let the ice lose its sheen under the blades.
+ k.thaw=away?(k.thaw||0)+dt:0;
+ if(skating&&k.u>.46&&(k.thaw>=.51||r.cover<.87))crackIce(k);
+}
+function placeSkater(k,altitude,dt){
+ const o=k.actor,f=o.flow;
+ o.x=k.x;o.offset=k.z-o.z;o.elevation=k.y;o.facing=k.yaw;
+ prepareWalker(o,altitude,false,dt);
+ o.nearEye=false;f.anchor=true;f.vx=0;f.shift=0;
+ f.minX=f.maxX=k.x;
+ o.minZ=o.maxZ=o.targetZ=f.start=k.z;
+ f.look=k.stage==='notice'?-.79*k.side*k.dir*windowPulse(k.time,.01,.29,.61,1.14):0;
+ o.distance=Math.hypot(p.x-k.x,p.z-k.z);
+ if(o.distance<=(aerial?radius+62:92))visibleWalkers.push(o);
+}
+
+
 function animateVisitors(dt,t,show=true){
  // Resolve tight turns and passing in small steps on slower displays.
  // Only the final poses are drawn, and the weather clock advances once.
- const steps=dt>.04&&(crowdInFlight||harshWeather()||snowfall.deep>.02||wind.typhoon>.1)?Math.ceil(dt/.04):1;
+ const steps=dt>.04&&(crowdInFlight||riverIce.skater||harshWeather()||snowfall.deep>.02||wind.typhoon>.1)?Math.ceil(dt/.04):1;
  for(let n=0;n<steps;n++)moveVisitors(dt/steps,show);
  const rig=walkerRig,fall=footing.fall||footing.incident;
  const me=fall?.player;
@@ -7540,15 +8372,18 @@ function animateVisitors(dt,t,show=true){
  for(const o of visibleWalkers){
   if(fall?.actor===o)continue;
   if(rig?!rig.selected(o):o.nearEye&&Math.hypot(p.x-o.x,p.z-o.z-o.offset)<.407)continue;
-  drawPerson(o,o.elevation,t,o.distance,rig);
+  if(o===riverIce.skater?.actor)drawSkater(riverIce.skater,t,rig);
+  else drawPerson(o,o.elevation,t,o.distance,rig);
  }
  if(me?.opacity)drawPerson(me,me.elevation,t,1,rig);
  if(down&&(!fall.actor||!rig||rig.selected(fall.actor)))drawFallenWalker(fall,t,rig);
  if(rig)rig.finish();
+ if(show)drawIceSpray();
  if(show&&mishaps.loose&&typeof drawLooseUmbrella==='function')drawLooseUmbrella(mishaps.loose,t);
 }
 function moveVisitors(dt,show){
  advanceIncident(dt,show);
+ advanceSkater(dt,show);
  visibleWalkers.length=pedestrians.length=0;
  const idle=!show&&!crowdInFlight&&!storm.rain&&!hail.rate;
  crowdInFlight=false;walkingFrame++;
@@ -7556,6 +8391,10 @@ function moveVisitors(dt,show){
  let responding=false;
  for(const person of actors){
   if(person.flow?.concern)person.flow.concern=null;
+  if(person===riverIce.skater?.actor){
+   placeSkater(riverIce.skater,altitude,dt);continue;
+  }
+  if(person.soaked)person.soaked=max(0,person.soaked-.079*dt);
   if(person.schedule&&!person.schedule.active)continue;
   if(idle&&!person.visit&&!person.umbrella?.progress)continue;
   if(!person.visit&&person.observer&&!egretsHere()){
@@ -7627,6 +8466,7 @@ function moveVisitors(dt,show){
   if(!show)fall.witnesses.clear();
  }
  noticeFooting(dt,show);
+ noticeIce(dt,show);
  noticeUmbrellas(dt,show);
  // Use the final, collision-corrected positions of both shoulders.
  for(const o of pedestrians){
@@ -8269,6 +9109,7 @@ function groupPace(o,dt){
  return max(.01,speed*(1-g.stop));
 }
 function scheduleWalker(o,dt,light,late,first,show,levels){
+ if(show&&o===riverIce.skater?.actor)return;
  const s=o.schedule;
  const wanted=s.rank<streetShare(levels[s.key],light,late);
  if(s.wanted!==wanted){
@@ -10916,6 +11757,7 @@ function frameMandarins(){
 function startTrip(route,kind){
  if(!route||!route.length){toast('가까운 산책로를 선택해 주세요');return false}
  leaveBirdView();
+ if(kind==='tap')riverIce.follow=false;
  hint();auto=true;travelKind=kind;itinerary=route;
  walkingSpeed=0;manualLook=false;lookTimer=0;destination=kind==='tap'?route.at(-1):null;
  egretVisit=null;
@@ -11207,6 +12049,9 @@ function walk(dt){
   if(aerial){if(wholeCourse)frameCourse(false);azimuth+=twist*dt*1.46;}
   else{p.yaw+=twist*dt*1.67;normalizeHeading();manualLook=true;lookTimer=0}
  }
+ if(auto&&travelKind==='course'&&riverIce.follow&&riverIce.skater&&!manualLook&&!aerial&&!reduced){
+  walkingSpeed=0;return 0;
+ }
  if(auto)return guided(dt);
  const key=(a,b)=>held.has(a)||held.has(b)?1:0;
  const f=joystick.f+key('KeyW','ArrowUp')-key('KeyS','ArrowDown');
@@ -11222,6 +12067,7 @@ function walk(dt){
   return 0;
  }
  if(paused())turnOff();
+ riverIce.follow=false;
  if(birdLens?.meal||birdLens?.kind==='egret'){
   const yaw=p.yaw,pitch=p.pitch;
   leaveBirdView();p.yaw=yaw;p.pitch=pitch;manualLook=true;
@@ -11386,6 +12232,49 @@ function frameSnowFall(f){
  const margin=.19-.128*(1-smooth(.56,1.16,camera.aspect));
  camera.zoom=mix(camera.zoom,lens*mix(margin,1,k),focus);
 }
+// The lens may move, the player does not. Enter and leave a shot using
+// a smooth blend. Dragging or starting to walk always returns control.
+function frameSkater(dt){
+ const r=riverIce,k=r.skater;
+ if(!k||!r.follow&&!r.watch)return;
+ if(manualLook||photoMode||birdLens||aerial||Math.hypot(k.x-p.x,k.z-p.z)>27)r.follow=false;
+ r.watch=approachPace(r.watch,r.follow?1:0,dt,r.follow?.66:1.49);
+ const focus=smooth(0,1,r.watch)*k.fade;
+ if(!focus)return;
+ const down=k.stage==='break'||k.stage==='swim'||k.stage==='climb';
+ const look=k.lens??={x:p.x,y:camera.position.y,z:p.z,tx:k.x,ty:k.y+.9,tz:k.z,close:0,wide:0};
+ const out=k.stage==='launch'||k.stage==='glide'||k.stage==='reprise'||k.stage==='return';
+ const arc=smooth(-.41,2.1,k.u);
+ const reach=1-Math.exp(-dt*3.1),lock=1-Math.exp(-dt*(down?10:7.9));
+ look.wide=mix(look.wide,out?1:0,reach);look.close=mix(look.close,down?1:0,reach);
+ const slide=1-Math.exp(-dt*1.87);
+ // Track from the spectator's side, keeping the path and the bridge in
+ // view. Once the ice cracks, keep the waterline and landing in frame.
+ const side=k.side,sign=k.dir;
+ const flank=k.wet?windowPulse(k.wetTime,.86,2.98,5.28,6.39):0;
+ const across=(p.z+2)*side<0;
+ const track=k.gate-sign*mix(mix(3.48,1.35,arc),3.57,flank)+.24*(k.x-k.gate);
+ look.x=mix(look.x,track,slide);
+ const bankOffset=across?-mix(3.63,8.29,arc):mix(mix(1.42,.76,arc),-.69,flank);
+ look.z=mix(look.z,k.edge+side*bankOffset,slide);
+ look.y=mix(look.y,lower+1.72+.34*arc+.51*look.close-.99*flank,slide);
+ const dip=smooth(.22,1.01,lower-k.y);
+ const lift=.827*k.actor.scale+.08*look.wide;
+ look.tx=mix(look.tx,k.x+.099*k.vx,lock);
+ look.ty=mix(look.ty,mix(k.y+lift,streamLevel(k.x)+.28,dip)-.157*k.brace*(1-dip),lock);
+ look.tz=mix(look.tz,k.z-side*.099*k.vu,lock);
+ const dx=look.tx-look.x,dy=look.ty-look.y,dz=look.tz-look.z;
+ const height=max(2.87+.69*look.wide-.44*look.close,(2.39+.48*look.wide-.25*look.close)/camera.aspect);
+ const zoom=2*Math.tan(camera.fov*PI/360)*Math.hypot(dx,dy,dz)/height;
+ const eye=camera.position;
+ eye.set(mix(eye.x,look.x,focus),mix(eye.y,look.y,focus),mix(eye.z,look.z,focus));
+ const angle=Math.atan2(look.tz-eye.z,look.tx-eye.x);
+ const pitch=Math.atan2(look.ty-eye.y,Math.hypot(look.tz-eye.z,look.tx-eye.x));
+ const aim=smooth(0,.88,focus);
+ camera.rotation.set(mix(p.pitch,pitch,aim),-PI/2-p.yaw-aimAngle(p.yaw,angle)*aim,0);
+ camera.zoom*=pow(clamp(zoom,.71,4.26)/camera.zoom,focus);
+}
+
 function view(dt,steps){
  const moving=steps>1e-5&&!reduced&&!photoMode;
  const rate=1-Math.exp(-dt*8);
@@ -11443,6 +12332,7 @@ function view(dt,steps){
    balanceView();watchUmbrella(dt);
    if(footing.fall&&!photoMode&&!birdLens)frameSnowFall(footing.fall);
    else if(footing.incident?.player&&!photoMode&&!birdLens)frameAssistance(footing.incident);
+   else if(!birdLens&&riverIce.skater&&!reduced)frameSkater(dt);
   }
  }
  if(transition){
@@ -11497,7 +12387,7 @@ function toggleBird(smoothly=true,duringVisit=false){
  if(aerial&&smoothly)toast('드래그로 회전 · 길을 누르면 그곳까지 산책');
 }
 function jump(i){
- walkedByHand=false;resetFooting();
+ walkedByHand=false;resetFooting();finishSkating(true);
  // A deliberate daytime replay is separate from chance encounters. Older
  // dusk/night links still open a useful view of the bridge.
  if(stops[i][0]===137&&!fishingWeather()){
@@ -13294,7 +14184,7 @@ function pressSnow(x,z,y,angle,side,scale,walker){
 function landInSnow(x,z,y,heading,side,scale,id){
  if(!pressSnow(x,z,y,heading,side,scale,id)||id!==-1)return;
  const g=footing;
- if(g.wait||g.slip||g.incident||g.care<.55||snowfall.ground<.61||snowfall.deep<.23||
+ if(g.wait||g.slip||g.incident||riverIce.skater||g.care<.55||snowfall.ground<.61||snowfall.deep<.23||
     aerial||photoMode||birdLens||egretVisit?.stopped||transition||walkerCover.fight||
     p.level==='bank'&&(abs(z+2)<6.44||flightAt(x,z>0?1:-1,.52))||rainShelter(x,z,y)>.06)return;
  if(--g.safeSteps>0)return;
@@ -13758,6 +14648,18 @@ function puddleSteps(field,notify,limit=18){
   gait.landed=0;gait.splashed=false;
   level=puddleLevel();
   traces.advance(dt,x,z,people);
+  // On leaving the creek both shoes are wet even on a clear day. Hand
+  // them back to the ordinary footprint system for the walk home.
+  const skater=riverIce.skater;
+  if(people&&skater?.wet&&skater.stage==='dry'&&!skater.printed&&snowfall.ground<footprintDepth){
+   skater.printed=true;
+   const o=skater.actor,angle=skater.yaw;
+   for(let side=-1;side<=1;side+=2){
+    const X=skater.x-sin(angle)*side*.095*o.scale,Z=skater.z+cos(angle)*side*.095*o.scale;
+    traces.contact(X,Z,angle,side,o.scale,o.id,0,.62,false);
+    traces.contact(X,Z,angle,side,o.scale,o.id,0,0,false);
+   }
+  }
   let n=0;
   for(const e of active){
    e.age+=dt;
@@ -14941,7 +15843,30 @@ function createSoundscape(ctx){
  // The same short noise source gives the fabric a hollow snap and a
  // sliding sole a softer brushing sound. Only nearby gestures call this.
  function gesture(t,pan,gain,kind){
-  if(kind==='snap'){
+  if(kind==='blade'){
+   accent(t,3210,1.91,.48*gain,.375,pan,bus,[.055,.152,1230]);
+   accent(t+.03,738,2.03,.265*gain,.286,pan,bus,[.033,.092,1637]);
+  }else if(kind==='crack'){
+   // A high brittle snap runs out to both sides before the lower break.
+   for(let i=0;i<6;i++){
+    const p=clamp(pan+(i%2?.18:-.18),-1,1);
+    accent(t+i*.103,4370-i*529,2.21,1.41*gain,.121,p,bus,[.001,.023,1150]);
+    accent(t+i*.102,491+i*62,3.9,.98*gain,.15,p,bus,[.002,.042,126]);
+   }
+   accent(t+.599,338,.72,3.15*gain,.33,pan,bus,[.005,.066,78]);
+  }else if(kind==='plunge'){
+   accent(t,246,.82,3.24*gain,.629,pan,bus,[.018,.16,97]);
+   accent(t+.066,948,1.38,2.38*gain,.75,pan,bus,[.042,.18,430]);
+   accent(t+.083,3450,.61,1.94*gain,1.12,pan,bus,[.068,.226,976]);
+   for(let i=0;i<10;i++)accent(t+.25+.067*i,1442+i*121,7.6,.44*gain,.094,
+    clamp(pan+.49*sin(3.7*i),-1,1),bus,[.005,.025,2821]);
+  }else if(kind==='paddle'){
+   accent(t,493,.97,1.26*gain,.36,pan,bus,[.045,.13,203]);
+   accent(t+.027,2246,.77,.88*gain,.31,pan,bus,[.019,.102,872]);
+  }else if(kind==='wring'){
+   accent(t,1923,.68,.42*gain,.28,pan,bus,[.046,.156,670]);
+   accent(t+.11,2852,4.36,.22*gain,.096,pan,bus,[.01,.028,1214]);
+  }else if(kind==='snap'){
    accent(t,448,.81,2.58*gain,.245,pan,bus,[.002,.044,122]);
    accent(t+.006,2520,1.11,1.08*gain,.167,pan,bus,[.004,.034,735]);
    accent(t+.058,946,1.17,.64*gain,.212,pan,bus,[.003,.048,325]);
@@ -15274,6 +16199,7 @@ function landscape(t=period,s=season.value,soft=true){
   snowfall.buildup=snowfall.whiteout=0;
  }
  snowfall.thaw=s!==3;
+ if(s!==riverIce.season){riverIce.season=s;riverIce.manual=null;riverIce.preview=false}
  period=t;season.value=s;lighting(soft);syncTheme();lastMirror=-10;
 }
 function sceneMenu(open=sceneSheet.hidden){
@@ -15291,6 +16217,8 @@ function updateScenePreset(){
  for(const k of options)if(['empty','audience','map','course','footprints','traffic','passers','umbrellas','rescue'].includes(k))parts.push(k);
  if(!weatherFeed.active&&selectedWeather()!=='clear')parts.push(selectedWeather());
  if(wind.mode!=='auto')parts.push(wind.mode);
+ if(riverIce.preview)parts.push('skate');
+ else if(riverIce.manual!==null)parts.push('temp'+riverIce.manual);
  if(options.at(-1)==='walk')parts.push('walk');
  const hash='#'+parts.join('/');
  if(hash!==location.hash)try{history.replaceState(history.state,'',hash)}catch{}
@@ -15307,6 +16235,7 @@ for(const b of document.querySelectorAll('[data-time]'))b.onclick=()=>{
 };
 for(const b of document.querySelectorAll('[data-season]'))b.onclick=()=>{
  stopSeoul(snowfall.requested&&+b.dataset.season!==3);
+ if(+b.dataset.season!==season.value)riverIce.ignoreReport=true;
  const suggestSound=!audio&&!auto&&!photoMode&&season.value!==2&&+b.dataset.season===2;
  landscape(period,+b.dataset.season);sceneMenu(false);wakeScene();
  updateScenePreset();
@@ -15336,6 +16265,72 @@ for(const b of document.querySelectorAll('[data-weather]'))b.onclick=()=>toggleW
 $('time').onclick=$('cameraTime').onclick=()=>sceneMenu();
 $('closeScene').onclick=()=>{sceneMenu(false);$(photoMode?'cameraTime':'time').focus()};
 $('ahead').onclick=()=>{faceCourse();if(!auto)toast('진행 방향을 바라봅니다')};
+function formatAir(deg){
+ return (deg<0?'−':deg>0?'+':'')+Math.abs(+deg.toFixed(1))+'°C';
+}
+function iceTitle(){
+ const r=riverIce,k=r.skater;
+ if(k){
+  if(k.stage==='break')return k.wet?'풍덩!':'얼음에 금이 가요';
+  if(k.stage==='swim'||k.stage==='climb')return '물가로 탈출';
+  if(k.stage==='dry')return k.wet?'물기 털기':'공연을 마치고';
+  if(k.stage==='glide'||k.stage==='reprise')return r.air>0?'얼음이 녹아요':'스케이팅';
+  if(k.stage==='return')return '물가로 돌아오는 중';
+  if(k.stage==='ready'||k.stage==='launch')return '스케이트 준비';
+  if(k.stage==='notice'||k.stage==='approach')return '얼음 살피기';
+ }
+ if(r.air>0&&r.cover>0)return '녹는 중';
+ if(r.cover>=.97)return '얼어붙은 수면';
+ if(r.air<0)return '어는 중';
+ return r.cover>0?'살얼음':'흐르는 물';
+}
+let lastAir='';
+function syncThermometer(force=false){
+ const r=riverIce,k=r.skater,deg=riverTemperature();
+ const inReach=k&&k.actor.distance<26&&!aerial&&!photoMode;
+ const watching=inReach&&(r.showcase||r.follow||k.stage==='glide'||k.stage==='reprise'||k.wet);
+ const visible=!!(watching||r.showcase&&!k&&!r.done)&&!footing.incident&&!footing.fall&&!birdLens&&
+  sceneSheet.hidden&&streetVisibility.people&&!$('guide').open;
+ const cue=!!(r.preview&&k&&((k.stage==='glide'&&k.time>11.57&&deg>-8)||k.stage==='break'&&k.time<1.1));
+ const title=iceTitle(),temp=formatAir(deg);
+ const key=temp+title+visible+(r.manual===null)+!!r.follow+cue+r.preview+(k?.stage||'');
+ if(!force&&lastAir===key)return;
+ lastAir=key;
+ $('airTemp').value=String(Math.round(deg));$('airTemp').setAttribute('aria-valuetext',temp);
+ $('airReading').textContent=temp;
+ $('airReset').setAttribute('aria-pressed',String(r.manual===null));
+ $('surfaceLabel').textContent=title;
+ $('iceBadge').hidden=!visible;
+ $('iceBadge').classList.toggle('warming',cue);
+ $('iceBadge').classList.toggle('tracking',!!r.follow&&!reduced);
+ $('iceDegrees').textContent=temp;
+ $('iceAct').textContent=cue?'기온 상승':title;
+ $('trackSkater').hidden=!visible||!inReach||r.follow||reduced;
+ $('thawNow').hidden=!visible||r.air>0||k?.stage!=='glide'||r.preview;
+}
+$('trackSkater').onclick=()=>{
+ if(!riverIce.skater)return;
+ manualLook=false;riverIce.follow=true;wakeScene();
+};
+
+function adjustAir(value){
+ const r=riverIce;
+ r.manual=value;r.preview=false;
+ if(!r.skater&&value!==null&&value<0&&r.air>=0){r.done=false;r.cooldown=0}
+ if(value!==null)stopSeoul(false);
+ r.air=riverTemperature();
+ updateScenePreset();syncTheme();syncThermometer(true);wakeScene();
+}
+$('airTemp').oninput=e=>adjustAir(+e.currentTarget.value);
+$('airReset').onclick=()=>adjustAir(null);
+$('airCold').onclick=()=>adjustAir(-8);
+$('airWarm').onclick=$('thawNow').onclick=()=>adjustAir(6);
+$('skatePreview').onclick=()=>{
+ if(photoMode)togglePhoto();
+ const link='#stones/day/winter/weekday/calm/audience/skate';
+ if(location.hash===link)applyViewLink(advanceDay);
+ else location.hash=link;
+};
 let lastPhotoHint;
 function togglePhoto(){
  sceneMenu(false);hint();photoMode=!photoMode;
@@ -15596,7 +16591,7 @@ function displaySeoul(now=Date.now()){
 function showSeoulReport(d){
  const snow=d?.kind==='snow';
  // Preserve the winter-only snow rule during a late or early flurry.
- liveSky.data=d;
+ liveSky.data=d;riverIce.ignoreReport=false;
  const kind=snow?(season.value!==3?'rain':d.heavySnow?'blizzard':'snow'):d?.kind??'clear';
  if(kind!==selectedWeather())setWeather(kind);
  else syncTheme();
@@ -15651,6 +16646,7 @@ function followSeoul(now=Date.now(),soft=8){
  displaySeoul(now);
 }
 function useSeoul(soft=true){
+ riverIce.manual=null;riverIce.preview=false;riverIce.ignoreReport=false;
  weatherFeed.active=true;weatherFeed.next=0;
  selectWind('auto');
  followSeoul(Date.now(),soft);
@@ -15658,9 +16654,43 @@ function useSeoul(soft=true){
  if(!liveSky.data)showSeoulReport(null);
 }
 
+// Frame an existing pedestrian near a clear landing. A replay begun
+// later in a walk follows today's crowd rather than resetting their paths.
+function watchSkating(){
+ const r=riverIce;
+ r.preview=r.showcase=r.follow=true;r.manual=r.air=-8;
+ r.done=r.warmed=false;r.cover=r.cold=r.cooldown=r.watch=0;
+ r.preferred=null;
+ let least=Infinity;
+ for(const o of actors){
+  if(!skaterAvailable(o))continue;
+  const X=o.x+o.dir*o.cruise*1.25,gate=closestLanding(X);
+  const s=o.z>0?1:-1;
+  if(abs(X-gate)>3.2||flightAt(X,s,1)||bridgeAt(X))continue;
+  const score=abs(X-gate)+abs(X-295.8)*.022-(o.runner?7:0);
+  if(score<least){least=score;r.preferred=o}
+ }
+ const o=r.preferred;
+ const side=o?.z<0?-1:1,dir=o?.dir||1;
+ const X=o?closestLanding(o.x+dir*o.cruise*1.25):295.8;
+ const z=side>0?5.07:-9.07;
+ let x=X-5.48*dir;
+ if(flightAt(x,side,1)||bridgeAt(x)||!walkable(x,z,true))x=X+4.7*dir;
+ place(waypoint(x,z,true));
+ p.yaw=Math.atan2((o?.z??6)-z,(o?.x??293)+dir*.54-x);
+ // Centre the calm end of the shot as well as the moving arrival.
+ const original=Math.atan2((side*6-2+side*.89)-z,X-x);
+ p.yaw+=.48*aimAngle(p.yaw,original);
+ p.pitch=-.202;p.zoom=camera.aspect<.85?.94:1.16;
+ if(reduced){
+  p.yaw=Math.atan2(-3.86*side,X-x);p.pitch=-.17;p.zoom=camera.aspect<.85?.64:.99;
+ }
+ manualLook=false;
+}
 function applyViewLink(initializeStreet){
  const parts=location.hash.slice(1).toLowerCase().split('/');
  const [key,light,foliage]=parts;
+ riverIce.manual=null;
  const i=locationKeys.indexOf(key);
  calendar.mode=parts.find(k=>Object.hasOwn(dayLabels,k))||'today';
  refreshDate();
@@ -15721,6 +16751,14 @@ function applyViewLink(initializeStreet){
  }
  if(parts.includes('empty'))changeStreet({people:false,vehicles:false},false);
  if(parts.includes('audience'))changeStreet({people:true,vehicles:false},false);
+ if(!weatherFeed.active){
+  const value=parts.find(k=>/^temp-?\d{1,2}$/.test(k));
+  if(value)riverIce.manual=clamp(+value.slice(4),-20,40);
+  if(key==='stones'&&s===3&&parts.includes('skate')&&streetVisibility.people){
+   initializeStreet?.(0,period,null,true,streetDate());
+   watchSkating();
+  }
+ }
  // A shared clearing view starts at the end of a downpour. Use the
  // same weather and shelter logic as the live switch to clear skies.
  if(afterShower&&!weatherFeed.active){
@@ -15743,14 +16781,15 @@ $('seoulNow').onclick=()=>{
 addEventListener('hashchange',()=>{
  if(document.querySelector('dialog[open]'))document.querySelector('dialog[open]').close();
  if(photoMode)togglePhoto();
- if(location.hash)applyViewLink();
+ if(location.hash)applyViewLink(advanceDay);
  else{calendar.mode='today';useSeoul(false);jump(0);sceneMenu(false)}
 });
 // A manual outing starts on a real step, including one towards a picked
 // point. Keep the scenery clear through short stops between steps.
 let sceneryHidden=false,wasWalking=false,showUntil=0,walkHintSeen=false;
 const watchingCourse=()=>auto&&travelKind==='course'&&!photoMode;
-const watchingWalk=()=>watchingCourse()||walkedByHand||!!footing.incident?.player;
+const watchingWalk=()=>watchingCourse()||walkedByHand||!!footing.incident?.player||
+ !!(riverIce.skater&&riverIce.follow&&!reduced);
 function showWalkControls(now=performance.now()){
  showUntil=now+5000;
  if(!sceneryHidden)return;
@@ -15762,7 +16801,7 @@ function hideWalkControls(){
 }
 // Use pointer events instead of :hover, which can stay active after a tap.
 // Visibility keeps these bounds intact even when only the world takes input.
-const walkMenus='#place,#local,.tools,.seasons,#conditions,#dock,#map,#stick,#ahead,#orbit,#placePins button,#help,#birdActions';
+const walkMenus='#iceBadge,#place,#local,.tools,.seasons,#conditions,#dock,#map,#stick,#ahead,#orbit,#placePins button,#help,#birdActions';
 let pointingAtMenu=false,sheetExit=false;
 function pointAtMenu(target,now=performance.now()){
  const over=!!target?.closest?.(walkMenus+',#climate,#weatherMenu');
@@ -16280,7 +17319,7 @@ function frame(now){
   nextSeoulCheck=now+minuteMs-stamp%minuteMs;
  }
  const modal=$('postcard').open||$('guide').open||$('route').open;
- const moving=auto||footing.slip>0||!!footing.incident||stickID!==null||held.size||fingers.size||transition||skyTransition||now<recentInput||
+ const moving=auto||footing.slip>0||!!footing.incident||!!riverIce.skater||stickID!==null||held.size||fingers.size||transition||skyTransition||now<recentInput||
    (!reduced&&(birdLens&&!manualLook||fishing.flight||fishing.glide?.time>0||plazaBirds.meal||duckMeal||duckSwim.effort>.05||storm.age>0||hail.age>0||wind.typhoon>0||snowfall.age>0||clearing.light>0||
      season.value===1&&wind.pulse>.21)&&!wholeCourse);
  const interval=1000/(modal?12:moving?60:reduced?20:30);
@@ -16306,7 +17345,7 @@ function frame(now){
  updateMandarins(elapsed,aerial?camera.position:p,dt,streetVisibility.people?visibleWalkers:null);
  spots[2].position.set(p.x+2*cos(p.yaw),ground()+3.5,p.z);
  view(dt,steps);walkingUmbrella.update(dt,elapsed);ambience(steps);
- shadows();pathDisplay(elapsed);drawBird();visibleSectors();updateHud();syncBirdAction();minimap();updateMirror(elapsed);renderer.render(scene,camera);
+ shadows();pathDisplay(elapsed);drawBird();visibleSectors();updateHud();syncBirdAction();syncThermometer();minimap();updateMirror(elapsed);renderer.render(scene,camera);
  $('loading').hidden=true;
  if(showWalkRate)showWalkRate(now);
  requestAnimationFrame(frame);
